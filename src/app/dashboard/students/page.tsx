@@ -1,0 +1,210 @@
+"use client";
+
+import React, { useState, useMemo } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { PlusCircle, Search, Upload, Trash2, ExternalLink, Edit3 } from 'lucide-react';
+import Link from 'next/link';
+import { mockStudents } from '@/data/mock';
+import type { Student } from '@/types';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
+
+const AddStudentForm = ({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+  const [name, setName] = useState('');
+  const [rollNo, setRollNo] = useState('');
+  const { toast } = useToast();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !rollNo) {
+      toast({ title: "Error", description: "Name and Roll No. are required.", variant: "destructive" });
+      return;
+    }
+    onAddStudent({ name, rollNo });
+    setName('');
+    setRollNo('');
+    setOpen(false);
+    toast({ title: "Success", description: "Student added successfully." });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add New Student</DialogTitle>
+          <DialogDescription>Enter the details for the new student.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+          <div>
+            <Label htmlFor="rollNo">Roll Number</Label>
+            <Input id="rollNo" value={rollNo} onChange={(e) => setRollNo(e.target.value)} placeholder="e.g., CS101" />
+          </div>
+          <div>
+            <Label htmlFor="name">Student Name</Label>
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., John Doe" />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button type="submit">Add Student</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+
+export default function StudentListPage() {
+  const [students, setStudents] = useState<Student[]>(mockStudents);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
+  const [studentToRemove, setStudentToRemove] = useState<Student | null>(null);
+  const { toast } = useToast();
+  const { role } = useAuth();
+  const router = useRouter();
+
+  if (role !== 'Admin') {
+    // router.replace('/dashboard'); // Or show an unauthorized message
+    // This check should ideally be in a higher-order component or middleware for route protection
+    if (typeof window !== 'undefined') router.replace('/dashboard');
+    return <div className="p-4">Access Denied. You must be an Admin to view this page.</div>;
+  }
+
+  const handleAddStudent = (newStudentData: Omit<Student, 'id'>) => {
+    const newStudent: Student = {
+      id: `s${Date.now()}`, // Simple unique ID
+      ...newStudentData,
+    };
+    setStudents(prev => [newStudent, ...prev]);
+  };
+
+  const handleRemoveStudent = (studentId: string) => {
+    setStudents(prev => prev.filter(s => s.id !== studentId));
+    setStudentToRemove(null); // Close confirmation dialog
+    toast({ title: "Success", description: "Student removed successfully." });
+  };
+
+  const filteredStudents = useMemo(() => {
+    return students.filter(student =>
+      student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      student.rollNo.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [students, searchTerm]);
+
+  const handleImportCSV = () => {
+    // Placeholder for CSV import functionality
+    toast({ title: "Feature Not Implemented", description: "CSV/XLSX import is not yet available.", variant: "default" });
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle className="text-2xl font-headline flex items-center">
+            <Users className="mr-3 h-6 w-6 text-primary" /> Student List Management
+          </CardTitle>
+          <CardDescription>Manage student records, import data, and view profiles.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+            <div className="relative w-full sm:max-w-xs">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                placeholder="Search by Roll No. or Name..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Button onClick={handleImportCSV} variant="outline" className="flex-1 sm:flex-none">
+                <Upload className="mr-2 h-4 w-4" /> Import CSV/XLSX
+              </Button>
+              <Button onClick={() => setIsAddStudentDialogOpen(true)} className="flex-1 sm:flex-none">
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Student
+              </Button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[80px]">Sl. No.</TableHead>
+                  <TableHead>Roll No.</TableHead>
+                  <TableHead>Student Name</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredStudents.length > 0 ? (
+                  filteredStudents.map((student, index) => (
+                    <TableRow key={student.id}>
+                      <TableCell>{index + 1}</TableCell>
+                      <TableCell>{student.rollNo}</TableCell>
+                      <TableCell className="font-medium">{student.name}</TableCell>
+                      <TableCell className="text-right space-x-2">
+                        <Button variant="ghost" size="icon" asChild title="View Profile">
+                           <Link href={`/dashboard/students/${student.id}`}>
+                            <ExternalLink className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                         <Button variant="ghost" size="icon" title="Edit Student (Not Implemented)">
+                            <Edit3 className="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => setStudentToRemove(student)} title="Remove Student">
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center h-24">
+                      No students found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <AddStudentForm open={isAddStudentDialogOpen} setOpen={setIsAddStudentDialogOpen} onAddStudent={handleAddStudent} />
+      
+      {studentToRemove && (
+        <Dialog open={!!studentToRemove} onOpenChange={() => setStudentToRemove(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Confirm Removal</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to remove {studentToRemove.name} (Roll No: {studentToRemove.rollNo})? This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setStudentToRemove(null)}>Cancel</Button>
+              <Button variant="destructive" onClick={() => handleRemoveStudent(studentToRemove.id)}>Remove</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}
