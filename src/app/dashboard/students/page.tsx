@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo } from 'react';
@@ -5,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { PlusCircle, Search, Upload, Trash2, ExternalLink, Edit3 } from 'lucide-react';
+import { PlusCircle, Search, Upload, Trash2, ExternalLink, Edit3, Users } from 'lucide-react';
 import Link from 'next/link';
 import { mockStudents } from '@/data/mock';
 import type { Student } from '@/types';
@@ -208,3 +209,4 @@ export default function StudentListPage() {
     </div>
   );
 }
+
