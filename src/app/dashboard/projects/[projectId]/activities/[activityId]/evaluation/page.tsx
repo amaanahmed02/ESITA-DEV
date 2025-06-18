@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -151,11 +152,11 @@ export default function EvaluationRubricPage() {
           <CardDescription>For project: {projectTitle}. Define criteria and evaluation standards for this activity.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex justify-between items-center mb-4">
-            <Button onClick={() => setIsAddCriteriaDialogOpen(true)} disabled={isRubricLocked}>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+            <Button onClick={() => setIsAddCriteriaDialogOpen(true)} disabled={isRubricLocked} className="w-full sm:w-auto">
               <PlusCircle className="mr-2 h-4 w-4" /> Add Criterion
             </Button>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 self-start sm:self-center">
                 <Checkbox id="lockRubric" checked={isRubricLocked} onCheckedChange={(checked) => setIsRubricLocked(Boolean(checked))} />
                 <Label htmlFor="lockRubric" className="flex items-center">
                     {isRubricLocked ? <Lock className="mr-2 h-4 w-4" /> : <Unlock className="mr-2 h-4 w-4" />}
@@ -235,3 +236,5 @@ export default function EvaluationRubricPage() {
     </div>
   );
 }
+
+    

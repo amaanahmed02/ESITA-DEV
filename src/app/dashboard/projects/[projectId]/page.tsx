@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -181,14 +182,14 @@ export default function ProjectDetailPage() {
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row justify-between items-center">
+        <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <CardTitle className="text-2xl font-headline">Activities</CardTitle>
             <CardDescription>Manage or view activities for this project.</CardDescription>
           </div>
           {role === 'Admin' && (
-            <div className="flex gap-2">
-              <Button onClick={() => setIsAddActivityDialogOpen(true)}>
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+              <Button onClick={() => setIsAddActivityDialogOpen(true)} className="w-full sm:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Activity
               </Button>
             </div>
@@ -231,7 +232,7 @@ export default function ProjectDetailPage() {
                     </div>
                   </CardHeader>
                   {role === 'Admin' && (
-                    <CardFooter className="flex justify-end space-x-2">
+                    <CardFooter className="flex flex-wrap justify-end gap-2">
                       <Button variant="outline" size="sm" asChild>
                         <Link href={`/dashboard/projects/${projectId}/activities/${activity.id}/evaluation`}>
                           <Edit3 className="mr-2 h-4 w-4" /> Manage Rubric
@@ -286,3 +287,5 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
+
+    
