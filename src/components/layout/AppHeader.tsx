@@ -1,8 +1,9 @@
+
 "use client";
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { LogOut, UserCircle, CalendarDays, Building, Briefcase } from 'lucide-react';
+import { LogOut, UserCircle, CalendarDays, Building } from 'lucide-react'; // Removed Briefcase as it's not used
 import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/config/site';
 import Link from 'next/link';
@@ -18,31 +19,36 @@ export default function AppHeader({ userName, sessionInfo, userInfo }: AppHeader
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between px-6">
-        <Link href="/dashboard" className="text-2xl font-bold font-headline text-primary">
+      <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+        <Link href="/dashboard" className="text-xl md:text-2xl font-bold font-headline text-primary flex-shrink-0">
           {siteConfig.name}
         </Link>
         
-        <div className="flex items-center space-x-6">
+        {/* Wrapper for all right-aligned items */}
+        <div className="flex items-center space-x-2 md:space-x-4">
+          
+          {/* Session/User Info - visible on md and larger screens */}
           <div className="hidden md:flex items-center space-x-4 text-sm text-muted-foreground">
             <div className="flex items-center" title="Session & Academic Year">
-              <CalendarDays className="mr-1.5 h-4 w-4" />
+              <CalendarDays className="mr-1.5 h-4 w-4 flex-shrink-0" />
               <span>{sessionInfo}</span>
             </div>
             <div className="flex items-center" title="Department & Institution">
-              <Building className="mr-1.5 h-4 w-4" />
+              <Building className="mr-1.5 h-4 w-4 flex-shrink-0" />
               <span>{userInfo}</span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-             <UserCircle className="h-5 w-5 text-primary" />
-            <span className="text-sm font-medium">{userName}</span>
+          {/* User Avatar and Name - always visible */}
+          <div className="flex items-center space-x-1.5 sm:space-x-2 min-w-0"> {/* min-w-0 helps with truncation */}
+             <UserCircle className="h-5 w-5 text-primary flex-shrink-0" />
+            <span className="text-sm font-medium truncate">{userName}</span> {/* truncate ensures long names don't break layout */}
           </div>
 
-          <Button variant="ghost" size="sm" onClick={logout} aria-label="Logout">
-            <LogOut className="mr-2 h-4 w-4" />
-            Logout
+          {/* Logout Button - always visible */}
+          <Button variant="ghost" size="sm" onClick={logout} aria-label="Logout" className="flex-shrink-0">
+            <LogOut className="h-4 w-4" /> {/* Icon is always visible */}
+            <span className="hidden sm:inline">Logout</span> {/* Text "Logout" visible on sm screens and up */}
           </Button>
         </div>
       </div>
