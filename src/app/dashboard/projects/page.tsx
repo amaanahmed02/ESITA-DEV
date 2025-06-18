@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
@@ -126,7 +127,7 @@ export default function ProjectsPage() {
               />
             </div>
             {role === 'Admin' && (
-              <Button onClick={() => setIsAddProjectDialogOpen(true)}>
+              <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full sm:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Project
               </Button>
             )}

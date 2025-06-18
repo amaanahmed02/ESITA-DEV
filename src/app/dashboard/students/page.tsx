@@ -133,11 +133,11 @@ export default function StudentListPage() {
                 className="pl-10"
               />
             </div>
-            <div className="flex gap-2 w-full sm:w-auto">
-              <Button onClick={handleImportCSV} variant="outline" className="flex-1 sm:flex-none">
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+              <Button onClick={handleImportCSV} variant="outline" className="w-full sm:flex-1">
                 <Upload className="mr-2 h-4 w-4" /> Import CSV/XLSX
               </Button>
-              <Button onClick={() => setIsAddStudentDialogOpen(true)} className="flex-1 sm:flex-none">
+              <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:flex-1">
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Student
               </Button>
             </div>
@@ -160,7 +160,7 @@ export default function StudentListPage() {
                       <TableCell>{index + 1}</TableCell>
                       <TableCell>{student.rollNo}</TableCell>
                       <TableCell className="font-medium">{student.name}</TableCell>
-                      <TableCell className="text-right space-x-2">
+                      <TableCell className="text-right space-x-1 sm:space-x-2">
                         <Button variant="ghost" size="icon" asChild title="View Profile">
                            <Link href={`/dashboard/students/${student.id}`}>
                             <ExternalLink className="h-4 w-4" />
@@ -209,4 +209,3 @@ export default function StudentListPage() {
     </div>
   );
 }
-
