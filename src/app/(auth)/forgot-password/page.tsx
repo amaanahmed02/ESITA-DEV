@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -63,8 +64,8 @@ export default function ForgotPasswordPage() {
           </form>
         </CardContent>
         <CardFooter className="flex justify-center">
-          <Link href="/login" passHref legacyBehavior>
-            <a className="text-sm text-primary hover:underline">Back to Login</a>
+          <Link href="/login" className="text-sm text-primary hover:underline">
+            Back to Login
           </Link>
         </CardFooter>
       </Card>

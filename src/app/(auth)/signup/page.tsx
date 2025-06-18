@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -188,8 +189,8 @@ export default function SignupPage() {
         <CardFooter className="text-center">
           <p className="text-sm">
             Already have an account?{" "}
-            <Link href="/login" passHref legacyBehavior>
-              <a className="font-semibold text-primary hover:underline">Log in</a>
+            <Link href="/login" className="font-semibold text-primary hover:underline">
+              Log in
             </Link>
           </p>
         </CardFooter>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -102,13 +103,13 @@ export default function LoginPage() {
           </form>
         </CardContent>
         <CardFooter className="flex flex-col items-center space-y-2">
-          <Link href="/forgot-password" passHref legacyBehavior>
-            <a className="text-sm text-primary hover:underline">Forgot password?</a>
+          <Link href="/forgot-password" className="text-sm text-primary hover:underline">
+            Forgot password?
           </Link>
           <p className="text-sm">
             Not a user yet?{" "}
-            <Link href="/signup" passHref legacyBehavior>
-              <a className="font-semibold text-primary hover:underline">Sign up</a>
+            <Link href="/signup" className="font-semibold text-primary hover:underline">
+              Sign up
             </Link>
           </p>
         </CardFooter>
