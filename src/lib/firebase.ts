@@ -11,6 +11,12 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+// Log the API key to help with debugging
+if (typeof window !== 'undefined') { // Log only on client-side for Next.js to avoid build-time issues or server logs if not intended
+  console.log("Firebase API Key being used:", process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
+}
+
+
 let app: FirebaseApp;
 let auth: Auth;
 
