@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -13,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
 const getInitials = (name: string) => {
+  if (!name) return "";
   return name.split(' ').map(n => n[0]).join('').toUpperCase();
 };
 
@@ -186,3 +188,4 @@ export default function StudentProfilePage() {
     </div>
   );
 }
+

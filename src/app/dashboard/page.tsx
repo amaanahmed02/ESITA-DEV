@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +14,7 @@ export default function DashboardPage() {
   }
 
   const getInitials = (name: string) => {
+    if (!name) return "";
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
 
@@ -85,3 +87,4 @@ const InfoItem: React.FC<InfoItemProps> = ({ icon: Icon, label, value }) => (
     <span className="text-muted-foreground">{value}</span>
   </div>
 );
+
