@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Briefcase, Building, CalendarCheck, GraduationCap, Mail, User as UserIcon } from "lucide-react";
 
 export default function DashboardPage() {
@@ -37,7 +37,7 @@ export default function DashboardPage() {
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="flex items-center space-x-4">
             <Avatar className="h-20 w-20">
-              <AvatarImage src={`https://placehold.co/100x100.png`} alt={user.name} data-ai-hint="profile person" />
+              {/* <AvatarImage src={`https://placehold.co/100x100.png`} alt={user.name} data-ai-hint="profile person" /> */}
               <AvatarFallback className="text-2xl bg-primary text-primary-foreground">
                 {getInitials(user.name)}
               </AvatarFallback>
@@ -87,4 +87,3 @@ const InfoItem: React.FC<InfoItemProps> = ({ icon: Icon, label, value }) => (
     <span className="text-muted-foreground">{value}</span>
   </div>
 );
-
