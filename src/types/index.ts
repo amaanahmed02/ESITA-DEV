@@ -1,21 +1,23 @@
+
 export type UserRole = 'Admin' | 'Student';
 
 export interface User {
-  id: string;
-  name: string;
-  email: string; // Username for login
-  role: UserRole;
-  institution: string;
-  department: string;
-  academicYear: string; // YYYY-YYYY
-  semester: string; // '1', '2', ..., '10'
+  id: string; // Firebase UID
+  name: string | null; // Firebase displayName
+  email: string | null; // Firebase email
+  role: UserRole; // App-specific role
+  // These fields are app-specific and would typically be stored in a separate user profile DB (e.g., Firestore)
+  institution?: string;
+  department?: string;
+  academicYear?: string; 
+  semester?: string; 
   rawSemesterType?: 'Odd' | 'Even'; // For signup form state
 }
 
 export interface Student {
   id: string;
   rollNo: string;
-  name: string;
+  name:string;
   userId?: string; // Link to User if student is also a user
 }
 

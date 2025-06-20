@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation"; // Though router is handled by AuthContext
 import React, { useState, FormEvent, useEffect } from "react";
 import { Loader2, UserPlus } from "lucide-react";
 import type { User, UserRole } from "@/types";
@@ -17,10 +17,14 @@ import { useToast } from "@/hooks/use-toast";
 
 const academicYearFormatRegex = /^\d{4}-\d{4}$/;
 
+// Matches the UserData type expected by AuthContext's signup
+type SignupFormData = Omit<User, 'id' | 'email' | 'name'> & { name: string; email: string; password?: string; confirmPassword?: string };
+
+
 export default function SignupPage() {
-  const [formData, setFormData] = useState<Omit<User, 'id'> & { password?: string; confirmPassword?: string }>({
+  const [formData, setFormData] = useState<SignupFormData>({
     name: "",
-    email: "", // Used as username
+    email: "",
     password: "",
     confirmPassword: "",
     role: "Student",
@@ -33,17 +37,15 @@ export default function SignupPage() {
   const [semesterOptions, setSemesterOptions] = useState<string[]>(['1', '3', '5', '7', '9']);
 
   const { signup, isLoading } = useAuth();
-  const router = useRouter(); // router is already imported and used by AuthContext
   const { toast } = useToast();
 
   useEffect(() => {
     if (formData.rawSemesterType === 'Odd') {
       setSemesterOptions(['1', '3', '5', '7', '9']);
-      if (!['1', '3', '5', '7', '9'].includes(formData.semester)) setFormData(prev => ({...prev, semester: '1'}));
+      if (!['1', '3', '5', '7', '9'].includes(formData.semester ?? '')) setFormData(prev => ({...prev, semester: '1'}));
     } else {
       setSemesterOptions(['2', '4', '6', '8', '10']);
-      if (!['2', '4', '6', '8', '10'].includes(formData.semester)) setFormData(prev => ({...prev, semester: '2'}));
-
+      if (!['2', '4', '6', '8', '10'].includes(formData.semester ?? '')) setFormData(prev => ({...prev, semester: '2'}));
     }
   }, [formData.rawSemesterType, formData.semester]);
 
@@ -51,11 +53,11 @@ export default function SignupPage() {
     setFormData({ ...formData, [e.target.id]: e.target.value });
   };
 
-  const handleSelectChange = (name: keyof typeof formData) => (value: string) => {
+  const handleSelectChange = (name: keyof SignupFormData) => (value: string) => {
     setFormData({ ...formData, [name]: value });
   };
   
-  const handleRadioChange = (name: keyof typeof formData) => (value: string) => {
+  const handleRadioChange = (name: keyof SignupFormData) => (value: string) => {
      setFormData({ ...formData, [name]: value as UserRole | 'Odd' | 'Even' });
   };
 
@@ -65,7 +67,7 @@ export default function SignupPage() {
       toast({ title: "Signup Error", description: "Passwords do not match.", variant: "destructive" });
       return;
     }
-    if (!academicYearFormatRegex.test(formData.academicYear)) {
+    if (formData.academicYear && !academicYearFormatRegex.test(formData.academicYear)) {
        toast({ title: "Signup Error", description: "Academic Year must be in YYYY-YYYY format.", variant: "destructive" });
       return;
     }
@@ -75,12 +77,13 @@ export default function SignupPage() {
     }
 
     try {
-      const { confirmPassword, ...userDataToSend } = formData;
-      // The signup function in AuthContext now expects password to be part of the object
-      await signup(userDataToSend as Omit<User, 'id'> & { password?: string });
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { confirmPassword, rawSemesterType, ...userDataToSend } = formData;
+      // AuthContext signup now expects name, email, password, and other user fields directly
+      await signup(userDataToSend);
       // router.push will be handled by AuthContext or successful signup above
     } catch (error) {
-       toast({ title: "Signup Failed", description: (error as Error).message || "An unexpected error occurred. Please ensure the server is running.", variant: "destructive" });
+       toast({ title: "Signup Failed", description: (error as Error).message || "An unexpected error occurred.", variant: "destructive" });
     }
   };
 
@@ -99,7 +102,7 @@ export default function SignupPage() {
                 <Input id="name" value={formData.name} onChange={handleChange} required />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="email">Email (Username)</Label>
+                <Label htmlFor="email">Email</Label>
                 <Input id="email" type="email" value={formData.email} onChange={handleChange} required />
               </div>
             </div>
@@ -107,11 +110,11 @@ export default function SignupPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" value={formData.password} onChange={handleChange} required />
+                <Input id="password" type="password" value={formData.password || ''} onChange={handleChange} required />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="confirmPassword">Confirm Password</Label>
-                <Input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={handleChange} required />
+                <Input id="confirmPassword" type="password" value={formData.confirmPassword || ''} onChange={handleChange} required />
               </div>
             </div>
             
@@ -136,18 +139,18 @@ export default function SignupPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <Label htmlFor="institution">Institution</Label>
-                <Input id="institution" value={formData.institution} onChange={handleChange} required />
+                <Input id="institution" value={formData.institution || ''} onChange={handleChange} />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="department">Department</Label>
-                <Input id="department" value={formData.department} onChange={handleChange} required />
+                <Input id="department" value={formData.department || ''} onChange={handleChange} />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1">
                 <Label htmlFor="academicYear">Academic Year (YYYY-YYYY)</Label>
-                <Input id="academicYear" placeholder="2023-2024" value={formData.academicYear} onChange={handleChange} required />
+                <Input id="academicYear" placeholder="2023-2024" value={formData.academicYear || ''} onChange={handleChange} />
               </div>
               <div className="space-y-1">
                 <Label>Semester Type</Label>
