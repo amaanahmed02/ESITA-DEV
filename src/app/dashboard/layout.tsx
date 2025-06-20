@@ -1,12 +1,35 @@
+
 "use client";
 
-import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
-import AppSidebar from '@/components/layout/AppSidebar';
-import { Loader2 } from 'lucide-react';
+import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
+import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon } from 'lucide-react'; // Added MenuIcon
 import { Toaster } from '@/components/ui/toaster';
+import { Sheet, SheetContent } from '@/components/ui/sheet'; // For mobile sidebar
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
+import type { UserRole } from '@/types';
+import { siteConfig } from '@/config/site';
+
+// Navigation items (copied from AppSidebar for use in Sheet)
+const adminNavItems = [
+  { title: 'Dashboard', href: '/dashboard', icon: Home },
+  { title: 'Student List', href: '/dashboard/students', icon: Users },
+  { title: 'Projects', href: '/dashboard/projects', icon: FolderKanban },
+  { title: 'Evaluation', href: '/dashboard/evaluation', icon: ClipboardCheck },
+];
+
+const studentNavItems = [
+  { title: 'Dashboard', href: '/dashboard', icon: Home },
+  { title: 'My Projects', href: '/dashboard/projects', icon: FolderKanban },
+  { title: 'My Evaluations', href: '/dashboard/my-evaluations', icon: FileText },
+];
+
 
 export default function DashboardLayout({
   children,
@@ -15,6 +38,8 @@ export default function DashboardLayout({
 }) {
   const { user, isLoading, role } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -32,17 +57,70 @@ export default function DashboardLayout({
 
   const sessionInfo = user ? `${user.academicYear} - Sem ${user.semester}` : 'N/A';
   const userInfo = user ? `${user.department}, ${user.institution}` : 'N/A';
+  const currentRole = role || 'Student';
+  const navItems = currentRole === 'Admin' ? adminNavItems : studentNavItems;
 
   return (
     <div className="flex h-screen bg-background">
-      <AppSidebar userRole={role || 'Student'} />
+      {/* Desktop Sidebar - original AppSidebar, hidden on mobile */}
+      <AppSidebar userRole={currentRole} />
+
+      {/* Mobile Sidebar - using Sheet */}
+      <Sheet open={isMobileSheetOpen} onOpenChange={setIsMobileSheetOpen}>
+        <SheetContent side="left" className="w-64 p-0 bg-sidebar text-sidebar-foreground flex flex-col">
+          <div className="p-4 border-b border-sidebar-border">
+            <Link href="/dashboard" className="flex items-center space-x-2" onClick={() => setIsMobileSheetOpen(false)}>
+              <span className="text-xl font-bold font-headline text-sidebar-primary">{siteConfig.name}</span>
+            </Link>
+          </div>
+          <ScrollArea className="flex-1 px-2 py-2">
+            <nav className="flex flex-col space-y-1">
+              {navItems.map((item) => (
+                <Button
+                  key={item.title}
+                  variant={pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href)) ? 'secondary' : 'ghost'}
+                  className={cn(
+                    "w-full justify-start",
+                    (pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href)))
+                      ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent/90'
+                      : 'hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
+                  )}
+                  asChild
+                  onClick={() => setIsMobileSheetOpen(false)}
+                >
+                  <Link href={item.href}>
+                    <item.icon className="mr-2 h-4 w-4" />
+                    {item.title}
+                  </Link>
+                </Button>
+              ))}
+            </nav>
+          </ScrollArea>
+          <div className="p-4 border-t border-sidebar-border">
+            <Button 
+              variant="ghost" 
+              className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+              onClick={() => {
+                // Navigate to settings or close sheet, for now just close
+                setIsMobileSheetOpen(false); 
+                // router.push('/dashboard/settings'); // Example if settings page exists
+              }}
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Settings
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+      
       <div className="flex flex-1 flex-col overflow-hidden">
         <AppHeader
           userName={user.name}
           sessionInfo={sessionInfo}
           userInfo={userInfo}
+          onMenuButtonClick={() => setIsMobileSheetOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto p-6 bg-muted/30">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-muted/30">
           {children}
           <Toaster />
         </main>

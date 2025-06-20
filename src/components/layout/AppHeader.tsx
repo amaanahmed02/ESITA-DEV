@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { LogOut, UserCircle, CalendarDays, Building } from 'lucide-react'; // Removed Briefcase as it's not used
+import { LogOut, UserCircle, CalendarDays, Building, Menu } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/config/site';
 import Link from 'next/link';
@@ -12,18 +12,34 @@ interface AppHeaderProps {
   userName: string;
   sessionInfo: string; // e.g., "2023-2024 - Semester 1"
   userInfo: string; // e.g., "Computer Science, Tech University"
+  onMenuButtonClick?: () => void;
 }
 
-export default function AppHeader({ userName, sessionInfo, userInfo }: AppHeaderProps) {
+export default function AppHeader({ userName, sessionInfo, userInfo, onMenuButtonClick }: AppHeaderProps) {
   const { logout } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+      <div className="container flex h-16 items-center px-4 md:px-6">
+        {/* Mobile Menu Button */}
+        {onMenuButtonClick && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onMenuButtonClick}
+            className="md:hidden mr-2" 
+            aria-label="Open menu"
+          >
+            <Menu className="h-6 w-6" />
+          </Button>
+        )}
+
         <Link href="/dashboard" className="text-xl md:text-2xl font-bold font-headline text-primary flex-shrink-0">
           {siteConfig.name}
         </Link>
         
+        <div className="flex-grow" /> {/* Spacer */}
+
         {/* Wrapper for all right-aligned items */}
         <div className="flex items-center space-x-2 md:space-x-4">
           
@@ -48,7 +64,7 @@ export default function AppHeader({ userName, sessionInfo, userInfo }: AppHeader
           {/* Logout Button - always visible */}
           <Button variant="ghost" size="sm" onClick={logout} aria-label="Logout" className="flex-shrink-0">
             <LogOut className="h-4 w-4" /> {/* Icon is always visible */}
-            <span className="hidden sm:inline">Logout</span> {/* Text "Logout" visible on sm screens and up */}
+            <span className="hidden sm:inline ml-1">Logout</span> {/* Text "Logout" visible on sm screens and up */}
           </Button>
         </div>
       </div>
