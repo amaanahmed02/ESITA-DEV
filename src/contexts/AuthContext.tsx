@@ -26,6 +26,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const checkSession = async () => {
       try {
         // Simulating no persistent server-side session without a real backend.
+        // In a real app with server-side sessions (e.g., HTTP-only cookies),
+        // you might have an API endpoint like '/api/auth/session' to verify
+        // the session and get user data.
       } catch (error) {
         console.error("Failed to check session:", error);
       } finally {
@@ -60,13 +63,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         if (!errorMessage) {
           const status = response.status;
-          const statusText = response.statusText || "No status text";
+          let actualStatusText = response.statusText || "";
+          
           if (status === 404) {
-            errorMessage = `Login failed: API endpoint not found (Status: ${status}, ${statusText})`;
+            if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
+              actualStatusText = "Not Found";
+            }
+            errorMessage = `Login failed: API endpoint not found (Status: ${status}, ${actualStatusText})`;
           } else if (status >= 500) {
-            errorMessage = `Login failed: Server error (Status: ${status}, ${statusText})`;
+             if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
+              actualStatusText = "Server Error";
+            }
+            errorMessage = `Login failed: Server error (Status: ${status}, ${actualStatusText})`;
           } else {
-            errorMessage = `Login failed (Status: ${status}, ${statusText})`;
+             if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
+              actualStatusText = "Client Error";
+            }
+            errorMessage = `Login failed (Status: ${status}, ${actualStatusText})`;
           }
         }
         throw new Error(errorMessage);
@@ -80,7 +93,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.error("Login error:", error);
       setUser(null);
       setRole(null);
-      throw error;
+      throw error; // Re-throw for the page component to handle
     } finally {
       setIsLoading(false);
     }
@@ -89,9 +102,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = async () => {
     setIsLoading(true);
     try {
-      // Optional: await fetch('/api/auth/logout', { method: 'POST' });
+      // Optional: Call a backend endpoint to invalidate the session
+      // await fetch('/api/auth/logout', { method: 'POST' });
     } catch (error) {
       console.error("Logout API call failed:", error);
+      // Even if API call fails, proceed with client-side logout
     } finally {
       setUser(null);
       setRole(null);
@@ -125,13 +140,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         if (!errorMessage) {
           const status = response.status;
-          const statusText = response.statusText || "No status text";
+          let actualStatusText = response.statusText || "";
+
           if (status === 404) {
-            errorMessage = `Signup failed: API endpoint not found (Status: ${status}, ${statusText})`;
+             if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
+              actualStatusText = "Not Found";
+            }
+            errorMessage = `Signup failed: API endpoint not found (Status: ${status}, ${actualStatusText})`;
           } else if (status >= 500) {
-            errorMessage = `Signup failed: Server error (Status: ${status}, ${statusText})`;
+            if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
+              actualStatusText = "Server Error";
+            }
+            errorMessage = `Signup failed: Server error (Status: ${status}, ${actualStatusText})`;
           } else {
-            errorMessage = `Signup failed (Status: ${status}, ${statusText})`;
+            if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
+              actualStatusText = "Client Error";
+            }
+            errorMessage = `Signup failed (Status: ${status}, ${actualStatusText})`;
           }
         }
         throw new Error(errorMessage);
@@ -145,7 +170,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.error("Signup error:", error);
       setUser(null);
       setRole(null);
-      throw error;
+      throw error; // Re-throw for the page component to handle
     } finally {
       setIsLoading(false);
     }
