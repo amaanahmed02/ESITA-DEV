@@ -25,15 +25,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const checkSession = async () => {
       try {
-        // In a real app, you might fetch '/api/auth/me' to check session
-        // For now, we assume no persistent server-side session without an actual backend.
-        // If you had an endpoint, it might look like:
-        // const response = await fetch('/api/auth/me');
-        // if (response.ok) {
-        //   const sessionUser: User = await response.json();
-        //   setUser(sessionUser);
-        //   setRole(sessionUser.role);
-        // }
+        // Simulating no persistent server-side session without a real backend.
+        // In a real app with server sessions (e.g., httpOnly cookies),
+        // you might have an API endpoint like '/api/auth/me' to verify the session.
+        // For this demo, we rely on the initial state (user is null).
       } catch (error) {
         console.error("Failed to check session:", error);
       } finally {
@@ -53,17 +48,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
 
       if (!response.ok) {
-        let errorMessage = `Login failed: ${response.statusText}`;
+        let errorMessage = "Login failed"; 
         try {
-          // Try to parse as JSON only if content type suggests it
           const contentType = response.headers.get("content-type");
           if (contentType && contentType.indexOf("application/json") !== -1) {
             const errorData = await response.json();
-            errorMessage = errorData.message || errorMessage;
+            if (errorData.message) {
+              errorMessage = errorData.message; 
+            } else {
+              errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
+            }
+          } else {
+            errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
           }
         } catch (jsonError) {
-          // If parsing JSON fails (e.g., it's HTML), stick with the statusText
           console.error("Could not parse error response as JSON:", jsonError);
+          errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
         }
         throw new Error(errorMessage);
       }
@@ -86,6 +86,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
     try {
       // Optional: await fetch('/api/auth/logout', { method: 'POST' });
+      // This would tell the server to invalidate the session/token.
     } catch (error) {
       console.error("Logout API call failed:", error);
     } finally {
@@ -106,15 +107,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
 
       if (!response.ok) {
-        let errorMessage = `Signup failed: ${response.statusText}`;
+        let errorMessage = "Signup failed";
         try {
           const contentType = response.headers.get("content-type");
           if (contentType && contentType.indexOf("application/json") !== -1) {
             const errorData = await response.json();
-            errorMessage = errorData.message || errorMessage;
+             if (errorData.message) {
+              errorMessage = errorData.message;
+            } else {
+              errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
+            }
+          } else {
+             errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
           }
         } catch (jsonError) {
           console.error("Could not parse error response as JSON:", jsonError);
+          errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
         }
         throw new Error(errorMessage);
       }
