@@ -91,7 +91,6 @@ export default function StudentProfilePage() {
       <Card className="shadow-lg">
         <CardHeader className="flex flex-row items-center space-x-4">
           <Avatar className="h-24 w-24">
-             {/* <AvatarImage src={`https://placehold.co/150x150.png`} alt={student.name} data-ai-hint="student avatar"/> */}
             <AvatarFallback className="text-3xl bg-primary text-primary-foreground">{getInitials(student.name)}</AvatarFallback>
           </Avatar>
           <div>
