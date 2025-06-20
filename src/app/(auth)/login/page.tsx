@@ -20,7 +20,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("Student");
   const { login, isLoading } = useAuth();
-  const router = useRouter();
+  const router = useRouter(); // router is already imported and used by AuthContext
   const { toast } = useToast();
 
   const handleSubmit = async (e: FormEvent) => {
@@ -34,12 +34,13 @@ export default function LoginPage() {
       return;
     }
     try {
-      await login(email, role);
-      // router.push will be handled by AuthContext      
+      // Pass password to the login function
+      await login(email, password, role); 
+      // router.push will be handled by AuthContext or successful login above
     } catch (error) {
       toast({
         title: "Login Failed",
-        description: (error as Error).message || "An unexpected error occurred.",
+        description: (error as Error).message || "An unexpected error occurred. Please check your credentials or ensure the server is running.",
         variant: "destructive",
       });
     }

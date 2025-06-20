@@ -33,7 +33,7 @@ export default function SignupPage() {
   const [semesterOptions, setSemesterOptions] = useState<string[]>(['1', '3', '5', '7', '9']);
 
   const { signup, isLoading } = useAuth();
-  const router = useRouter();
+  const router = useRouter(); // router is already imported and used by AuthContext
   const { toast } = useToast();
 
   useEffect(() => {
@@ -75,11 +75,12 @@ export default function SignupPage() {
     }
 
     try {
-      const { password, confirmPassword, ...userData } = formData;
-      await signup(userData as Omit<User, 'id'>);
-      // router.push will be handled by AuthContext
+      const { confirmPassword, ...userDataToSend } = formData;
+      // The signup function in AuthContext now expects password to be part of the object
+      await signup(userDataToSend as Omit<User, 'id'> & { password?: string });
+      // router.push will be handled by AuthContext or successful signup above
     } catch (error) {
-       toast({ title: "Signup Failed", description: (error as Error).message || "An unexpected error occurred.", variant: "destructive" });
+       toast({ title: "Signup Failed", description: (error as Error).message || "An unexpected error occurred. Please ensure the server is running.", variant: "destructive" });
     }
   };
 
