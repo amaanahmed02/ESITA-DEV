@@ -4,6 +4,7 @@
 import type { User, UserRole } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { mockStudents, exampleAdminUser, exampleStudentUser } from '@/data/mock'; // For mock login
 
 interface AuthContextType {
   user: User | null;
@@ -16,6 +17,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const LOCAL_STORAGE_USER_KEY = 'academiapro-user';
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
@@ -23,77 +26,85 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
 
   useEffect(() => {
-    const checkSession = async () => {
-      try {
-        // Simulating no persistent server-side session without a real backend.
-        // In a real app with server-side sessions (e.g., HTTP-only cookies),
-        // you might have an API endpoint like '/api/auth/session' to verify
-        // the session and get user data.
-      } catch (error) {
-        console.error("Failed to check session:", error);
-      } finally {
-        setIsLoading(false);
+    // Check for existing user in localStorage
+    setIsLoading(true);
+    try {
+      const storedUserString = localStorage.getItem(LOCAL_STORAGE_USER_KEY);
+      if (storedUserString) {
+        const storedUser: User = JSON.parse(storedUserString);
+        setUser(storedUser);
+        setRole(storedUser.role);
       }
-    };
-    checkSession();
+    } catch (error) {
+      console.error("Failed to load user from localStorage:", error);
+      localStorage.removeItem(LOCAL_STORAGE_USER_KEY); // Clear corrupted data
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   const login = async (email: string, password: string, selectedRole: UserRole) => {
     setIsLoading(true);
+    // Simulate API call delay
+    await new Promise(resolve => setTimeout(resolve, 500));
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, role: selectedRole }),
-      });
-
-      if (!response.ok) {
-        let errorMessage;
-        try {
-          const contentType = response.headers.get("content-type");
-          if (contentType && contentType.indexOf("application/json") !== -1) {
-            const errorData = await response.json();
-            if (errorData.message) {
-              errorMessage = errorData.message;
-            }
-          }
-        } catch (jsonError) {
-          console.error("Could not parse error response as JSON during error handling:", jsonError);
+      // Mock login: In a real app, validate credentials against a backend.
+      // Here, we'll create a mock user based on role for simplicity.
+      // You might want to extend this to find a mock user by email/role from a list.
+      let loggedInUser: User;
+      if (email.toLowerCase() === exampleAdminUser.email.toLowerCase() && selectedRole === 'Admin') {
+        loggedInUser = { ...exampleAdminUser, role: selectedRole };
+      } else if (email.toLowerCase() === exampleStudentUser.email.toLowerCase() && selectedRole === 'Student') {
+         loggedInUser = { ...exampleStudentUser, role: selectedRole };
+      } else {
+        // Generic login for any other email if not matching predefined ones
+        const studentMatch = mockStudents.find(s => s.name.toLowerCase().replace(/\s+/g, '.') + "@example.com" === email.toLowerCase());
+        if (studentMatch && selectedRole === 'Student') {
+            loggedInUser = {
+                id: studentMatch.userId || `user-${studentMatch.id}`,
+                name: studentMatch.name,
+                email: email,
+                role: selectedRole,
+                institution: 'Tech University', // Default mock data
+                department: 'Computer Science', // Default mock data
+                academicYear: '2023-2024', // Default mock data
+                semester: '1', // Default mock data
+            };
+        } else if (selectedRole === 'Admin') {
+             loggedInUser = {
+                id: `admin-${Date.now()}`,
+                name: 'Generic Admin',
+                email: email,
+                role: selectedRole,
+                institution: 'Tech University',
+                department: 'Admin Department',
+                academicYear: '2023-2024',
+                semester: 'N/A',
+             };
+        } else { // Student role default for other emails
+            loggedInUser = {
+                id: `student-${Date.now()}`,
+                name: 'Generic Student',
+                email: email,
+                role: selectedRole,
+                institution: 'Tech University',
+                department: 'General Studies',
+                academicYear: '2023-2024',
+                semester: '1',
+            };
         }
-
-        if (!errorMessage) {
-          const status = response.status;
-          let actualStatusText = response.statusText || "";
-          
-          if (status === 404) {
-            if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
-              actualStatusText = "Not Found";
-            }
-            errorMessage = `Login failed: API endpoint not found (Status: ${status}, ${actualStatusText})`;
-          } else if (status >= 500) {
-             if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
-              actualStatusText = "Server Error";
-            }
-            errorMessage = `Login failed: Server error (Status: ${status}, ${actualStatusText})`;
-          } else {
-             if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
-              actualStatusText = "Client Error";
-            }
-            errorMessage = `Login failed (Status: ${status}, ${actualStatusText})`;
-          }
-        }
-        throw new Error(errorMessage);
       }
 
-      const loggedInUser: User = await response.json();
       setUser(loggedInUser);
       setRole(loggedInUser.role);
+      localStorage.setItem(LOCAL_STORAGE_USER_KEY, JSON.stringify(loggedInUser));
       router.push('/dashboard');
     } catch (error) {
-      console.error("Login error:", error);
+      console.error("Mock login error:", error);
       setUser(null);
       setRole(null);
-      throw error; // Re-throw for the page component to handle
+      localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
+      throw new Error("Login failed. Please check your credentials."); // Generic error for UI
     } finally {
       setIsLoading(false);
     }
@@ -101,76 +112,38 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = async () => {
     setIsLoading(true);
-    try {
-      // Optional: Call a backend endpoint to invalidate the session
-      // await fetch('/api/auth/logout', { method: 'POST' });
-    } catch (error) {
-      console.error("Logout API call failed:", error);
-      // Even if API call fails, proceed with client-side logout
-    } finally {
-      setUser(null);
-      setRole(null);
-      router.push('/login');
-      setIsLoading(false);
-    }
+    setUser(null);
+    setRole(null);
+    localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
+    router.push('/login');
+    setIsLoading(false);
   };
 
   const signup = async (userDataWithPassword: Omit<User, 'id'> & { password?: string }) => {
     setIsLoading(true);
+    // Simulate API call delay
+    await new Promise(resolve => setTimeout(resolve, 500));
     try {
-      const response = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userDataWithPassword),
-      });
+      // Mock signup: In a real app, save this to a backend.
+      // Here, we just create a user object and store it in localStorage.
+      // The password would be hashed and stored securely on a server.
+      const { password, ...userData } = userDataWithPassword; // "consume" password
 
-      if (!response.ok) {
-        let errorMessage;
-        try {
-          const contentType = response.headers.get("content-type");
-          if (contentType && contentType.indexOf("application/json") !== -1) {
-            const errorData = await response.json();
-            if (errorData.message) {
-              errorMessage = errorData.message;
-            }
-          }
-        } catch (jsonError) {
-          console.error("Could not parse error response as JSON during error handling:", jsonError);
-        }
+      const newUser: User = {
+        id: `user-${Date.now()}`, // Simple unique ID for mock
+        ...userData,
+      };
 
-        if (!errorMessage) {
-          const status = response.status;
-          let actualStatusText = response.statusText || "";
-
-          if (status === 404) {
-             if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
-              actualStatusText = "Not Found";
-            }
-            errorMessage = `Signup failed: API endpoint not found (Status: ${status}, ${actualStatusText})`;
-          } else if (status >= 500) {
-            if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
-              actualStatusText = "Server Error";
-            }
-            errorMessage = `Signup failed: Server error (Status: ${status}, ${actualStatusText})`;
-          } else {
-            if (!actualStatusText || actualStatusText.toLowerCase() === "no status text") {
-              actualStatusText = "Client Error";
-            }
-            errorMessage = `Signup failed (Status: ${status}, ${actualStatusText})`;
-          }
-        }
-        throw new Error(errorMessage);
-      }
-
-      const newUser: User = await response.json();
       setUser(newUser);
       setRole(newUser.role);
+      localStorage.setItem(LOCAL_STORAGE_USER_KEY, JSON.stringify(newUser));
       router.push('/dashboard');
     } catch (error) {
-      console.error("Signup error:", error);
+      console.error("Mock signup error:", error);
       setUser(null);
       setRole(null);
-      throw error; // Re-throw for the page component to handle
+      localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
+      throw new Error("Signup failed. Please try again."); // Generic error for UI
     } finally {
       setIsLoading(false);
     }
