@@ -9,7 +9,7 @@ import AppHeader from '@/components/layout/AppHeader';
 import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
 import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon } from 'lucide-react'; // Added MenuIcon
 import { Toaster } from '@/components/ui/toaster';
-import { Sheet, SheetContent } from '@/components/ui/sheet'; // For mobile sidebar
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'; // For mobile sidebar, Added SheetHeader, SheetTitle
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -68,11 +68,13 @@ export default function DashboardLayout({
       {/* Mobile Sidebar - using Sheet */}
       <Sheet open={isMobileSheetOpen} onOpenChange={setIsMobileSheetOpen}>
         <SheetContent side="left" className="w-64 p-0 bg-sidebar text-sidebar-foreground flex flex-col">
-          <div className="p-4 border-b border-sidebar-border">
-            <Link href="/dashboard" className="flex items-center space-x-2" onClick={() => setIsMobileSheetOpen(false)}>
-              <span className="text-xl font-bold font-headline text-sidebar-primary">{siteConfig.name}</span>
-            </Link>
-          </div>
+          <SheetHeader className="p-4 border-b border-sidebar-border">
+            <SheetTitle>
+              <Link href="/dashboard" className="flex items-center space-x-2" onClick={() => setIsMobileSheetOpen(false)}>
+                <span className="text-xl font-bold font-headline text-sidebar-primary">{siteConfig.name}</span>
+              </Link>
+            </SheetTitle>
+          </SheetHeader>
           <ScrollArea className="flex-1 px-2 py-2">
             <nav className="flex flex-col space-y-1">
               {navItems.map((item) => (
