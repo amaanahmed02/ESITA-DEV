@@ -26,9 +26,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const checkSession = async () => {
       try {
         // Simulating no persistent server-side session without a real backend.
-        // In a real app with server sessions (e.g., httpOnly cookies),
-        // you might have an API endpoint like '/api/auth/me' to verify the session.
-        // For this demo, we rely on the initial state (user is null).
       } catch (error) {
         console.error("Failed to check session:", error);
       } finally {
@@ -48,22 +45,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
 
       if (!response.ok) {
-        let errorMessage = "Login failed"; 
+        let errorMessage;
         try {
           const contentType = response.headers.get("content-type");
           if (contentType && contentType.indexOf("application/json") !== -1) {
             const errorData = await response.json();
             if (errorData.message) {
-              errorMessage = errorData.message; 
-            } else {
-              errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
+              errorMessage = errorData.message;
             }
-          } else {
-            errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
           }
         } catch (jsonError) {
-          console.error("Could not parse error response as JSON:", jsonError);
-          errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
+          console.error("Could not parse error response as JSON during error handling:", jsonError);
+        }
+
+        if (!errorMessage) {
+          const status = response.status;
+          const statusText = response.statusText || "No status text";
+          if (status === 404) {
+            errorMessage = `Login failed: API endpoint not found (Status: ${status}, ${statusText})`;
+          } else if (status >= 500) {
+            errorMessage = `Login failed: Server error (Status: ${status}, ${statusText})`;
+          } else {
+            errorMessage = `Login failed (Status: ${status}, ${statusText})`;
+          }
         }
         throw new Error(errorMessage);
       }
@@ -86,7 +90,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
     try {
       // Optional: await fetch('/api/auth/logout', { method: 'POST' });
-      // This would tell the server to invalidate the session/token.
     } catch (error) {
       console.error("Logout API call failed:", error);
     } finally {
@@ -107,22 +110,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
 
       if (!response.ok) {
-        let errorMessage = "Signup failed";
+        let errorMessage;
         try {
           const contentType = response.headers.get("content-type");
           if (contentType && contentType.indexOf("application/json") !== -1) {
             const errorData = await response.json();
-             if (errorData.message) {
+            if (errorData.message) {
               errorMessage = errorData.message;
-            } else {
-              errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
             }
-          } else {
-             errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
           }
         } catch (jsonError) {
-          console.error("Could not parse error response as JSON:", jsonError);
-          errorMessage += response.statusText ? `: ${response.statusText} (Status: ${response.status})` : ` with status ${response.status}`;
+          console.error("Could not parse error response as JSON during error handling:", jsonError);
+        }
+
+        if (!errorMessage) {
+          const status = response.status;
+          const statusText = response.statusText || "No status text";
+          if (status === 404) {
+            errorMessage = `Signup failed: API endpoint not found (Status: ${status}, ${statusText})`;
+          } else if (status >= 500) {
+            errorMessage = `Signup failed: Server error (Status: ${status}, ${statusText})`;
+          } else {
+            errorMessage = `Signup failed (Status: ${status}, ${statusText})`;
+          }
         }
         throw new Error(errorMessage);
       }
