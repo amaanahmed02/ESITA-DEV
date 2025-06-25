@@ -13,6 +13,7 @@ import {
   updateProfile,
   type User as FirebaseUser 
 } from 'firebase/auth';
+import { addMockStudent } from '@/data/mock';
 
 interface AuthContextType {
   user: User | null;
@@ -80,16 +81,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
       
-      // For login, we create a user object with the available info.
-      // A full profile with institution etc. would require a database read.
-      // Here, we rely on the `onAuthStateChanged` handler to potentially find a more complete
-      // profile in localStorage if one was set during a previous session's signup.
       const appUser: User = {
         id: firebaseUser.uid,
-        name: firebaseUser.displayName || firebaseUser.email, // Fallback to email for name
+        name: firebaseUser.displayName || firebaseUser.email,
         email: firebaseUser.email,
         role: selectedRole,
       };
+
+      // If logging in as a student, ensure a mock record exists.
+      if (appUser.role === 'Student') {
+        addMockStudent(appUser);
+      }
       
       localStorage.setItem('user-profile', JSON.stringify(appUser)); // Store user profile
       setUser(appUser);
@@ -162,6 +164,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         academicYear: userData.academicYear,
         semester: userData.semester,
       };
+      
+      // If the new user is a student, add them to our mock data so they can be found on other pages.
+      if (appUser.role === 'Student') {
+        addMockStudent(appUser);
+      }
       
       localStorage.setItem('user-profile', JSON.stringify(appUser)); // Store full user profile
       setUser(appUser);

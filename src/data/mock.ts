@@ -23,13 +23,35 @@ export const exampleStudentUser: User = {
   semester: '1',
 };
 
-export const mockStudents: Student[] = [
-  { id: 's001', rollNo: 'CS001', name: 'Alice Wonderland' },
+export let mockStudents: Student[] = [
+  { id: 's001', rollNo: 'CS001', name: 'Alice Wonderland', userId: 'student-001', email: 'student@example.com' },
   { id: 's002', rollNo: 'CS002', name: 'Bob The Builder' },
   { id: 's003', rollNo: 'CS003', name: 'Charlie Brown' },
   { id: 's004', rollNo: 'CS004', name: 'Diana Prince' },
   { id: 's005', rollNo: 'CS005', name: 'Edward Scissorhands' },
 ];
+
+/**
+ * Adds a user to the mock student list if they are not already there.
+ * This function simulates adding a user to a database on signup/login.
+ * @param user The user object from the auth context.
+ */
+export const addMockStudent = (user: User) => {
+  // Don't add if a student with the same userId or email already exists.
+  if (mockStudents.some(s => s.userId === user.id || s.email === user.email)) {
+    return;
+  }
+
+  const newStudent: Student = {
+    id: `s${Date.now()}`, // A simple unique ID for the student record
+    rollNo: `GEN${Date.now().toString().slice(-4)}`, // A generated roll number
+    name: user.name || 'New Student',
+    userId: user.id,
+    email: user.email,
+  };
+  mockStudents.push(newStudent);
+};
+
 
 const mockCriteria1: Criteria[] = [
   { id: 'c001', text: 'SITE ANALYSIS & CONTEXTUAL UNDERSTANDING', weightage: 25 },

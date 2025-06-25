@@ -3,7 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStudentById, mockProjects, getStudentActivityStatus, getStudentEvaluation, getEvaluationLevelById, mockStudentEvaluations } from '@/data/mock';
+import { mockStudents, mockProjects, getStudentActivityStatus, getStudentEvaluation, getEvaluationLevelById, mockStudentEvaluations } from '@/data/mock';
 import type { StudentEvaluation, ActivityStatus, EvaluationLevel } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,9 +20,8 @@ export default function MyEvaluationsPage() {
     return <div className="p-4">Access Denied. This page is for students only.</div>;
   }
   
-  // Find student record based on logged-in user. For mock, this is simplified.
-  // In a real app, user.id would directly be student.id or student.userId
-  const student = mockStudents.find(s => s.name === user.name) || mockStudents.find(s => s.userId === user.id);
+  // Find student record based on logged-in user's unique ID.
+  const student = mockStudents.find(s => s.userId === user.id);
 
 
   if (!student) {

@@ -19,6 +19,7 @@ export interface Student {
   rollNo: string;
   name:string;
   userId?: string; // Link to User if student is also a user
+  email?: string | null; // For matching with User object
 }
 
 export interface Project {
