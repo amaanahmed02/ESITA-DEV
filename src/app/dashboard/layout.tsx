@@ -55,9 +55,9 @@ export default function DashboardLayout({
       </div>
     );
   }
-
-  const sessionInfo = user ? `${user.academicYear} - Sem ${user.semester}` : 'N/A';
-  const userInfo = user ? `${user.department}, ${user.institution}` : 'N/A';
+  
+  const sessionInfo = user ? `${user.academicYear || 'N/A'} - Sem ${user.semester || 'N/A'}` : 'N/A';
+  const userInfo = user ? `${user.department || 'N/A'}, ${user.institution || 'N/A'}` : 'N/A';
   const currentRole = role || 'Student';
   const navItems = currentRole === 'Admin' ? adminNavItems : studentNavItems;
 
@@ -118,7 +118,7 @@ export default function DashboardLayout({
       
       <div className="flex flex-1 flex-col overflow-hidden">
         <AppHeader
-          userName={user.name}
+          userName={user.name || ''}
           sessionInfo={sessionInfo}
           userInfo={userInfo}
           onMenuButtonClick={() => setIsMobileSheetOpen(true)}

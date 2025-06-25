@@ -13,8 +13,8 @@ export default function DashboardPage() {
     return null; // Or a loading state, though layout handles redirect
   }
 
-  const getInitials = (name: string) => {
-    if (!name) return "";
+  const getInitials = (name: string | null) => {
+    if (!name) return "?";
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
 
@@ -48,11 +48,11 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-3 rounded-md border p-4 bg-card">
-            <InfoItem icon={Mail} label="Email" value={user.email} />
-            <InfoItem icon={Building} label="Institution" value={user.institution} />
-            <InfoItem icon={Briefcase} label="Department" value={user.department} />
-            <InfoItem icon={CalendarCheck} label="Academic Year" value={user.academicYear} />
-            <InfoItem icon={GraduationCap} label="Semester" value={user.semester} />
+            <InfoItem icon={Mail} label="Email" value={user.email || 'Not specified'} />
+            <InfoItem icon={Building} label="Institution" value={user.institution || 'Not specified'} />
+            <InfoItem icon={Briefcase} label="Department" value={user.department || 'Not specified'} />
+            <InfoItem icon={CalendarCheck} label="Academic Year" value={user.academicYear || 'Not specified'} />
+            <InfoItem icon={GraduationCap} label="Semester" value={user.semester || 'Not specified'} />
           </div>
         </CardContent>
       </Card>

@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (!appUser) {
           appUser = {
             id: firebaseUser.uid,
-            name: firebaseUser.displayName,
+            name: firebaseUser.displayName || firebaseUser.email, // Fallback to email for name
             email: firebaseUser.email,
             role: 'Student', // Fallback role, as we don't have this info
           };
@@ -80,13 +80,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
       
-      // We don't have the full user profile on login, just what firebase gives us + the role.
-      // A DB would be needed to get institution, etc. For now we will create a partial profile.
+      // For login, we create a user object with the available info.
+      // A full profile with institution etc. would require a database read.
+      // Here, we rely on the `onAuthStateChanged` handler to potentially find a more complete
+      // profile in localStorage if one was set during a previous session's signup.
       const appUser: User = {
         id: firebaseUser.uid,
-        name: firebaseUser.displayName,
+        name: firebaseUser.displayName || firebaseUser.email, // Fallback to email for name
         email: firebaseUser.email,
-        role: selectedRole, 
+        role: selectedRole,
       };
       
       localStorage.setItem('user-profile', JSON.stringify(appUser)); // Store user profile
