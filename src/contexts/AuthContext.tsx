@@ -86,6 +86,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         name: firebaseUser.displayName || firebaseUser.email,
         email: firebaseUser.email,
         role: selectedRole,
+        // Other details like institution, department will be missing on login,
+        // they are only collected on signup. This is expected.
+        // The UI should handle their absence gracefully.
       };
 
       // If logging in as a student, ensure a mock record exists.
@@ -101,16 +104,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.error("Firebase login error:", error);
       setUser(null);
       setRole(null);
-      let errorMessage = "Login failed. Please check your credentials.";
+      let errorMessage = "An unexpected login error occurred.";
       if (error.code) {
         switch (error.code) {
           case 'auth/user-not-found':
           case 'auth/wrong-password':
           case 'auth/invalid-credential':
-            errorMessage = "Invalid email or password.";
+            errorMessage = "Invalid email or password. If you are a new user, please sign up.";
             break;
           case 'auth/invalid-email':
-            errorMessage = "Invalid email format.";
+            errorMessage = "The email address is not in a valid format.";
             break;
           default:
             errorMessage = `Login error: ${error.message}`;
