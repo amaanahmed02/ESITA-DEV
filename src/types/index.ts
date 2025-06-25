@@ -1,5 +1,5 @@
 
-export type UserRole = 'Admin' | 'Student';
+export type UserRole = 'Admin' | 'Student' | 'Faculty';
 
 export interface User {
   id: string; // Firebase UID

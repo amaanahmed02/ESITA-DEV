@@ -22,9 +22,9 @@ export default function EvaluationPage() {
   const { role } = useAuth();
   const router = useRouter();
 
-  if (role !== 'Admin') {
+  if (role !== 'Admin' && role !== 'Faculty') {
     if (typeof window !== 'undefined') router.replace('/dashboard');
-    return <div className="p-4">Access Denied. Only Admins can view this page.</div>;
+    return <div className="p-4">Access Denied. Only Admins or Faculty can view this page.</div>;
   }
 
   const allActivities = useMemo(() => {

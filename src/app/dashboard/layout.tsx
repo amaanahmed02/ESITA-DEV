@@ -59,7 +59,7 @@ export default function DashboardLayout({
   const sessionInfo = user ? `${user.academicYear || 'N/A'} - Sem ${user.semester || 'N/A'}` : 'N/A';
   const userInfo = user ? `${user.department || 'N/A'}, ${user.institution || 'N/A'}` : 'N/A';
   const currentRole = role || 'Student';
-  const navItems = currentRole === 'Admin' ? adminNavItems : studentNavItems;
+  const navItems = (currentRole === 'Admin' || currentRole === 'Faculty') ? adminNavItems : studentNavItems;
   
   const handleLogout = () => {
     setIsMobileSheetOpen(false);

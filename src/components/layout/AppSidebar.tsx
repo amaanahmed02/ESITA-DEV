@@ -32,7 +32,7 @@ const studentNavItems = [
 export default function AppSidebar({ userRole }: AppSidebarProps) {
   const pathname = usePathname();
   const { logout } = useAuth();
-  const navItems = userRole === 'Admin' ? adminNavItems : studentNavItems;
+  const navItems = (userRole === 'Admin' || userRole === 'Faculty') ? adminNavItems : studentNavItems;
 
   return (
     <aside className="sticky top-0 h-screen w-64 flex-col border-r bg-sidebar text-sidebar-foreground shadow-md hidden md:flex">

@@ -101,8 +101,8 @@ export default function ProjectsPage() {
     return filtered;
   }, [projects, searchTerm, role]);
 
-  const pageTitle = role === 'Admin' ? 'Project Management' : 'My Projects';
-  const pageDescription = role === 'Admin' 
+  const pageTitle = (role === 'Admin' || role === 'Faculty') ? 'Project Management' : 'My Projects';
+  const pageDescription = (role === 'Admin' || role === 'Faculty') 
     ? 'Create, search, and manage academic projects and their activities.'
     : 'View your assigned projects and their activities.';
 
@@ -126,7 +126,7 @@ export default function ProjectsPage() {
                 className="pl-10"
               />
             </div>
-            {role === 'Admin' && (
+            {(role === 'Admin' || role === 'Faculty') && (
               <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full sm:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Project
               </Button>
@@ -160,9 +160,9 @@ export default function ProjectsPage() {
             <div className="text-center py-10">
               <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-lg text-muted-foreground">
-                {searchTerm ? 'No projects match your search.' : (role === 'Admin' ? 'No projects created yet.' : 'No projects assigned to you yet.')}
+                {searchTerm ? 'No projects match your search.' : ((role === 'Admin' || role === 'Faculty') ? 'No projects created yet.' : 'No projects assigned to you yet.')}
               </p>
-              {role === 'Admin' && !searchTerm && (
+              {(role === 'Admin' || role === 'Faculty') && !searchTerm && (
                 <Button onClick={() => setIsAddProjectDialogOpen(true)} className="mt-4">
                   <PlusCircle className="mr-2 h-4 w-4" /> Add Your First Project
                 </Button>
@@ -171,7 +171,7 @@ export default function ProjectsPage() {
           )}
         </CardContent>
       </Card>
-      {role === 'Admin' && <AddProjectForm open={isAddProjectDialogOpen} setOpen={setIsAddProjectDialogOpen} onAddProject={handleAddProject} />}
+      {(role === 'Admin' || role === 'Faculty') && <AddProjectForm open={isAddProjectDialogOpen} setOpen={setIsAddProjectDialogOpen} onAddProject={handleAddProject} />}
     </div>
   );
 }

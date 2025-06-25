@@ -187,7 +187,7 @@ export default function ProjectDetailPage() {
             <CardTitle className="text-2xl font-headline">Activities</CardTitle>
             <CardDescription>Manage or view activities for this project.</CardDescription>
           </div>
-          {role === 'Admin' && (
+          {(role === 'Admin' || role === 'Faculty') && (
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <Button onClick={() => setIsAddActivityDialogOpen(true)} className="w-full sm:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Activity
@@ -196,7 +196,7 @@ export default function ProjectDetailPage() {
           )}
         </CardHeader>
         <CardContent>
-          {role === 'Admin' && (
+          {(role === 'Admin' || role === 'Faculty') && (
             <Card className="mb-6 p-4 bg-muted/30">
               <h3 className="text-sm font-medium mb-2">Use Activity Template:</h3>
               <div className="flex flex-wrap gap-2">
@@ -217,7 +217,7 @@ export default function ProjectDetailPage() {
                     <div className="flex justify-between items-start">
                       <div>
                         <CardTitle className="text-xl">
-                          {role === 'Admin' && `${index + 1}. `}
+                          {(role === 'Admin' || role === 'Faculty') && `${index + 1}. `}
                           {activity.name}
                           {activity.templateName && <Badge variant="outline" className="ml-2 text-xs">{activity.templateName}</Badge>}
                         </CardTitle>
@@ -231,7 +231,7 @@ export default function ProjectDetailPage() {
                       )}
                     </div>
                   </CardHeader>
-                  {role === 'Admin' && (
+                  {(role === 'Admin' || role === 'Faculty') && (
                     <CardFooter className="flex flex-wrap justify-end gap-2">
                       <Button variant="outline" size="sm" asChild>
                         <Link href={`/dashboard/projects/${projectId}/activities/${activity.id}/evaluation`}>
@@ -260,15 +260,15 @@ export default function ProjectDetailPage() {
             </div>
           ) : (
             <p className="text-center text-muted-foreground py-8">
-              {role === 'Admin' ? 'No activities added to this project yet. Click "Add Activity" to begin.' : 'No activities available for this project yet.'}
+              {role === 'Admin' || role === 'Faculty' ? 'No activities added to this project yet. Click "Add Activity" to begin.' : 'No activities available for this project yet.'}
             </p>
           )}
         </CardContent>
       </Card>
 
-      {role === 'Admin' && <AddActivityForm projectId={projectId} open={isAddActivityDialogOpen} setOpen={setIsAddActivityDialogOpen} onAddActivity={handleAddActivity} />}
+      {(role === 'Admin' || role === 'Faculty') && <AddActivityForm projectId={projectId} open={isAddActivityDialogOpen} setOpen={setIsAddActivityDialogOpen} onAddActivity={handleAddActivity} />}
       
-      {role === 'Admin' && activityToRemove && (
+      {(role === 'Admin' || role === 'Faculty') && activityToRemove && (
         <Dialog open={!!activityToRemove} onOpenChange={() => setActivityToRemove(null)}>
           <DialogContent>
             <DialogHeader>

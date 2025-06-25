@@ -80,11 +80,11 @@ export default function StudentListPage() {
   const { role } = useAuth();
   const router = useRouter();
 
-  if (role !== 'Admin') {
+  if (role !== 'Admin' && role !== 'Faculty') {
     // router.replace('/dashboard'); // Or show an unauthorized message
     // This check should ideally be in a higher-order component or middleware for route protection
     if (typeof window !== 'undefined') router.replace('/dashboard');
-    return <div className="p-4">Access Denied. You must be an Admin to view this page.</div>;
+    return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
   }
 
   const handleAddStudent = (newStudentData: Omit<Student, 'id'>) => {
