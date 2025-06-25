@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
 import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
-import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon, LogOut } from 'lucide-react'; // Added MenuIcon and LogOut
+import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon, LogOut, Building, CalendarDays } from 'lucide-react'; // Added icons
 import { Toaster } from '@/components/ui/toaster';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'; // For mobile sidebar, Added SheetHeader, SheetTitle
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
 import { siteConfig } from '@/config/site';
+import { Separator } from '@/components/ui/separator';
 
 // Navigation items (copied from AppSidebar for use in Sheet)
 const adminNavItems = [
@@ -103,27 +104,43 @@ export default function DashboardLayout({
               ))}
             </nav>
           </ScrollArea>
-          <div className="p-4 border-t border-sidebar-border space-y-1">
-            <Button 
-              variant="ghost" 
-              className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
-              onClick={() => {
-                // Navigate to settings or close sheet, for now just close
-                setIsMobileSheetOpen(false); 
-                // router.push('/dashboard/settings'); // Example if settings page exists
-              }}
-            >
-              <Settings className="mr-2 h-4 w-4" />
-              Settings
-            </Button>
-            <Button 
-              variant="ghost" 
-              onClick={handleLogout}
-              className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
+          
+          {/* User Info and Actions Footer for Mobile */}
+          <div className="mt-auto p-4 border-t border-sidebar-border">
+            <div className="space-y-2 text-sm mb-4">
+              <div className="font-semibold text-sidebar-foreground truncate">{user.name}</div>
+              <div className="flex items-center gap-2 text-sidebar-foreground/80">
+                <CalendarDays className="h-4 w-4 flex-shrink-0" />
+                <span className="truncate">{sessionInfo}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sidebar-foreground/80">
+                <Building className="h-4 w-4 flex-shrink-0" />
+                <span className="truncate">{userInfo}</span>
+              </div>
+            </div>
+            <Separator className="my-2 bg-sidebar-border/50" />
+            <nav className="space-y-1">
+              <Button 
+                variant="ghost" 
+                className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+                onClick={() => {
+                  // Navigate to settings or close sheet, for now just close
+                  setIsMobileSheetOpen(false); 
+                  // router.push('/dashboard/settings'); // Example if settings page exists
+                }}
+              >
+                <Settings className="mr-2 h-4 w-4" />
+                Settings
+              </Button>
+              <Button 
+                variant="ghost" 
+                onClick={handleLogout}
+                className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+              </Button>
+            </nav>
           </div>
         </SheetContent>
       </Sheet>
