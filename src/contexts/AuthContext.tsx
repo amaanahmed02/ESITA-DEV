@@ -57,7 +57,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           appUser = {
             id: firebaseUser.uid,
             name: firebaseUser.displayName || firebaseUser.email, // Fallback to email for name
-            email: firebaseUser.email,
             role: 'Student', // Fallback role, as we don't have this info
           };
         }
@@ -100,25 +99,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(appUser);
       setRole(selectedRole);
       router.push('/dashboard');
-    } catch (error: any) {
+    } catch (error) {
       setUser(null);
       setRole(null);
-      let errorMessage = "An unexpected login error occurred.";
-      if (error.code) {
-        switch (error.code) {
-          case 'auth/user-not-found':
-          case 'auth/wrong-password':
-          case 'auth/invalid-credential':
-            errorMessage = "Invalid email or password. If you are a new user, please sign up.";
-            break;
-          case 'auth/invalid-email':
-            errorMessage = "The email address is not in a valid format.";
-            break;
-          default:
-            errorMessage = `Login error: ${error.message}`;
-        }
-      }
-      throw new Error(errorMessage);
+      // Reverted to a simpler error for testing purposes as requested.
+      throw new Error("An unexpected error occurred. Please check your credentials or ensure the server is running.");
     } finally {
       setIsLoading(false);
     }
@@ -176,27 +161,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(appUser);
       setRole(appUser.role);
       router.push('/dashboard');
-    } catch (error: any) {
-      console.error("Firebase signup error:", error);
+    } catch (error) {
       setUser(null);
       setRole(null);
-      let errorMessage = "Signup failed. Please try again.";
-      if (error.code) {
-        switch (error.code) {
-          case 'auth/email-already-in-use':
-            errorMessage = "This email address is already in use.";
-            break;
-          case 'auth/invalid-email':
-            errorMessage = "Invalid email format.";
-            break;
-          case 'auth/weak-password':
-            errorMessage = "Password is too weak. It should be at least 6 characters.";
-            break;
-          default:
-            errorMessage = `Signup error: ${error.message}`;
-        }
-      }
-      throw new Error(errorMessage);
+      // Reverted to a simpler error for testing purposes as requested.
+      throw new Error("An unexpected error occurred during signup.");
     } finally {
       setIsLoading(false);
     }
