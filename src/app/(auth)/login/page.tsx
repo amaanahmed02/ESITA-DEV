@@ -13,6 +13,7 @@ import { Loader2, LogIn } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { UserRole } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -46,7 +47,10 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-xl">
+      <Card className={cn(
+          "w-full max-w-md shadow-xl transition-all duration-500 ease-in-out",
+          isLoading ? "scale-[1.02] opacity-80" : "scale-100 opacity-100"
+        )}>
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-headline text-primary">AcademiaPro Login</CardTitle>
           <CardDescription>Access your academic project management dashboard.</CardDescription>

@@ -14,6 +14,7 @@ import { Loader2, UserPlus } from "lucide-react";
 import type { User, UserRole } from "@/types";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 const academicYearFormatRegex = /^\d{4}-\d{4}$/;
 
@@ -89,7 +90,10 @@ export default function SignupPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-lg shadow-xl">
+      <Card className={cn(
+          "w-full max-w-lg shadow-xl transition-all duration-500 ease-in-out",
+          isLoading ? "scale-[1.02] opacity-80" : "scale-100 opacity-100"
+        )}>
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-headline text-primary">Create Account</CardTitle>
           <CardDescription>Join AcademiaPro to manage your academic projects.</CardDescription>
