@@ -15,6 +15,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
 import { siteConfig } from '@/config/site';
+// Removed Image import as it's no longer used for the background
 
 // Navigation items (copied from AppSidebar for use in Sheet)
 const adminNavItems = [
@@ -122,7 +123,10 @@ export default function DashboardLayout({
           userInfo={userInfo}
           onMenuButtonClick={() => setIsMobileSheetOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-muted/30">
+        {/* The architectural-bg class is applied here for the main content area */}
+        <main className="relative flex-1 overflow-y-auto p-4 md:p-6 architectural-bg">
+          {/* Content Layer */}
+          {/* The children will be rendered on top of the CSS background pattern */}
           {children}
           <Toaster />
         </main>
