@@ -11,21 +11,14 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// This check provides a clear, user-friendly error message in the browser's developer console
-// if the Firebase environment variables are not set correctly.
-if (!firebaseConfig.apiKey) {
-    console.error("Firebase configuration is missing in .env file.");
-}
-
-
+// Initialize Firebase
 let app: FirebaseApp;
-let auth: Auth;
-
 if (!getApps().length) {
   app = initializeApp(firebaseConfig);
 } else {
   app = getApp();
 }
-auth = getAuth(app);
+
+const auth = getAuth(app);
 
 export { app, auth };
