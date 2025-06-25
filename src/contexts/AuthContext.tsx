@@ -4,16 +4,7 @@
 import type { User, UserRole } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase'; // Import Firebase auth instance
-import { 
-  onAuthStateChanged, 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
-  signOut,
-  updateProfile,
-  type User as FirebaseUser 
-} from 'firebase/auth';
-import { addMockStudent } from '@/data/mock';
+import { addMockStudent, mockStudents } from '@/data/mock';
 
 interface AuthContextType {
   user: User | null;
@@ -32,143 +23,75 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
+  // Mock the initial auth check by looking for a user in localStorage
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
-      setIsLoading(true);
-      if (firebaseUser) {
-        // On auth state change (e.g., page refresh), try to get full user profile from localStorage
-        const storedUserJson = localStorage.getItem('user-profile');
-        let appUser: User | null = null;
-        if (storedUserJson) {
-          try {
-            const storedUser = JSON.parse(storedUserJson);
-            // Make sure the stored user matches the authenticated Firebase user
-            if (storedUser.id === firebaseUser.uid) {
-              appUser = storedUser;
-            }
-          } catch(e) {
-            console.error("Failed to parse user profile from localStorage", e);
-            localStorage.removeItem('user-profile');
-          }
-        }
-
-        // If no stored user, create a minimal one from firebaseUser
-        if (!appUser) {
-          appUser = {
-            id: firebaseUser.uid,
-            name: firebaseUser.displayName || firebaseUser.email, // Fallback to email for name
-            role: 'Student', // Fallback role, as we don't have this info
-          };
-        }
-        
-        setUser(appUser);
-        setRole(appUser.role);
-      } else {
-        localStorage.removeItem('user-profile');
-        setUser(null);
-        setRole(null);
+    const storedUserJson = localStorage.getItem('mock-user-profile');
+    if (storedUserJson) {
+      try {
+        const storedUser = JSON.parse(storedUserJson);
+        setUser(storedUser);
+        setRole(storedUser.role);
+      } catch (e) {
+        localStorage.removeItem('mock-user-profile');
       }
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe(); // Cleanup subscription on unmount
-  }, []); // Run only once on mount
+    }
+    setIsLoading(false);
+  }, []);
 
   const login = async (email: string, password: string, selectedRole: UserRole) => {
     setIsLoading(true);
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const firebaseUser = userCredential.user;
-      
-      const appUser: User = {
-        id: firebaseUser.uid,
-        name: firebaseUser.displayName || firebaseUser.email,
-        email: firebaseUser.email,
-        role: selectedRole,
-        // Other details like institution, department will be missing on login,
-        // they are only collected on signup. This is expected.
-        // The UI should handle their absence gracefully.
-      };
+    
+    // Any login is successful. We'll create a user profile based on the login details.
+    let studentRecord = mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
 
-      // If logging in as a student, ensure a mock record exists.
-      if (appUser.role === 'Student') {
+    const appUser: User = {
+      id: studentRecord?.userId || `user-${Date.now()}`,
+      name: studentRecord?.name || email.split('@')[0],
+      email: email,
+      role: selectedRole,
+      institution: 'Mock University',
+      department: 'Mock Department',
+      academicYear: '2023-2024',
+      semester: '1',
+    };
+
+    if (appUser.role === 'Student') {
         addMockStudent(appUser);
-      }
-      
-      localStorage.setItem('user-profile', JSON.stringify(appUser)); // Store user profile
-      setUser(appUser);
-      setRole(selectedRole);
-      router.push('/dashboard');
-    } catch (error) {
-      setUser(null);
-      setRole(null);
-      // Reverted to a simpler error for testing purposes as requested.
-      throw new Error("An unexpected error occurred. Please check your credentials or ensure the server is running.");
-    } finally {
-      setIsLoading(false);
     }
+
+    localStorage.setItem('mock-user-profile', JSON.stringify(appUser));
+    setUser(appUser);
+    setRole(selectedRole);
+    router.push('/dashboard');
+    setIsLoading(false);
   };
 
   const logout = async () => {
     setIsLoading(true);
-    try {
-      await signOut(auth);
-      localStorage.removeItem('user-profile'); // Clear stored profile on logout
-      setUser(null);
-      setRole(null);
-      router.push('/login');
-    } catch (error) {
-      console.error("Firebase logout error:", error);
-      // Handle logout error if needed
-    } finally {
-      setIsLoading(false);
-    }
+    localStorage.removeItem('mock-user-profile');
+    setUser(null);
+    setRole(null);
+    router.push('/login');
+    setIsLoading(false);
   };
 
   const signup = async (userData: Omit<User, 'id' | 'email' | 'name'> & { name: string; email: string; password?: string }) => {
     setIsLoading(true);
-    if (!userData.password) {
-      setIsLoading(false);
-      throw new Error("Password is required for signup.");
-    }
-    try {
-      const userCredential = await createUserWithEmailAndPassword(auth, userData.email, userData.password);
-      const firebaseUser = userCredential.user;
-
-      // Update Firebase user's display name
-      if (userData.name) {
-        await updateProfile(firebaseUser, { displayName: userData.name });
-      }
-      
-      // Create app-specific user object
-      const appUser: User = {
-        id: firebaseUser.uid,
-        name: userData.name || firebaseUser.displayName, // Use provided name or Firebase's
-        email: firebaseUser.email,
-        role: userData.role,
-        institution: userData.institution,
-        department: userData.department,
-        academicYear: userData.academicYear,
-        semester: userData.semester,
-      };
-      
-      // If the new user is a student, add them to our mock data so they can be found on other pages.
-      if (appUser.role === 'Student') {
+    
+    const appUser: User = {
+      id: `user-${Date.now()}`,
+      ...userData
+    };
+    
+    if (appUser.role === 'Student') {
         addMockStudent(appUser);
-      }
-      
-      localStorage.setItem('user-profile', JSON.stringify(appUser)); // Store full user profile
-      setUser(appUser);
-      setRole(appUser.role);
-      router.push('/dashboard');
-    } catch (error) {
-      setUser(null);
-      setRole(null);
-      // Reverted to a simpler error for testing purposes as requested.
-      throw new Error("An unexpected error occurred during signup.");
-    } finally {
-      setIsLoading(false);
     }
+      
+    localStorage.setItem('mock-user-profile', JSON.stringify(appUser));
+    setUser(appUser);
+    setRole(appUser.role);
+    router.push('/dashboard');
+    setIsLoading(false);
   };
 
   return (
