@@ -101,7 +101,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setRole(selectedRole);
       router.push('/dashboard');
     } catch (error: any) {
-      console.error("Firebase login error:", error);
       setUser(null);
       setRole(null);
       let errorMessage = "An unexpected login error occurred.";
