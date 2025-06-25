@@ -18,7 +18,7 @@ interface AuthContextType {
   user: User | null;
   role: UserRole | null;
   isLoading: boolean;
-  login: (email: string, password: string, role: UserRole) => Promise<void>; // Role might be used for UI logic or future DB role check
+  login: (email: string, password: string, role: UserRole) => Promise<void>;
   logout: () => Promise<void>;
   signup: (userData: Omit<User, 'id' | 'email' | 'name'> & { name: string; email: string; password?: string }) => Promise<void>;
 }
@@ -32,27 +32,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
 
   useEffect(() => {
-    setIsLoading(true);
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
+      setIsLoading(true);
       if (firebaseUser) {
-        // For now, we'll assume the role is determined at signup/login and stored.
-        // In a real app, role might come from custom claims or a Firestore document.
-        // For this example, we'll try to retrieve a role if we previously set one, or default.
-        // This is a simplification. A robust solution needs a DB for roles.
-        const appUser: User = {
-          id: firebaseUser.uid,
-          name: firebaseUser.displayName,
-          email: firebaseUser.email,
-          // Persisting role correctly needs a database. For now, if a user logs in, 
-          // we don't know their app-specific role from Firebase Auth alone.
-          // We'll keep role from the signup/login flow if it's still in memory for that session,
-          // or it will be null if they refresh and onAuthStateChanged picks them up.
-          // This means role might be lost on refresh without a DB.
-          role: user?.role || 'Student', // Fallback, needs improvement with a DB
-        };
+        // On auth state change (e.g., page refresh), try to get full user profile from localStorage
+        const storedUserJson = localStorage.getItem('user-profile');
+        let appUser: User | null = null;
+        if (storedUserJson) {
+          try {
+            const storedUser = JSON.parse(storedUserJson);
+            // Make sure the stored user matches the authenticated Firebase user
+            if (storedUser.id === firebaseUser.uid) {
+              appUser = storedUser;
+            }
+          } catch(e) {
+            console.error("Failed to parse user profile from localStorage", e);
+            localStorage.removeItem('user-profile');
+          }
+        }
+
+        // If no stored user, create a minimal one from firebaseUser
+        if (!appUser) {
+          appUser = {
+            id: firebaseUser.uid,
+            name: firebaseUser.displayName,
+            email: firebaseUser.email,
+            role: 'Student', // Fallback role, as we don't have this info
+          };
+        }
+        
         setUser(appUser);
-        setRole(appUser.role); // Set role from the mapped appUser
+        setRole(appUser.role);
       } else {
+        localStorage.removeItem('user-profile');
         setUser(null);
         setRole(null);
       }
@@ -60,7 +72,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => unsubscribe(); // Cleanup subscription on unmount
-  }, [user?.role]); // Rerun if user.role changes to try and keep it in appUser
+  }, []); // Run only once on mount
 
   const login = async (email: string, password: string, selectedRole: UserRole) => {
     setIsLoading(true);
@@ -68,12 +80,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const firebaseUser = userCredential.user;
       
+      // We don't have the full user profile on login, just what firebase gives us + the role.
+      // A DB would be needed to get institution, etc. For now we will create a partial profile.
       const appUser: User = {
         id: firebaseUser.uid,
         name: firebaseUser.displayName,
         email: firebaseUser.email,
-        role: selectedRole, // Set role from login form for this session
+        role: selectedRole, 
       };
+      
+      localStorage.setItem('user-profile', JSON.stringify(appUser)); // Store user profile
       setUser(appUser);
       setRole(selectedRole);
       router.push('/dashboard');
@@ -106,6 +122,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
     try {
       await signOut(auth);
+      localStorage.removeItem('user-profile'); // Clear stored profile on logout
       setUser(null);
       setRole(null);
       router.push('/login');
@@ -133,7 +150,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
       
       // Create app-specific user object
-      // Other details (institution, department) would be saved to Firestore here in a real app
       const appUser: User = {
         id: firebaseUser.uid,
         name: userData.name || firebaseUser.displayName, // Use provided name or Firebase's
@@ -145,6 +161,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         semester: userData.semester,
       };
       
+      localStorage.setItem('user-profile', JSON.stringify(appUser)); // Store full user profile
       setUser(appUser);
       setRole(appUser.role);
       router.push('/dashboard');
