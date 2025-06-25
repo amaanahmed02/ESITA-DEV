@@ -14,12 +14,7 @@ const firebaseConfig = {
 // This check provides a clear, user-friendly error message in the browser's developer console
 // if the Firebase environment variables are not set correctly.
 if (!firebaseConfig.apiKey) {
-    console.error("********************************************************************************");
-    console.error("Firebase API Key is MISSING!");
-    console.error("Please add your Firebase project's configuration to the .env file.");
-    console.error("You can find these values in your Firebase project settings under 'Your apps'.");
-    console.error("After adding the values to .env, you MUST restart the Next.js development server.");
-    console.error("********************************************************************************");
+    console.error("Firebase configuration is missing in .env file.");
 }
 
 
