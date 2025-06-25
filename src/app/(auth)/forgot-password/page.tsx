@@ -26,8 +26,7 @@ export default function ForgotPasswordPage() {
       return;
     }
     setIsLoading(true);
-    // Mock password reset logic
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    // Mock password reset logic is now instant
     setIsLoading(false);
     toast({
       title: "Password Reset Link Sent",

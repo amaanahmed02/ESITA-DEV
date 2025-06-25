@@ -42,6 +42,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
     
     // Any login is successful. We'll create a user profile based on the login details.
+    
     let studentRecord = mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
 
     const appUser: User = {
