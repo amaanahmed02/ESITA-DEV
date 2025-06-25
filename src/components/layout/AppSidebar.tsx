@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -6,9 +7,10 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Home, Users, FolderKanban, ClipboardCheck, FileText, Settings } from 'lucide-react';
+import { Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, LogOut } from 'lucide-react';
 import type { UserRole } from '@/types';
 import { siteConfig } from '@/config/site';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface AppSidebarProps {
   userRole: UserRole;
@@ -29,6 +31,7 @@ const studentNavItems = [
 
 export default function AppSidebar({ userRole }: AppSidebarProps) {
   const pathname = usePathname();
+  const { logout } = useAuth();
   const navItems = userRole === 'Admin' ? adminNavItems : studentNavItems;
 
   return (
@@ -62,10 +65,14 @@ export default function AppSidebar({ userRole }: AppSidebarProps) {
           ))}
         </nav>
       </ScrollArea>
-      <div className="p-4 border-t border-sidebar-border">
+      <div className="p-4 border-t border-sidebar-border space-y-1">
         <Button variant="ghost" className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground">
           <Settings className="mr-2 h-4 w-4" />
           Settings
+        </Button>
+        <Button variant="ghost" onClick={logout} className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground">
+          <LogOut className="mr-2 h-4 w-4" />
+          Logout
         </Button>
       </div>
     </aside>

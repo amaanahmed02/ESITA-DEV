@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
 import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
-import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon } from 'lucide-react'; // Added MenuIcon
+import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon, LogOut } from 'lucide-react'; // Added MenuIcon and LogOut
 import { Toaster } from '@/components/ui/toaster';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'; // For mobile sidebar, Added SheetHeader, SheetTitle
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
 import { siteConfig } from '@/config/site';
-// Removed Image import as it's no longer used for the background
 
 // Navigation items (copied from AppSidebar for use in Sheet)
 const adminNavItems = [
@@ -37,7 +36,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isLoading, role } = useAuth();
+  const { user, isLoading, role, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
@@ -60,6 +59,11 @@ export default function DashboardLayout({
   const userInfo = user ? `${user.department || 'N/A'}, ${user.institution || 'N/A'}` : 'N/A';
   const currentRole = role || 'Student';
   const navItems = currentRole === 'Admin' ? adminNavItems : studentNavItems;
+  
+  const handleLogout = () => {
+    setIsMobileSheetOpen(false);
+    logout();
+  };
 
   return (
     <div className="flex h-screen bg-background">
@@ -99,7 +103,7 @@ export default function DashboardLayout({
               ))}
             </nav>
           </ScrollArea>
-          <div className="p-4 border-t border-sidebar-border">
+          <div className="p-4 border-t border-sidebar-border space-y-1">
             <Button 
               variant="ghost" 
               className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
@@ -111,6 +115,14 @@ export default function DashboardLayout({
             >
               <Settings className="mr-2 h-4 w-4" />
               Settings
+            </Button>
+            <Button 
+              variant="ghost" 
+              onClick={handleLogout}
+              className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
             </Button>
           </div>
         </SheetContent>
