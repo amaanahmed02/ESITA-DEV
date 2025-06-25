@@ -11,9 +11,15 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Log the API key to help with debugging
-if (typeof window !== 'undefined') { // Log only on client-side for Next.js to avoid build-time issues or server logs if not intended
-  console.log("Firebase API Key being used:", process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
+// This check provides a clear, user-friendly error message in the browser's developer console
+// if the Firebase environment variables are not set correctly.
+if (!firebaseConfig.apiKey) {
+    console.error("********************************************************************************");
+    console.error("Firebase API Key is MISSING!");
+    console.error("Please add your Firebase project's configuration to the .env file.");
+    console.error("You can find these values in your Firebase project settings under 'Your apps'.");
+    console.error("After adding the values to .env, you MUST restart the Next.js development server.");
+    console.error("********************************************************************************");
 }
 
 
