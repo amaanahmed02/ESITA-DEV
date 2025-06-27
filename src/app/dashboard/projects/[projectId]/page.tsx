@@ -105,7 +105,6 @@ interface EditActivityFormProps {
 const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditActivity, open, setOpen }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [isAISuggesting, setIsAISuggesting] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -114,24 +113,6 @@ const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditAct
       setDescription(activity.description);
     }
   }, [activity]);
-
-  const handleSuggestDescription = async () => {
-    if (!name) {
-      toast({ title: "AI Suggestion", description: "Please enter an activity name first.", variant: "default" });
-      return;
-    }
-    setIsAISuggesting(true);
-    try {
-      const result: SuggestedDescription = await genAISuggestDescription({ prompt: name });
-      setDescription(result.description);
-      toast({ title: "AI Suggestion", description: "Description generated!" });
-    } catch (error) {
-      console.error("AI suggestion error:", error);
-      toast({ title: "AI Error", description: "Could not generate description.", variant: "destructive" });
-    } finally {
-      setIsAISuggesting(false);
-    }
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,13 +137,7 @@ const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditAct
             <Input id="editActivityName" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div>
-            <div className="flex justify-between items-center mb-1">
-              <Label htmlFor="editActivityDescription">Activity Description</Label>
-              <Button type="button" variant="outline" size="sm" onClick={handleSuggestDescription} disabled={isAISuggesting || !name}>
-                {isAISuggesting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                Suggest with AI
-              </Button>
-            </div>
+            <Label htmlFor="editActivityDescription">Activity Description</Label>
             <Textarea id="editActivityDescription" value={description} onChange={(e) => setDescription(e.target.value)} rows={5} />
           </div>
           <DialogFooter>
