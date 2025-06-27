@@ -20,43 +20,44 @@ export default function AppHeader({ userName, sessionInfo, userInfo, onMenuButto
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center px-4 md:px-6">
-        {/* Mobile Menu Button */}
-        {onMenuButtonClick && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onMenuButtonClick}
-            className="md:hidden mr-2" 
-            aria-label="Open menu"
-          >
-            <Menu className="h-6 w-6" />
-          </Button>
-        )}
+      <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+        {/* Left side */}
+        <div className="flex items-center gap-2">
+            {/* Mobile Menu Button */}
+            {onMenuButtonClick && (
+            <Button
+                variant="ghost"
+                size="icon"
+                onClick={onMenuButtonClick}
+                className="md:hidden" 
+                aria-label="Open menu"
+            >
+                <Menu className="h-6 w-6" />
+            </Button>
+            )}
 
-        <Link href="/dashboard" className="text-xl md:text-2xl font-bold font-headline text-primary flex-shrink-0">
-          {siteConfig.name}
-        </Link>
+            <Link href="/dashboard" className="text-xl md:text-2xl font-bold font-headline text-primary flex-shrink-0">
+            {siteConfig.name}
+            </Link>
+        </div>
         
-        <div className="flex-grow" /> {/* Spacer */}
-
-        {/* Wrapper for all right-aligned items */}
-        <div className="flex items-center space-x-2 md:space-x-4">
+        {/* Right side */}
+        <div className="flex items-center gap-2 md:gap-4">
           
           {/* Session/User Info - visible on md and larger screens */}
-          <div className="hidden md:flex items-center space-x-4 text-sm text-muted-foreground">
-            <div className="flex items-center" title="Session & Academic Year">
+          <div className="hidden md:flex items-center divide-x divide-border text-sm text-muted-foreground">
+            <div className="flex items-center pr-3" title="Session & Academic Year">
               <CalendarDays className="mr-1.5 h-4 w-4 flex-shrink-0" />
-              <span>{sessionInfo}</span>
+              <span className="truncate">{sessionInfo}</span>
             </div>
-            <div className="flex items-center" title="Department & Institution">
+            <div className="flex items-center pl-3" title="Department & Institution">
               <Building className="mr-1.5 h-4 w-4 flex-shrink-0" />
-              <span>{userInfo}</span>
+              <span className="truncate">{userInfo}</span>
             </div>
           </div>
 
           {/* User Avatar and Name - always visible */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2 min-w-0"> {/* min-w-0 helps with truncation */}
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0"> {/* min-w-0 helps with truncation */}
              <UserCircle className="h-5 w-5 text-primary flex-shrink-0" />
             <span className="text-sm font-medium truncate">{userName}</span> {/* truncate ensures long names don't break layout */}
           </div>
