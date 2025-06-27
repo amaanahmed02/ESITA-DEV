@@ -78,7 +78,7 @@ export interface StudentEvaluation {
 export interface ActivityStatus {
   studentId: string;
   activityId: string;
-  status: 'Pending' | 'In Progress' | 'Completed' | 'Submitted' | 'Met Criteria';
+  status: 'Pending' | 'In Progress' | 'Completed';
   averageEvaluationLevelId?: EvaluationLevelId;
 }
 

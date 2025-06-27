@@ -171,9 +171,7 @@ export default function StudentEvaluationPage() {
                     <SelectContent>
                         <SelectItem value="Pending">Pending</SelectItem>
                         <SelectItem value="In Progress">In Progress</SelectItem>
-                        <SelectItem value="Submitted">Submitted</SelectItem>
                         <SelectItem value="Completed">Completed</SelectItem>
-                        <SelectItem value="Met Criteria">Met Criteria</SelectItem>
                     </SelectContent>
                 </Select>
                  <p className="text-xs text-muted-foreground">Set the current status of this activity for this student. Saving the evaluation will mark it 'Completed'.</p>
