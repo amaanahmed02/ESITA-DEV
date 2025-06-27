@@ -285,9 +285,9 @@ export default function ProjectDetailPage() {
                   </CardHeader>
                   {(role === 'Admin' || role === 'Faculty') && (
                     <CardFooter className="flex flex-wrap justify-end gap-2">
-                      <Button variant="default" size="sm" asChild>
+                      <Button variant="outline" size="sm" asChild>
                         <Link href={`/dashboard/projects/${projectId}/activities/${activity.id}/evaluation`}>
-                          <Edit3 className="mr-2 h-4 w-4" /> Manage Rubric
+                          <BookOpen className="mr-2 h-4 w-4" /> Manage Rubric
                         </Link>
                       </Button>
                        <Button variant="outline" size="sm" onClick={() => setActivityToEdit(activity)}>
@@ -352,5 +352,3 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
-
-    

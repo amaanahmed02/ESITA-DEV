@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById } from '@/data/mock';
+import { getProjectById, mockProjects } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, ArrowLeft, Save, Lock, Unlock } from 'lucide-react';
+import { PlusCircle, Trash2, ArrowLeft, Save, Lock, Unlock, BookOpen } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -117,8 +117,20 @@ export default function EvaluationRubricPage() {
   };
   
   const handleSaveChanges = () => {
-    // In a real app, this would send 'activity' state to the backend.
-    toast({ title: "Changes Saved", description: "Rubric updated successfully (mock save)." });
+    if (!activity) return;
+
+    const projectIndex = mockProjects.findIndex(p => p.id === projectId);
+    if (projectIndex > -1) {
+        const activityIndex = mockProjects[projectIndex].activities.findIndex(a => a.id === activityId);
+        if (activityIndex > -1) {
+            mockProjects[projectIndex].activities[activityIndex] = activity;
+            toast({ title: "Changes Saved", description: "Rubric updated successfully." });
+        } else {
+            toast({ title: "Error Saving", description: "Could not find the activity to update.", variant: "destructive" });
+        }
+    } else {
+        toast({ title: "Error Saving", description: "Could not find the project.", variant: "destructive" });
+    }
   };
 
 
