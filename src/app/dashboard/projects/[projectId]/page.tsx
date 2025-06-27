@@ -142,6 +142,7 @@ export default function ProjectDetailPage() {
   const [isAddActivityDialogOpen, setIsAddActivityDialogOpen] = useState(false);
   const [activityToRemove, setActivityToRemove] = useState<Activity | null>(null);
   const [activityToEdit, setActivityToEdit] = useState<Activity | null>(null);
+  const [showTemplates, setShowTemplates] = useState(false);
 
   const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>) => {
     if (!project) return;
@@ -244,16 +245,30 @@ export default function ProjectDetailPage() {
         <CardContent>
           {(role === 'Admin' || role === 'Faculty') && (
             <Card className="mb-6 p-4 bg-muted/30">
-              <h3 className="text-sm font-medium mb-2">Use Activity Template:</h3>
-              <div className="flex flex-wrap gap-2">
-                {predefinedActivityTemplates
-                  .filter(template => !usedTemplateNames.has(template.name))
-                  .map(template => (
-                  <Button key={template.name} variant="outline" size="sm" onClick={() => handleUseTemplate(template)}>
-                    <BookOpen className="mr-2 h-3 w-3" /> {template.name}
-                  </Button>
-                ))}
+              <div className="flex justify-between items-center">
+                <h3 className="text-sm font-medium">Use Activity Template</h3>
+                <Button variant="outline" size="sm" onClick={() => setShowTemplates(!showTemplates)}>
+                  <BookOpen className="mr-2 h-4 w-4" />
+                  {showTemplates ? 'Hide Templates' : 'Show Templates'}
+                </Button>
               </div>
+              {showTemplates && (
+                <div className="mt-4 pt-4 border-t border-muted/20">
+                    <p className="text-xs text-muted-foreground mb-2">Click a template to add it as a new activity.</p>
+                    <div className="flex flex-wrap gap-2">
+                    {predefinedActivityTemplates
+                        .filter(template => !usedTemplateNames.has(template.name))
+                        .map(template => (
+                        <Button key={template.name} variant="secondary" size="sm" onClick={() => handleUseTemplate(template)}>
+                           {template.name}
+                        </Button>
+                    ))}
+                    {predefinedActivityTemplates.filter(template => !usedTemplateNames.has(template.name)).length === 0 && (
+                        <p className="text-xs text-muted-foreground">All available templates have been used for this project.</p>
+                    )}
+                    </div>
+                </div>
+              )}
             </Card>
           )}
 
