@@ -223,7 +223,7 @@ export default function ProjectDetailPage() {
       <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="text-3xl font-headline text-primary">{project.title}</CardTitle>
-          <CardDescription className="text-md whitespace-pre-wrap">{project.description}</CardDescription>
+          <CardDescription className="text-md whitespace-pre-wrap line-clamp-3">{project.description}</CardDescription>
         </CardHeader>
       </Card>
 
