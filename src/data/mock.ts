@@ -54,13 +54,6 @@ export let mockProjects: Project[] = [
     adminId: 'admin-001',
     activities: [],
   },
-  {
-    id: 'p002',
-    title: 'Urban Renewal Project',
-    description: 'Develop a plan for renewing an urban district, focusing on community needs and sustainable development.',
-    adminId: 'admin-001',
-    activities: [],
-  },
 ];
 
 export let mockActivityStatuses: ActivityStatus[] = [];
