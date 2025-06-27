@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: var(--font-poppins), sans-serif;
-}
-
 @layer base {
   :root {
     --background: 40 50% 96%; /* Very light warm beige */
