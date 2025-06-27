@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from 'react';
@@ -64,6 +65,9 @@ export default function DashboardLayout({
     setIsMobileSheetOpen(false);
     logout();
   };
+
+  // Show back button only on pages deeper than the main dashboard sections
+  const showBackButton = pathname.split('/').length > 3;
 
   return (
     <div className="flex h-screen bg-background">
@@ -155,10 +159,12 @@ export default function DashboardLayout({
         <main className="relative flex-1 overflow-y-auto p-4 md:p-6 architectural-bg">
           {/* Content Layer */}
           <div className="flex items-center gap-2 mb-4">
-              <Button variant="outline" size="sm" onClick={() => router.back()}>
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back
-              </Button>
+              {showBackButton && (
+                <Button variant="outline" size="sm" onClick={() => router.back()}>
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back
+                </Button>
+              )}
               <Button asChild variant="outline" size="sm">
                 <Link href="/dashboard">
                   <Home className="mr-2 h-4 w-4" />
