@@ -78,11 +78,7 @@ export let mockProjects: Project[] = [
     title: 'Urban Renewal Project',
     description: 'Develop a plan for renewing an urban district, focusing on community needs and sustainable development.',
     adminId: 'admin-001',
-    activities: [
-      predefinedActivityTemplates[0],
-      predefinedActivityTemplates[3],
-      {id: 'a004', name: 'Community Engagement Plan', description: 'Outline strategies for engaging with the local community.', criteria: [mockCriteria1[0], mockCriteria1[3]]}
-    ].map((act, index) => ({...act, id: `p2a${index}`, criteria: act.criteria || [] }))
+    activities: [],
   },
 ];
 
