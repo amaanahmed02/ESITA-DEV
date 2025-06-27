@@ -95,6 +95,86 @@ const AddActivityForm: React.FC<AddActivityFormProps> = ({ projectId, onAddActiv
   );
 };
 
+interface EditActivityFormProps {
+  activity: Activity;
+  onEditActivity: (activityId: string, data: { name: string; description: string }) => void;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}
+
+const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditActivity, open, setOpen }) => {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [isAISuggesting, setIsAISuggesting] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (activity) {
+      setName(activity.name);
+      setDescription(activity.description);
+    }
+  }, [activity]);
+
+  const handleSuggestDescription = async () => {
+    if (!name) {
+      toast({ title: "AI Suggestion", description: "Please enter an activity name first.", variant: "default" });
+      return;
+    }
+    setIsAISuggesting(true);
+    try {
+      const result: SuggestedDescription = await genAISuggestDescription({ prompt: name });
+      setDescription(result.description);
+      toast({ title: "AI Suggestion", description: "Description generated!" });
+    } catch (error) {
+      console.error("AI suggestion error:", error);
+      toast({ title: "AI Error", description: "Could not generate description.", variant: "destructive" });
+    } finally {
+      setIsAISuggesting(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !description) {
+      toast({ title: "Error", description: "Name and Description are required.", variant: "destructive" });
+      return;
+    }
+    onEditActivity(activity.id, { name, description });
+    setOpen(false); // Closes the dialog
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-[625px]">
+        <DialogHeader>
+          <DialogTitle>Edit Activity</DialogTitle>
+          <DialogDescription>Update the details for "{activity.name}".</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+          <div>
+            <Label htmlFor="editActivityName">Activity Name</Label>
+            <Input id="editActivityName" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div>
+            <div className="flex justify-between items-center mb-1">
+              <Label htmlFor="editActivityDescription">Activity Description</Label>
+              <Button type="button" variant="outline" size="sm" onClick={handleSuggestDescription} disabled={isAISuggesting || !name}>
+                {isAISuggesting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                Suggest with AI
+              </Button>
+            </div>
+            <Textarea id="editActivityDescription" value={description} onChange={(e) => setDescription(e.target.value)} rows={5} />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+            <Button type="submit">Save Changes</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 
 export default function ProjectDetailPage() {
   const params = useParams();
@@ -103,27 +183,43 @@ export default function ProjectDetailPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // Local state for project and its activities, initialized from mock
   const [project, setProject] = useState<Project | undefined>(undefined);
   useEffect(() => {
-    // Simulating data fetching. In a real app, this would be an API call.
     const foundProject = mockProjects.find(p => p.id === projectId);
-    setProject(foundProject ? JSON.parse(JSON.stringify(foundProject)) : undefined); // Deep copy for local mutations
+    setProject(foundProject ? JSON.parse(JSON.stringify(foundProject)) : undefined);
   }, [projectId]);
 
 
   const [isAddActivityDialogOpen, setIsAddActivityDialogOpen] = useState(false);
   const [activityToRemove, setActivityToRemove] = useState<Activity | null>(null);
+  const [activityToEdit, setActivityToEdit] = useState<Activity | null>(null);
 
   const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>) => {
     if (!project) return;
     const newActivity: Activity = {
-      id: `a${Date.now()}`, // Simple unique ID
+      id: `a${Date.now()}`,
       ...newActivityData,
-      criteria: [], // New activities start with no criteria
+      criteria: [],
     };
     setProject(prev => prev ? { ...prev, activities: [...prev.activities, newActivity] } : undefined);
   };
+  
+  const handleEditActivity = (activityId: string, updatedData: { name: string; description: string }) => {
+    if (!project) return;
+    setProject(prev =>
+      prev
+        ? {
+            ...prev,
+            activities: prev.activities.map(a =>
+              a.id === activityId ? { ...a, ...updatedData } : a
+            ),
+          }
+        : undefined
+    );
+    toast({ title: "Success", description: "Activity updated successfully." });
+    setActivityToEdit(null);
+  };
+
 
   const handleRemoveActivity = (activityId: string) => {
     if (!project) return;
@@ -139,7 +235,7 @@ export default function ProjectDetailPage() {
       name: template.name,
       description: template.description,
       templateName: template.name,
-      criteria: [], // Templates can define default criteria later
+      criteria: [],
     };
     setProject(prev => prev ? { ...prev, activities: [...prev.activities, newActivity] } : undefined);
     toast({ title: "Template Applied", description: `Activity "${template.name}" added.` });
@@ -241,7 +337,7 @@ export default function ProjectDetailPage() {
                           <Edit3 className="mr-2 h-4 w-4" /> Manage Rubric
                         </Link>
                       </Button>
-                       <Button variant="ghost" size="sm" onClick={() => {/* Edit activity details - Not Implemented */ toast({title: "Not Implemented"})}}>
+                       <Button variant="ghost" size="sm" onClick={() => setActivityToEdit(activity)}>
                         <Edit3 className="mr-2 h-4 w-4" /> Edit Activity
                       </Button>
                       <Button variant="destructive" size="sm" onClick={() => setActivityToRemove(activity)}>
@@ -252,7 +348,7 @@ export default function ProjectDetailPage() {
                    {role === 'Student' && (
                      <CardFooter className="flex justify-end">
                         <Button variant="outline" size="sm" asChild>
-                          <Link href={`/dashboard/students/${user?.id}?activityId=${activity.id}`}> {/* Or a dedicated activity detail page for students */}
+                          <Link href={`/dashboard/students/${user?.id}?activityId=${activity.id}`}>
                             <Eye className="mr-2 h-4 w-4" /> View Details & Feedback
                           </Link>
                         </Button>
@@ -271,6 +367,19 @@ export default function ProjectDetailPage() {
 
       {(role === 'Admin' || role === 'Faculty') && <AddActivityForm projectId={projectId} open={isAddActivityDialogOpen} setOpen={setIsAddActivityDialogOpen} onAddActivity={handleAddActivity} />}
       
+      {(role === 'Admin' || role === 'Faculty') && activityToEdit && (
+        <EditActivityForm
+          activity={activityToEdit}
+          onEditActivity={handleEditActivity}
+          open={!!activityToEdit}
+          setOpen={(isOpen) => {
+            if (!isOpen) {
+              setActivityToEdit(null);
+            }
+          }}
+        />
+      )}
+
       {(role === 'Admin' || role === 'Faculty') && activityToRemove && (
         <Dialog open={!!activityToRemove} onOpenChange={() => setActivityToRemove(null)}>
           <DialogContent>
