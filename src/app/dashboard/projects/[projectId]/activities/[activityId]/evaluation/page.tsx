@@ -158,11 +158,11 @@ export default function EvaluationRubricPage() {
                 <TableRow>
                   <TableHead className="w-[50px]">Sl.No.</TableHead>
                   <TableHead>Criteria</TableHead>
-                  <TableHead className="w-[100px]">Weightage</TableHead>
+                  <TableHead className="w-[100px] text-center">Weightage</TableHead>
                   {evaluationLevels.map(level => (
-                    <TableHead key={level.id} className="min-w-[200px]">
-                      <p className="font-bold">{level.name}</p>
-                      <p className="font-normal text-xs">{level.description}</p>
+                    <TableHead key={level.id} className="min-w-[200px] border-l p-3">
+                      <p className="font-bold text-foreground">{level.name}</p>
+                      <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
                     </TableHead>
                   ))}
                   {!isRubricLocked && <TableHead className="w-[100px] text-right">Actions</TableHead>}
@@ -174,9 +174,9 @@ export default function EvaluationRubricPage() {
                     <TableRow key={criterion.id}>
                       <TableCell>{index + 1}</TableCell>
                       <TableCell className="font-medium">{criterion.text}</TableCell>
-                      <TableCell>{criterion.weightage}%</TableCell>
+                      <TableCell className="text-center">{criterion.weightage}%</TableCell>
                       {evaluationLevels.map(level => (
-                        <TableCell key={level.id} />
+                        <TableCell key={level.id} className="border-l" />
                       ))}
                       {!isRubricLocked && (
                         <TableCell className="text-right">

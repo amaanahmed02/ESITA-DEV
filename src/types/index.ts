@@ -44,7 +44,7 @@ export const evaluationLevels = [
   { id: 'el3', name: 'Satisfactory', description: 'Work is above expected standards, with only few comments and less than 25% corrections.', score: 4 },
   { id: 'el4', name: 'Met Criteria', description: 'Work showcases basic knowledge and understanding, yet more than 50% changes are suggested.', score: 3 },
   { id: 'el5', name: 'Less Satisfactory', description: 'Work is below acceptable standard, with no understanding of concepts and more than 75% corrections.', score: 2 },
-  { id: 'el6', name: 'Did not meet Criteria', description: 'Work is unacceptable or was not submitted/presented.', score: 1 },
+  { id: 'el6', name: 'Did not meet criteria', description: 'Work is unacceptable or was not submitted/presented.', score: 1 },
 ] as const;
 
 

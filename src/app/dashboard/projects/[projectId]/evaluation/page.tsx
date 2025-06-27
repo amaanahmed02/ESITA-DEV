@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getActivityById, mockProjects, getProjectById } from '@/data/mock'; // Assuming you update mock.ts
+import { mockProjects, getProjectById } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -120,7 +120,6 @@ export default function EvaluationRubricPage() {
   
   const handleSaveChanges = () => {
     // In a real app, this would send 'activity' state to the backend.
-    // For mock, we can update the mockProjects array if needed or just show a toast.
     if(activity){
         const projectIndex = mockProjects.findIndex(p => p.id === projectId);
         if(projectIndex !== -1){
@@ -142,11 +141,7 @@ export default function EvaluationRubricPage() {
 
   return (
     <div className="space-y-6">
-      <Button variant="outline" onClick={() => router.push(`/dashboard/projects/${projectId}`)} className="mb-4">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Project Activities
-      </Button>
-
-      <Card className="shadow-xl">
+       <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="text-2xl font-headline text-primary">Evaluation Rubric: {activity.name}</CardTitle>
           <CardDescription>For project: {projectTitle}. Define criteria and evaluation standards for this activity.</CardDescription>
@@ -174,9 +169,12 @@ export default function EvaluationRubricPage() {
                 <TableRow>
                   <TableHead className="w-[50px]">Sl.No.</TableHead>
                   <TableHead>Criteria</TableHead>
-                  <TableHead className="w-[100px]">Weightage</TableHead>
+                  <TableHead className="w-[100px] text-center">Weightage</TableHead>
                   {evaluationLevels.map(level => (
-                    <TableHead key={level.id} className="min-w-[150px]">{level.name}</TableHead>
+                    <TableHead key={level.id} className="min-w-[200px] border-l p-3">
+                      <p className="font-bold text-foreground">{level.name}</p>
+                      <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
+                    </TableHead>
                   ))}
                   {!isRubricLocked && <TableHead className="w-[100px] text-right">Actions</TableHead>}
                 </TableRow>
@@ -187,11 +185,9 @@ export default function EvaluationRubricPage() {
                     <TableRow key={criterion.id}>
                       <TableCell>{index + 1}</TableCell>
                       <TableCell className="font-medium">{criterion.text}</TableCell>
-                      <TableCell>{criterion.weightage}%</TableCell>
+                      <TableCell className="text-center">{criterion.weightage}%</TableCell>
                       {evaluationLevels.map(level => (
-                        <TableCell key={level.id} className="text-xs text-muted-foreground italic">
-                          {level.description}
-                        </TableCell>
+                        <TableCell key={level.id} className="border-l"/>
                       ))}
                       {!isRubricLocked && (
                         <TableCell className="text-right">
@@ -236,3 +232,4 @@ export default function EvaluationRubricPage() {
     </div>
   );
 }
+
