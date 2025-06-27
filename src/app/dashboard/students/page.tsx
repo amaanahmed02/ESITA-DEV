@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -71,12 +71,62 @@ const AddStudentForm = ({ onAddStudent, open, setOpen }: { onAddStudent: (studen
   );
 };
 
+const EditStudentForm = ({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'userId' | 'email'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+  const [name, setName] = useState(student.name);
+  const [rollNo, setRollNo] = useState(student.rollNo);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    setName(student.name);
+    setRollNo(student.rollNo);
+  }, [student]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !rollNo) {
+      toast({ title: "Error", description: "Name and Roll No. are required.", variant: "destructive" });
+      return;
+    }
+    onEditStudent(student.id, { name, rollNo });
+    setOpen(false);
+    toast({ title: "Success", description: "Student updated successfully." });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit Student</DialogTitle>
+          <DialogDescription>Update the details for the selected student.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+          <div>
+            <Label htmlFor="editRollNo">Roll Number</Label>
+            <Input id="editRollNo" value={rollNo} onChange={(e) => setRollNo(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="editName">Student Name</Label>
+            <Input id="editName" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button type="submit">Save Changes</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 
 export default function StudentListPage() {
   const [students, setStudents] = useState<Student[]>(mockStudents);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
   const [studentToRemove, setStudentToRemove] = useState<Student | null>(null);
+  const [studentToEdit, setStudentToEdit] = useState<Student | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { role } = useAuth();
@@ -93,6 +143,15 @@ export default function StudentListPage() {
       ...newStudentData,
     };
     setStudents(prev => [newStudent, ...prev]);
+  };
+  
+  const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'userId' | 'email'>) => {
+    setStudents(prev =>
+        prev.map(s =>
+            s.id === studentId ? { ...s, ...updatedData } : s
+        )
+    );
+    setStudentToEdit(null);
   };
 
   const handleRemoveStudent = (studentId: string) => {
@@ -237,8 +296,8 @@ export default function StudentListPage() {
                             <ExternalLink className="h-4 w-4" />
                           </Link>
                         </Button>
-                         <Button variant="ghost" size="icon" title="Edit Student (Not Implemented)">
-                            <Edit3 className="h-4 w-4 text-muted-foreground" />
+                         <Button variant="ghost" size="icon" title="Edit Student" onClick={() => setStudentToEdit(student)}>
+                            <Edit3 className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => setStudentToRemove(student)} title="Remove Student">
                           <Trash2 className="h-4 w-4 text-destructive" />
@@ -260,6 +319,15 @@ export default function StudentListPage() {
       </Card>
 
       <AddStudentForm open={isAddStudentDialogOpen} setOpen={setIsAddStudentDialogOpen} onAddStudent={handleAddStudent} />
+
+      {studentToEdit && (
+        <EditStudentForm
+            student={studentToEdit}
+            onEditStudent={handleEditStudent}
+            open={!!studentToEdit}
+            setOpen={() => setStudentToEdit(null)}
+        />
+      )}
       
       {studentToRemove && (
         <Dialog open={!!studentToRemove} onOpenChange={() => setStudentToRemove(null)}>
@@ -280,3 +348,5 @@ export default function StudentListPage() {
     </div>
   );
 }
+
+    
