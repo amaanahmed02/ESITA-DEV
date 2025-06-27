@@ -46,6 +46,13 @@ export const addMockStudent = (user: User) => {
   mockStudents.push(newStudent);
 };
 
+export const removeMockStudent = (studentId: string) => {
+  const index = mockStudents.findIndex(s => s.id === studentId);
+  if (index > -1) {
+    mockStudents.splice(index, 1);
+  }
+};
+
 export let mockProjects: Project[] = [
   {
     id: 'p001',
@@ -127,7 +134,6 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
     }
     
     console.log("Evaluation saved (mock):", mockStudentEvaluations);
-    router.push(`/dashboard/evaluation?activityId=${evaluationData.activityId}`);
 };
 
 
@@ -186,4 +192,3 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         }
     }
 ];
-

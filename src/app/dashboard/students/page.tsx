@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PlusCircle, Search, Upload, Trash2, ExternalLink, Edit3, Users } from 'lucide-react';
 import Link from 'next/link';
-import { mockStudents } from '@/data/mock';
+import { mockStudents, removeMockStudent } from '@/data/mock';
 import type { Student } from '@/types';
 import {
   Dialog,
@@ -156,6 +156,7 @@ export default function StudentListPage() {
   };
 
   const handleRemoveStudent = (studentId: string) => {
+    removeMockStudent(studentId);
     setStudents(prev => prev.filter(s => s.id !== studentId));
     setStudentToRemove(null); // Close confirmation dialog
     toast({ title: "Success", description: "Student removed successfully." });
