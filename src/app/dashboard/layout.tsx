@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
 import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
-import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon, LogOut, Building, CalendarDays, ArrowLeft } from 'lucide-react'; // Added icons
+import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Menu as MenuIcon, LogOut, Building, CalendarDays, ArrowLeft } from 'lucide-react'; // Removed Settings
 import { Toaster } from '@/components/ui/toaster';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'; // For mobile sidebar, Added SheetHeader, SheetTitle
 import { Button } from '@/components/ui/button';
@@ -123,18 +123,6 @@ export default function DashboardLayout({
             </div>
             <Separator className="my-2 bg-sidebar-border/50" />
             <nav className="space-y-1">
-              <Button 
-                variant="ghost" 
-                className="w-full justify-start hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
-                onClick={() => {
-                  // Navigate to settings or close sheet, for now just close
-                  setIsMobileSheetOpen(false); 
-                  // router.push('/dashboard/settings'); // Example if settings page exists
-                }}
-              >
-                <Settings className="mr-2 h-4 w-4" />
-                Settings
-              </Button>
               <Button 
                 variant="ghost" 
                 onClick={handleLogout}
