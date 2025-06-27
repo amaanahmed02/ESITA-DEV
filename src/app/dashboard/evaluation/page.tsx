@@ -112,10 +112,10 @@ export default function EvaluationPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[80px]">Sl. No.</TableHead>
+                      <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
                       <TableHead>Roll No.</TableHead>
                       <TableHead>Student Name</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead className="text-center">Status</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -123,10 +123,10 @@ export default function EvaluationPage() {
                     {studentProgressData.length > 0 ? (
                       studentProgressData.map((student, index) => (
                         <TableRow key={student.id}>
-                          <TableCell>{index + 1}</TableCell>
+                          <TableCell className="text-center">{index + 1}</TableCell>
                           <TableCell>{student.rollNo}</TableCell>
                           <TableCell className="font-medium">{student.name}</TableCell>
-                          <TableCell>
+                          <TableCell className="text-center">
                             <Badge 
                                 variant={student.status === 'Completed' ? 'default' : (student.status === 'In Progress' ? 'secondary' : 'outline')} 
                                 className="capitalize"

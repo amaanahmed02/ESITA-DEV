@@ -326,7 +326,7 @@ export default function StudentListPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[80px]">Sl. No.</TableHead>
+                  <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
                   <TableHead>Roll No.</TableHead>
                   <TableHead>Student Name</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -336,7 +336,7 @@ export default function StudentListPage() {
                 {filteredStudents.length > 0 ? (
                   filteredStudents.map((student, index) => (
                     <TableRow key={student.id}>
-                      <TableCell>{index + 1}</TableCell>
+                      <TableCell className="text-center">{index + 1}</TableCell>
                       <TableCell>{student.rollNo}</TableCell>
                       <TableCell className="font-medium">{student.name}</TableCell>
                       <TableCell className="text-right space-x-1 sm:space-x-2">

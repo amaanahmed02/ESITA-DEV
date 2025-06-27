@@ -49,7 +49,7 @@ export default function ManageRubricPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[50px] align-top">Sl.No.</TableHead>
+                  <TableHead className="w-[50px] align-top text-center">Sl.No.</TableHead>
                   <TableHead className="min-w-[300px] align-top">Criteria</TableHead>
                   <TableHead className="w-[100px] text-center align-top">Weightage</TableHead>
                   {evaluationLevels.map(level => (
@@ -64,7 +64,7 @@ export default function ManageRubricPage() {
                 {activity.criteria.length > 0 ? (
                   activity.criteria.map((criterion, index) => (
                     <TableRow key={criterion.id}>
-                      <TableCell className="align-top">{index + 1}</TableCell>
+                      <TableCell className="align-top text-center">{index + 1}</TableCell>
                       <TableCell className="font-medium align-top">
                         <p className="font-semibold text-primary">{criterion.text}</p>
                         {criterion.subText && (
