@@ -4,8 +4,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, getActivityById, mockProjects, getStudentActivityStatus } from '@/data/mock';
-import type { Project, Activity, Criteria, UserRole, SuggestedDescription } from '@/types';
+import { getProjectById, mockProjects, getStudentActivityStatus } from '@/data/mock';
+import type { Project, Activity, Criteria, UserRole } from '@/types';
 import { predefinedActivityTemplates } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,10 +14,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Edit3, Eye, ArrowLeft, Sparkles, BookOpen, Loader2, CheckCircle, Clock } from 'lucide-react';
+import { PlusCircle, Trash2, Edit3, Eye, BookOpen, Loader2, CheckCircle, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { suggestActivityDescription as genAISuggestDescription } from '@/ai/flows/suggest-activity-description'; // AI Function
 
 interface AddActivityFormProps {
   projectId: string;
@@ -29,27 +28,8 @@ interface AddActivityFormProps {
 const AddActivityForm: React.FC<AddActivityFormProps> = ({ projectId, onAddActivity, open, setOpen }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [isAISuggesting, setIsAISuggesting] = useState(false);
   const { toast } = useToast();
 
-  const handleSuggestDescription = async () => {
-    if (!name) {
-      toast({ title: "AI Suggestion", description: "Please enter an activity name first.", variant: "default" });
-      return;
-    }
-    setIsAISuggesting(true);
-    try {
-      const result: SuggestedDescription = await genAISuggestDescription({ prompt: name });
-      setDescription(result.description);
-      toast({ title: "AI Suggestion", description: "Description generated!" });
-    } catch (error) {
-      console.error("AI suggestion error:", error);
-      toast({ title: "AI Error", description: "Could not generate description.", variant: "destructive" });
-    } finally {
-      setIsAISuggesting(false);
-    }
-  };
-  
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !description) {
@@ -76,13 +56,7 @@ const AddActivityForm: React.FC<AddActivityFormProps> = ({ projectId, onAddActiv
             <Input id="activityName" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Initial Site Visit" />
           </div>
           <div>
-            <div className="flex justify-between items-center mb-1">
-              <Label htmlFor="activityDescription">Activity Description</Label>
-              <Button type="button" variant="outline" size="sm" onClick={handleSuggestDescription} disabled={isAISuggesting || !name}>
-                {isAISuggesting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                Suggest with AI
-              </Button>
-            </div>
+            <Label htmlFor="activityDescription">Activity Description</Label>
             <Textarea id="activityDescription" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detailed task breakdown and expected outcomes." rows={5} />
           </div>
           <DialogFooter>

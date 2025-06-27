@@ -79,11 +79,6 @@ export interface ActivityStatus {
   averageEvaluationLevelId?: EvaluationLevelId;
 }
 
-// For AddActivityForm AI suggestions
-export interface SuggestedDescription {
-  description: string;
-}
-
 export const predefinedActivityTemplates: (Omit<Activity, 'id'>)[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: [] },
   { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: [] },
