@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -11,16 +11,25 @@ import { ClipboardCheck, CheckCircle, Clock, Edit, FileDown, Filter, UserCheck, 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 
 export default function EvaluationPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
+  
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [filter, setFilter] = useState('All');
   const { role } = useAuth();
-  const router = useRouter();
-  const { toast } = useToast();
+  
+  useEffect(() => {
+    const activityId = searchParams.get('activityId');
+    if (activityId && activityId !== selectedActivityId) {
+        setSelectedActivityId(activityId);
+    }
+  }, [searchParams, selectedActivityId]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     if (typeof window !== 'undefined') router.replace('/dashboard');
@@ -58,6 +67,10 @@ export default function EvaluationPage() {
   }, [selectedActivityId, filter]);
 
   const selectedActivity = allActivities.find(a => a.id === selectedActivityId);
+  
+  const handleActivitySelection = (activityId: string) => {
+      router.push(`/dashboard/evaluation?activityId=${activityId}`);
+  };
 
   const handleExport = (format: 'Excel' | 'PDF') => {
       toast({
@@ -80,7 +93,7 @@ export default function EvaluationPage() {
             <label htmlFor="activity-select" className="block text-sm font-medium text-gray-700">
               Select Activity:
             </label>
-            <Select onValueChange={setSelectedActivityId} value={selectedActivityId || ""}>
+            <Select onValueChange={handleActivitySelection} value={selectedActivityId || ""}>
               <SelectTrigger id="activity-select" className="w-full md:w-[400px]">
                 <SelectValue placeholder="Choose an activity..." />
               </SelectTrigger>

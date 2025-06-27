@@ -96,7 +96,7 @@ export const getStudentEvaluation = (studentId: string, activityId: string): Stu
 
 export const getEvaluationLevelById = (levelId: EvaluationLevelId) => evaluationLevels.find(el => el.id === levelId);
 
-export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>) => {
+export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>, status: ActivityStatus['status']) => {
     const existingIndex = mockStudentEvaluations.findIndex(
         e => e.studentId === evaluationData.studentId && e.activityId === evaluationData.activityId
     );
@@ -116,12 +116,12 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
     );
     if(statusIndex > -1) {
-        mockActivityStatuses[statusIndex].status = 'Completed';
+        mockActivityStatuses[statusIndex].status = status;
     } else {
          mockActivityStatuses.push({
             studentId: evaluationData.studentId,
             activityId: evaluationData.activityId,
-            status: 'Completed'
+            status: status
         });
     }
     

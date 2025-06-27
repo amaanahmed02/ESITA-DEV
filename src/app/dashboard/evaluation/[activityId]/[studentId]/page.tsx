@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getActivityById, getStudentById, getStudentEvaluation, saveStudentEvaluation } from '@/data/mock';
+import { getActivityById, getStudentById, getStudentEvaluation, saveStudentEvaluation, getStudentActivityStatus } from '@/data/mock';
 import type { Activity, Student, StudentEvaluation, CriteriaEvaluation, EvaluationLevelId, ActivityStatus } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -43,6 +43,11 @@ export default function StudentEvaluationPage() {
         criteriaEvaluations: [],
         overallComment: '',
       });
+    }
+
+    const existingStatus = getStudentActivityStatus(studentId, activityId);
+    if (existingStatus) {
+        setStatus(existingStatus.status);
     }
   }, [activityId, studentId]);
 
@@ -93,13 +98,13 @@ export default function StudentEvaluationPage() {
         criteriaEvaluations: evaluation.criteriaEvaluations,
         overallComment: evaluation.overallComment,
         evaluatorId: user?.id,
-    });
+    }, status);
 
     toast({
         title: "Evaluation Saved",
         description: `Evaluation for ${student.name} has been saved successfully.`
     });
-    router.push('/dashboard/evaluation');
+    router.push(`/dashboard/evaluation?activityId=${activityId}`);
   };
 
   return (
