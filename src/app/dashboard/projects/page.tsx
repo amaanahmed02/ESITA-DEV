@@ -21,6 +21,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'adminId' | 'activities'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [title, setTitle] = useState('');
@@ -68,13 +69,67 @@ const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (projec
   );
 };
 
+const RemoveProjectDialog = ({ open, setOpen, projects, onRemoveProject }: { 
+  open: boolean, 
+  setOpen: (open: boolean) => void, 
+  projects: Project[], 
+  onRemoveProject: (projectId: string) => void 
+}) => {
+  const [selectedProjectId, setSelectedProjectId] = useState<string | undefined>(undefined);
+  const { toast } = useToast();
+
+  const handleConfirmRemove = () => {
+    if (!selectedProjectId) {
+      toast({ title: "Error", description: "Please select a project to remove.", variant: "destructive" });
+      return;
+    }
+    onRemoveProject(selectedProjectId);
+    setSelectedProjectId(undefined);
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-[525px]">
+        <DialogHeader>
+          <DialogTitle>Remove Project</DialogTitle>
+          <DialogDescription>Select a project to permanently remove. This action cannot be undone.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 py-4">
+          <Label htmlFor="project-select">Project to Remove</Label>
+          <Select onValueChange={setSelectedProjectId} value={selectedProjectId}>
+            <SelectTrigger id="project-select">
+              <SelectValue placeholder="Select a project..." />
+            </SelectTrigger>
+            <SelectContent>
+              {projects.map(project => (
+                <SelectItem key={project.id} value={project.id}>
+                  {project.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">Cancel</Button>
+          </DialogClose>
+          <Button variant="destructive" onClick={handleConfirmRemove} disabled={!selectedProjectId}>
+            Remove Project
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 
 export default function ProjectsPage() {
   const { user, role } = useAuth();
   const [projects, setProjects] = useState<Project[]>(mockProjects);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddProjectDialogOpen, setIsAddProjectDialogOpen] = useState(false);
-  const [projectToRemove, setProjectToRemove] = useState<Project | null>(null);
+  const [isRemoveProjectDialogOpen, setIsRemoveProjectDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities'>) => {
@@ -90,7 +145,6 @@ export default function ProjectsPage() {
   
   const handleRemoveProject = (projectId: string) => {
     setProjects(prev => prev.filter(p => p.id !== projectId));
-    setProjectToRemove(null); // Close confirmation dialog
     toast({ title: "Success", description: "Project removed successfully." });
   };
 
@@ -127,9 +181,14 @@ export default function ProjectsPage() {
               />
             </div>
             {(role === 'Admin' || role === 'Faculty') && (
-              <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full sm:w-auto">
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Project
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full sm:w-auto">
+                  <PlusCircle className="mr-2 h-4 w-4" /> Add Project
+                </Button>
+                <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full sm:w-auto">
+                  <Trash2 className="mr-2 h-4 w-4" /> Remove Project
+                </Button>
+              </div>
             )}
           </div>
 
@@ -151,11 +210,6 @@ export default function ProjectsPage() {
                           <Eye className="mr-2 h-4 w-4" /> View
                         </Link>
                       </Button>
-                      {(role === 'Admin' || role === 'Faculty') && (
-                        <Button variant="destructive" size="icon" className="h-9 w-9" onClick={() => setProjectToRemove(project)} title="Remove Project">
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
                     </div>
                   </CardFooter>
                 </Card>
@@ -176,23 +230,12 @@ export default function ProjectsPage() {
           )}
         </CardContent>
       </Card>
-      {(role === 'Admin' || role === 'Faculty') && <AddProjectForm open={isAddProjectDialogOpen} setOpen={setIsAddProjectDialogOpen} onAddProject={handleAddProject} />}
       
-      {projectToRemove && (
-        <Dialog open={!!projectToRemove} onOpenChange={() => setProjectToRemove(null)}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Confirm Project Removal</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to remove the project "{projectToRemove.title}"? This action cannot be undone.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setProjectToRemove(null)}>Cancel</Button>
-              <Button variant="destructive" onClick={() => handleRemoveProject(projectToRemove.id)}>Remove</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+      {(role === 'Admin' || role === 'Faculty') && (
+        <>
+          <AddProjectForm open={isAddProjectDialogOpen} setOpen={setIsAddProjectDialogOpen} onAddProject={handleAddProject} />
+          <RemoveProjectDialog open={isRemoveProjectDialogOpen} setOpen={setIsRemoveProjectDialogOpen} projects={projects} onRemoveProject={handleRemoveProject} />
+        </>
       )}
     </div>
   );
