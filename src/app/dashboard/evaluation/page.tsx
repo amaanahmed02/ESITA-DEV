@@ -53,11 +53,6 @@ export default function EvaluationPage() {
     if (filter !== 'All') {
         studentsWithStatus = studentsWithStatus.filter(s => s.status === filter);
     }
-    
-    // A simple filter for "At Risk" could be students who are still 'Pending' or 'In Progress'
-    if (filter === 'At Risk') {
-        studentsWithStatus = studentsWithStatus.filter(s => s.status === 'Pending' || s.status === 'In Progress');
-    }
 
     return studentsWithStatus;
   }, [selectedActivityId, filter]);
@@ -110,7 +105,7 @@ export default function EvaluationPage() {
                      <Button onClick={() => setFilter('All')} variant={filter === 'All' ? 'default' : 'outline'} size="sm"><Filter className="mr-2 h-4 w-4"/>All</Button>
                      <Button onClick={() => setFilter('Completed')} variant={filter === 'Completed' ? 'default' : 'outline'} size="sm">Completed</Button>
                      <Button onClick={() => setFilter('In Progress')} variant={filter === 'In Progress' ? 'default' : 'outline'} size="sm">In Progress</Button>
-                     <Button onClick={() => setFilter('At Risk')} variant={filter === 'At Risk' ? 'destructive' : 'outline'} size="sm">At Risk</Button>
+                     <Button onClick={() => setFilter('Pending')} variant={filter === 'Pending' ? 'default' : 'outline'} size="sm">Pending</Button>
                    </div>
               </div>
               <div className="overflow-x-auto rounded-md border">
