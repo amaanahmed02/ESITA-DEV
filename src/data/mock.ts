@@ -52,7 +52,15 @@ export let mockProjects: Project[] = [
     title: 'SUSTAINABLE RESORT RETREAT',
     description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
     adminId: 'admin-001',
-    activities: [],
+    activities: [
+      {
+        id: 'activity-data-collection-01',
+        name: 'Data Collection',
+        description: 'Gathering relevant data for the project.',
+        templateName: 'Data Collection',
+        criteria: [],
+      }
+    ],
   },
 ];
 
@@ -119,6 +127,7 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
     }
     
     console.log("Evaluation saved (mock):", mockStudentEvaluations);
+    router.push(`/dashboard/evaluation?activityId=${evaluationData.activityId}`);
 };
 
 
@@ -177,3 +186,4 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         }
     }
 ];
+
