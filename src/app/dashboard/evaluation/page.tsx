@@ -7,12 +7,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { mockStudents, mockProjects, mockActivityStatuses, getEvaluationLevelById } from '@/data/mock';
 import type { Student, Activity, ActivityStatus } from '@/types';
-import { ClipboardCheck, CheckCircle, Clock, Edit, FileDown, Filter, UserCheck, Users } from 'lucide-react';
+import { ClipboardCheck, CheckCircle, Clock, Edit, FileDown, Filter, UserCheck, Folder, Activity as ActivityIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 
 export default function EvaluationPage() {
@@ -20,31 +19,43 @@ export default function EvaluationPage() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [filter, setFilter] = useState('All');
   const { role } = useAuth();
   
   useEffect(() => {
+    const projectId = searchParams.get('projectId');
     const activityId = searchParams.get('activityId');
-    if (activityId && activityId !== selectedActivityId) {
-        setSelectedActivityId(activityId);
+    
+    // Set project from URL, or clear if not present
+    setSelectedProjectId(projectId);
+
+    // If projectId from URL exists, check if activityId is valid for it
+    if (projectId && activityId) {
+        const project = mockProjects.find(p => p.id === projectId);
+        if (project?.activities.some(a => a.id === activityId)) {
+            setSelectedActivityId(activityId);
+        } else {
+            // Activity doesn't belong to project, clear it
+            setSelectedActivityId(null);
+        }
+    } else {
+        // No project or activity in URL, clear activity
+        setSelectedActivityId(null);
     }
-  }, [searchParams, selectedActivityId]);
+  }, [searchParams]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     if (typeof window !== 'undefined') router.replace('/dashboard');
     return <div className="p-4">Access Denied. Only Admins or Faculty can view this page.</div>;
   }
-
-  const allActivities = useMemo(() => {
-    const activities: (Activity & { projectId: string, projectTitle: string })[] = [];
-    mockProjects.forEach(project => {
-      project.activities.forEach(activity => {
-        activities.push({ ...activity, projectId: project.id, projectTitle: project.title });
-      });
-    });
-    return activities;
-  }, []);
+  
+  const activitiesForSelectedProject = useMemo(() => {
+    if (!selectedProjectId) return [];
+    const project = mockProjects.find(p => p.id === selectedProjectId);
+    return project?.activities || [];
+  }, [selectedProjectId]);
 
   const studentProgressData = useMemo(() => {
     if (!selectedActivityId) return [];
@@ -66,10 +77,16 @@ export default function EvaluationPage() {
     return studentsWithStatus;
   }, [selectedActivityId, filter]);
 
-  const selectedActivity = allActivities.find(a => a.id === selectedActivityId);
+  const selectedProject = mockProjects.find(p => p.id === selectedProjectId);
+  const selectedActivity = activitiesForSelectedProject.find(a => a.id === selectedActivityId);
   
+  const handleProjectSelection = (projectId: string) => {
+      router.push(`/dashboard/evaluation?projectId=${projectId}`);
+  };
+
   const handleActivitySelection = (activityId: string) => {
-      router.push(`/dashboard/evaluation?activityId=${activityId}`);
+      if (!selectedProjectId) return;
+      router.push(`/dashboard/evaluation?projectId=${selectedProjectId}&activityId=${activityId}`);
   };
 
   const handleExport = (format: 'Excel' | 'PDF') => {
@@ -86,33 +103,53 @@ export default function EvaluationPage() {
           <CardTitle className="text-2xl font-headline flex items-center">
             <UserCheck className="mr-3 h-6 w-6 text-primary" /> Student Evaluation
           </CardTitle>
-          <CardDescription>Select an activity to view student progress and conduct evaluations.</CardDescription>
+          <CardDescription>Select a project, then an activity to view student progress and conduct evaluations.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mb-6 space-y-2">
-            <label htmlFor="activity-select" className="block text-sm font-medium text-gray-700">
-              Select Activity:
-            </label>
-            <Select onValueChange={handleActivitySelection} value={selectedActivityId || ""}>
-              <SelectTrigger id="activity-select" className="w-full md:w-[400px]">
-                <SelectValue placeholder="Choose an activity..." />
-              </SelectTrigger>
-              <SelectContent>
-                {allActivities.map(activity => (
-                  <SelectItem key={activity.id} value={activity.id}>
-                    {activity.name} (Project: {activity.projectTitle})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="project-select" className="flex items-center text-sm font-medium text-gray-700">
+                <Folder className="mr-2 h-4 w-4" /> Select Project:
+              </label>
+              <Select onValueChange={handleProjectSelection} value={selectedProjectId || ""}>
+                <SelectTrigger id="project-select" className="w-full">
+                  <SelectValue placeholder="Choose a project..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {mockProjects.map(project => (
+                    <SelectItem key={project.id} value={project.id}>
+                      {project.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <label htmlFor="activity-select" className="flex items-center text-sm font-medium text-gray-700">
+                <ActivityIcon className="mr-2 h-4 w-4" /> Select Activity:
+              </label>
+              <Select onValueChange={handleActivitySelection} value={selectedActivityId || ""} disabled={!selectedProjectId}>
+                <SelectTrigger id="activity-select" className="w-full">
+                  <SelectValue placeholder={!selectedProjectId ? "Select a project first" : "Choose an activity..."} />
+                </SelectTrigger>
+                <SelectContent>
+                  {activitiesForSelectedProject.map(activity => (
+                    <SelectItem key={activity.id} value={activity.id}>
+                      {activity.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          {selectedActivityId && selectedActivity && (
+          {selectedActivityId && selectedActivity && selectedProject && (
             <div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                   <div>
                     <h3 className="text-lg font-semibold">Student List for: <span className="text-primary">{selectedActivity.name}</span></h3>
-                    <p className="text-sm text-muted-foreground">Project: {selectedActivity.projectTitle}</p>
+                    <p className="text-sm text-muted-foreground">Project: {selectedProject.title}</p>
                   </div>
                    <div className="flex flex-wrap gap-2">
                      <Button onClick={() => setFilter('All')} variant={filter === 'All' ? 'default' : 'outline'} size="sm"><Filter className="mr-2 h-4 w-4"/>All</Button>
@@ -172,7 +209,9 @@ export default function EvaluationPage() {
           {!selectedActivityId && (
             <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg text-muted-foreground">Please select an activity to begin evaluation.</p>
+              <p className="mt-4 text-lg text-muted-foreground">
+                {selectedProjectId ? "Please select an activity to continue." : "Please select a project to begin."}
+              </p>
             </div>
           )}
         </CardContent>
