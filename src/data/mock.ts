@@ -46,32 +46,13 @@ export const addMockStudent = (user: User) => {
   mockStudents.push(newStudent);
 };
 
-const mockCriteria1: Criteria[] = [
-  { id: 'c001', text: 'SITE ANALYSIS & CONTEXTUAL UNDERSTANDING', weightage: 25 },
-  { id: 'c002', text: 'SUSTAINABILITY & ENVIRONMENTAL RESPONSIVENESS', weightage: 30 },
-  { id: 'c003', text: 'FUNCTIONALITY & SPATIAL ORGANISATION', weightage: 25 },
-  { id: 'c004', text: 'PRESENTATION SKILLS', weightage: 20 },
-];
-
-const mockActivities1: Activity[] = [
-  { id: 'a001', name: 'Literature Review', description: 'Conduct a comprehensive review of existing literature.', criteria: mockCriteria1.slice(0,2) },
-  { id: 'a002', name: 'Data Collection', description: 'Collect primary and secondary data relevant to the project.', criteria: [mockCriteria1[1]] },
-  { 
-    id: 'a003', 
-    name: 'Live case study', 
-    description: 'Analyze real-world examples and scenarios relevant to sustainable resort design.', 
-    criteria: mockCriteria1,
-    templateName: 'Live case study'
-  },
-];
-
 export let mockProjects: Project[] = [
   {
     id: 'p001',
     title: 'SUSTAINABLE RESORT RETREAT',
     description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
     adminId: 'admin-001',
-    activities: mockActivities1,
+    activities: [],
   },
   {
     id: 'p002',
@@ -82,41 +63,9 @@ export let mockProjects: Project[] = [
   },
 ];
 
-export let mockActivityStatuses: ActivityStatus[] = [
-  { studentId: 's001', activityId: 'a001', status: 'Completed', averageEvaluationLevelId: 'el2' },
-  { studentId: 's001', activityId: 'a002', status: 'Pending' },
-  { studentId: 's002', activityId: 'a001', status: 'In Progress' },
-  { studentId: 's001', activityId: 'a003', status: 'Completed', averageEvaluationLevelId: 'el1' },
-  { studentId: 's002', activityId: 'a003', status: 'Pending' },
-  { studentId: 's003', activityId: 'a003', status: 'Completed', averageEvaluationLevelId: 'el3' },
-];
+export let mockActivityStatuses: ActivityStatus[] = [];
 
-export let mockStudentEvaluations: StudentEvaluation[] = [
-  {
-    id: 'se001',
-    studentId: 's001',
-    activityId: 'a003', // Live case study
-    criteriaEvaluations: [
-      { criteriaId: 'c001', evaluationLevelId: 'el1', score: 6 },
-      { criteriaId: 'c002', evaluationLevelId: 'el2', score: 5 },
-      { criteriaId: 'c003', evaluationLevelId: 'el1', score: 6 },
-      { criteriaId: 'c004', evaluationLevelId: 'el2', score: 5 },
-    ],
-    overallComment: 'Excellent work on site analysis and sustainability aspects. Presentation was clear and engaging.'
-  },
-   {
-    id: 'se002',
-    studentId: 's003',
-    activityId: 'a003', // Live case study
-    criteriaEvaluations: [
-      { criteriaId: 'c001', evaluationLevelId: 'el3', score: 4 }, 
-      { criteriaId: 'c002', evaluationLevelId: 'el4', score: 3 }, 
-      { criteriaId: 'c003', evaluationLevelId: 'el3', score: 4 },
-      { criteriaId: 'c004', evaluationLevelId: 'el2', score: 5 },
-    ],
-    overallComment: 'Good effort overall. Focus more on environmental responsiveness next time.'
-  }
-];
+export let mockStudentEvaluations: StudentEvaluation[] = [];
 
 export const getProjectById = (projectId: string): Project | undefined => mockProjects.find(p => p.id === projectId);
 export const getActivityById = (activityId: string): Activity | undefined => {
