@@ -170,10 +170,6 @@ export default function ProjectDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Button variant="outline" onClick={() => router.push('/dashboard/projects')} className="mb-4">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Projects
-      </Button>
-
       <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="text-3xl font-headline text-primary">{project.title}</CardTitle>

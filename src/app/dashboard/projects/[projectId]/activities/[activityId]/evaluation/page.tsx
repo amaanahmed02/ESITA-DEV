@@ -130,10 +130,6 @@ export default function EvaluationRubricPage() {
 
   return (
     <div className="space-y-6">
-      <Button variant="outline" onClick={() => router.push(`/dashboard/projects/${projectId}`)} className="mb-4">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Project Activities
-      </Button>
-
       <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="text-2xl font-headline text-primary">Evaluation Rubric: {activity.name}</CardTitle>

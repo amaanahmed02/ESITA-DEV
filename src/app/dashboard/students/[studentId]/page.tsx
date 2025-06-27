@@ -90,10 +90,6 @@ export default function StudentProfilePage() {
 
   return (
     <div className="space-y-6">
-      <Button variant="outline" onClick={() => router.back()} className="mb-4">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back
-      </Button>
-
       <Card className="shadow-lg">
         <CardHeader className="flex flex-row items-center space-x-4">
           <Avatar className="h-24 w-24">

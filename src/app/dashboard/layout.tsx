@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from 'react';
@@ -7,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
 import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
-import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon, LogOut, Building, CalendarDays } from 'lucide-react'; // Added icons
+import { Loader2, Home, Users, FolderKanban, ClipboardCheck, FileText, Settings, Menu as MenuIcon, LogOut, Building, CalendarDays, ArrowLeft } from 'lucide-react'; // Added icons
 import { Toaster } from '@/components/ui/toaster';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'; // For mobile sidebar, Added SheetHeader, SheetTitle
 import { Button } from '@/components/ui/button';
@@ -155,6 +154,18 @@ export default function DashboardLayout({
         {/* The architectural-bg class is applied here for the main content area */}
         <main className="relative flex-1 overflow-y-auto p-4 md:p-6 architectural-bg">
           {/* Content Layer */}
+          <div className="flex items-center gap-2 mb-4">
+              <Button variant="outline" size="sm" onClick={() => router.back()}>
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/dashboard">
+                  <Home className="mr-2 h-4 w-4" />
+                  Home
+                </Link>
+              </Button>
+          </div>
           {/* The children will be rendered on top of the CSS background pattern */}
           {children}
           <Toaster />
