@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getActivityById, mockProjects, getProjectById } from '@/data/mock'; // Assuming you update mock.ts
+import { getProjectById } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -78,7 +78,6 @@ export default function EvaluationRubricPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // Local state for activity and its criteria
   const [activity, setActivity] = useState<Activity | undefined>(undefined);
   const [projectTitle, setProjectTitle] = useState<string>('');
   const [isRubricLocked, setIsRubricLocked] = useState(false);
@@ -89,7 +88,6 @@ export default function EvaluationRubricPage() {
     if (proj) {
       setProjectTitle(proj.title);
       const act = proj.activities.find(a => a.id === activityId);
-      // Deep copy for local state management
       setActivity(act ? JSON.parse(JSON.stringify(act)) : undefined);
     }
   }, [projectId, activityId]);
@@ -97,9 +95,9 @@ export default function EvaluationRubricPage() {
   const [isAddCriteriaDialogOpen, setIsAddCriteriaDialogOpen] = useState(false);
   const [criteriaToRemove, setCriteriaToRemove] = useState<Criteria | null>(null);
 
-  if (role !== 'Admin') {
+  if (role !== 'Admin' && role !== 'Faculty') {
     if (typeof window !== 'undefined') router.replace(`/dashboard/projects/${projectId}`);
-    return <div className="p-4">Access Denied. Only Admins can manage rubrics.</div>;
+    return <div className="p-4">Access Denied. Only Admins or Faculty can manage rubrics.</div>;
   }
 
   const handleAddCriteria = (newCriteriaData: Omit<Criteria, 'id'>) => {
@@ -120,16 +118,6 @@ export default function EvaluationRubricPage() {
   
   const handleSaveChanges = () => {
     // In a real app, this would send 'activity' state to the backend.
-    // For mock, we can update the mockProjects array if needed or just show a toast.
-    if(activity){
-        const projectIndex = mockProjects.findIndex(p => p.id === projectId);
-        if(projectIndex !== -1){
-            const activityIndex = mockProjects[projectIndex].activities.findIndex(a => a.id === activityId);
-            if(activityIndex !== -1){
-                mockProjects[projectIndex].activities[activityIndex] = activity;
-            }
-        }
-    }
     toast({ title: "Changes Saved", description: "Rubric updated successfully (mock save)." });
   };
 
@@ -176,7 +164,10 @@ export default function EvaluationRubricPage() {
                   <TableHead>Criteria</TableHead>
                   <TableHead className="w-[100px]">Weightage</TableHead>
                   {evaluationLevels.map(level => (
-                    <TableHead key={level.id} className="min-w-[150px]">{level.name}</TableHead>
+                    <TableHead key={level.id} className="min-w-[200px]">
+                      <p className="font-bold">{level.name}</p>
+                      <p className="font-normal text-xs">{level.description}</p>
+                    </TableHead>
                   ))}
                   {!isRubricLocked && <TableHead className="w-[100px] text-right">Actions</TableHead>}
                 </TableRow>
@@ -189,9 +180,7 @@ export default function EvaluationRubricPage() {
                       <TableCell className="font-medium">{criterion.text}</TableCell>
                       <TableCell>{criterion.weightage}%</TableCell>
                       {evaluationLevels.map(level => (
-                        <TableCell key={level.id} className="text-xs text-muted-foreground italic">
-                          {level.description}
-                        </TableCell>
+                        <TableCell key={level.id} />
                       ))}
                       {!isRubricLocked && (
                         <TableCell className="text-right">

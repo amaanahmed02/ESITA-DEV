@@ -41,8 +41,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (email: string, password: string, selectedRole: UserRole) => {
     setIsLoading(true);
     
-    // Any login is successful. We'll create a user profile based on the login details.
-    
     let studentRecord = mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
 
     const appUser: User = {
@@ -54,6 +52,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       department: 'Mock Department',
       academicYear: '2023-2024',
       semester: '1',
+      semesterType: 'Odd',
     };
 
     if (appUser.role === 'Student') {

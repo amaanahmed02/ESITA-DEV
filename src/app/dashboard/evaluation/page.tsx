@@ -1,26 +1,26 @@
+
 "use client";
 import React, { useState, useMemo } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { mockStudents, mockProjects, mockActivityStatuses, getEvaluationLevelById } from '@/data/mock';
 import type { Student, Activity, ActivityStatus } from '@/types';
-import { ClipboardCheck, CheckCircle, Clock, ExternalLink, UserCheck } from 'lucide-react';
+import { ClipboardCheck, CheckCircle, Clock, Edit, FileDown, Filter, UserCheck, Users } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
-
-interface StudentProgressRecord extends Student {
-  activityStatus?: ActivityStatus['status'];
-  averageEvaluation?: string; // Name of the evaluation level
-}
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 export default function EvaluationPage() {
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const [filter, setFilter] = useState('All');
   const { role } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
   if (role !== 'Admin' && role !== 'Faculty') {
     if (typeof window !== 'undefined') router.replace('/dashboard');
@@ -40,37 +40,50 @@ export default function EvaluationPage() {
   const studentProgressData = useMemo(() => {
     if (!selectedActivityId) return [];
 
-    return mockStudents.map(student => {
+    let studentsWithStatus = mockStudents.map(student => {
       const statusRecord = mockActivityStatuses.find(
         s => s.studentId === student.id && s.activityId === selectedActivityId
       );
-      const evalLevel = statusRecord?.averageEvaluationLevelId 
-        ? getEvaluationLevelById(statusRecord.averageEvaluationLevelId) 
-        : null;
-      
       return {
         ...student,
-        activityStatus: statusRecord?.status || 'Pending',
-        averageEvaluation: evalLevel?.name || 'N/A',
+        status: statusRecord?.status || 'Pending',
       };
     });
-  }, [selectedActivityId]);
+    
+    if (filter !== 'All') {
+        studentsWithStatus = studentsWithStatus.filter(s => s.status === filter);
+    }
+    
+    // A simple filter for "At Risk" could be students who are still 'Pending' or 'In Progress'
+    if (filter === 'At Risk') {
+        studentsWithStatus = studentsWithStatus.filter(s => s.status === 'Pending' || s.status === 'In Progress');
+    }
+
+    return studentsWithStatus;
+  }, [selectedActivityId, filter]);
 
   const selectedActivity = allActivities.find(a => a.id === selectedActivityId);
+
+  const handleExport = (format: 'Excel' | 'PDF') => {
+      toast({
+          title: "Export Started",
+          description: `Generating ${format} report... (This is a placeholder action)`
+      });
+  }
 
   return (
     <div className="space-y-6">
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle className="text-2xl font-headline flex items-center">
-            <UserCheck className="mr-3 h-6 w-6 text-primary" /> Student Progress Tracking
+            <UserCheck className="mr-3 h-6 w-6 text-primary" /> Student Evaluation
           </CardTitle>
-          <CardDescription>Monitor student activity completion and evaluation outcomes.</CardDescription>
+          <CardDescription>Select an activity to view student progress and conduct evaluations.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="mb-6 space-y-2">
             <label htmlFor="activity-select" className="block text-sm font-medium text-gray-700">
-              Select Activity to View Progress:
+              Select Activity:
             </label>
             <Select onValueChange={setSelectedActivityId} value={selectedActivityId || ""}>
               <SelectTrigger id="activity-select" className="w-full md:w-[400px]">
@@ -88,8 +101,18 @@ export default function EvaluationPage() {
 
           {selectedActivityId && selectedActivity && (
             <div>
-              <h3 className="text-lg font-semibold mb-1">Progress for: <span className="text-primary">{selectedActivity.name}</span></h3>
-              <p className="text-sm text-muted-foreground mb-4">Project: {selectedActivity.projectTitle}</p>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                  <div>
+                    <h3 className="text-lg font-semibold">Student List for: <span className="text-primary">{selectedActivity.name}</span></h3>
+                    <p className="text-sm text-muted-foreground">Project: {selectedActivity.projectTitle}</p>
+                  </div>
+                   <div className="flex flex-wrap gap-2">
+                     <Button onClick={() => setFilter('All')} variant={filter === 'All' ? 'default' : 'outline'} size="sm"><Filter className="mr-2 h-4 w-4"/>All</Button>
+                     <Button onClick={() => setFilter('Completed')} variant={filter === 'Completed' ? 'default' : 'outline'} size="sm">Completed</Button>
+                     <Button onClick={() => setFilter('In Progress')} variant={filter === 'In Progress' ? 'default' : 'outline'} size="sm">In Progress</Button>
+                     <Button onClick={() => setFilter('At Risk')} variant={filter === 'At Risk' ? 'destructive' : 'outline'} size="sm">At Risk</Button>
+                   </div>
+              </div>
               <div className="overflow-x-auto rounded-md border">
                 <Table>
                   <TableHeader>
@@ -97,8 +120,7 @@ export default function EvaluationPage() {
                       <TableHead className="w-[80px]">Sl. No.</TableHead>
                       <TableHead>Roll No.</TableHead>
                       <TableHead>Student Name</TableHead>
-                      <TableHead>Activity Status</TableHead>
-                      <TableHead>Avg. Evaluation</TableHead>
+                      <TableHead>Status</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -110,32 +132,27 @@ export default function EvaluationPage() {
                           <TableCell>{student.rollNo}</TableCell>
                           <TableCell className="font-medium">{student.name}</TableCell>
                           <TableCell>
-                            <Badge variant={student.activityStatus === 'Completed' ? 'default' : 'secondary'} className="capitalize">
-                              {student.activityStatus === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
-                              {student.activityStatus}
+                            <Badge 
+                                variant={student.status === 'Completed' ? 'default' : (student.status === 'In Progress' ? 'secondary' : 'outline')} 
+                                className="capitalize"
+                            >
+                              {student.status === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
+                              {student.status}
                             </Badge>
                           </TableCell>
-                          <TableCell>
-                            {student.averageEvaluation !== 'N/A' ? (
-                               <Badge variant="outline">{student.averageEvaluation}</Badge>
-                            ) : (
-                                <span className="text-muted-foreground italic">N/A</span>
-                            )}
-                          </TableCell>
                           <TableCell className="text-right">
-                            <Button variant="ghost" size="icon" asChild title="View Full Profile">
-                              <Link href={`/dashboard/students/${student.id}`}>
-                                <ExternalLink className="h-4 w-4" />
+                            <Button asChild>
+                              <Link href={`/dashboard/evaluation/${selectedActivityId}/${student.id}`}>
+                                <Edit className="mr-2 h-4 w-4" /> Evaluate
                               </Link>
                             </Button>
-                             {/* Add button to evaluate student for this activity if not evaluated? */}
                           </TableCell>
                         </TableRow>
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-center h-24">
-                          No students found or no progress recorded for this activity.
+                        <TableCell colSpan={5} className="text-center h-24">
+                          No students found for the selected filter.
                         </TableCell>
                       </TableRow>
                     )}
@@ -147,10 +164,20 @@ export default function EvaluationPage() {
           {!selectedActivityId && (
             <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg text-muted-foreground">Please select an activity to view student progress.</p>
+              <p className="mt-4 text-lg text-muted-foreground">Please select an activity to begin evaluation.</p>
             </div>
           )}
         </CardContent>
+         {selectedActivityId && (
+            <CardFooter className="border-t pt-6 justify-end space-x-2">
+                <Button variant="outline" onClick={() => handleExport('PDF')}>
+                    <FileDown className="mr-2 h-4 w-4" /> Export as PDF
+                </Button>
+                <Button variant="outline" onClick={() => handleExport('Excel')}>
+                    <FileDown className="mr-2 h-4 w-4" /> Export as Excel
+                </Button>
+            </CardFooter>
+         )}
       </Card>
     </div>
   );

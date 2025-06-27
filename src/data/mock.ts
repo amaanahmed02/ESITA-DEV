@@ -1,4 +1,5 @@
-import type { User, Student, Project, Activity, Criteria, ActivityStatus, StudentEvaluation, EvaluationLevelId } from '@/types';
+
+import type { User, Student, Project, Activity, Criteria, ActivityStatus, StudentEvaluation, EvaluationLevelId, CriteriaEvaluation } from '@/types';
 import { evaluationLevels, predefinedActivityTemplates } from '@/types';
 
 export const exampleAdminUser: User = {
@@ -31,27 +32,19 @@ export let mockStudents: Student[] = [
   { id: 's005', rollNo: 'CS005', name: 'Edward Scissorhands' },
 ];
 
-/**
- * Adds a user to the mock student list if they are not already there.
- * This function simulates adding a user to a database on signup/login.
- * @param user The user object from the auth context.
- */
 export const addMockStudent = (user: User) => {
-  // Don't add if a student with the same userId or email already exists.
   if (mockStudents.some(s => s.userId === user.id || s.email === user.email)) {
     return;
   }
-
   const newStudent: Student = {
-    id: `s${Date.now()}`, // A simple unique ID for the student record
-    rollNo: `GEN${Date.now().toString().slice(-4)}`, // A generated roll number
+    id: `s${Date.now()}`,
+    rollNo: `GEN${Date.now().toString().slice(-4)}`,
     name: user.name || 'New Student',
     userId: user.id,
     email: user.email,
   };
   mockStudents.push(newStudent);
 };
-
 
 const mockCriteria1: Criteria[] = [
   { id: 'c001', text: 'SITE ANALYSIS & CONTEXTUAL UNDERSTANDING', weightage: 25 },
@@ -72,7 +65,7 @@ const mockActivities1: Activity[] = [
   },
 ];
 
-export const mockProjects: Project[] = [
+export let mockProjects: Project[] = [
   {
     id: 'p001',
     title: 'SUSTAINABLE RESORT RETREAT',
@@ -93,7 +86,7 @@ export const mockProjects: Project[] = [
   },
 ];
 
-export const mockActivityStatuses: ActivityStatus[] = [
+export let mockActivityStatuses: ActivityStatus[] = [
   { studentId: 's001', activityId: 'a001', status: 'Completed', averageEvaluationLevelId: 'el2' },
   { studentId: 's001', activityId: 'a002', status: 'Pending' },
   { studentId: 's002', activityId: 'a001', status: 'In Progress' },
@@ -102,16 +95,16 @@ export const mockActivityStatuses: ActivityStatus[] = [
   { studentId: 's003', activityId: 'a003', status: 'Completed', averageEvaluationLevelId: 'el3' },
 ];
 
-export const mockStudentEvaluations: StudentEvaluation[] = [
+export let mockStudentEvaluations: StudentEvaluation[] = [
   {
     id: 'se001',
     studentId: 's001',
     activityId: 'a003', // Live case study
     criteriaEvaluations: [
-      { criteriaId: 'c001', evaluationLevelId: 'el1' }, // Exceeds Expectation
-      { criteriaId: 'c002', evaluationLevelId: 'el2' }, // Commendable
-      { criteriaId: 'c003', evaluationLevelId: 'el1' },
-      { criteriaId: 'c004', evaluationLevelId: 'el2' },
+      { criteriaId: 'c001', evaluationLevelId: 'el1', score: 6 },
+      { criteriaId: 'c002', evaluationLevelId: 'el2', score: 5 },
+      { criteriaId: 'c003', evaluationLevelId: 'el1', score: 6 },
+      { criteriaId: 'c004', evaluationLevelId: 'el2', score: 5 },
     ],
     overallComment: 'Excellent work on site analysis and sustainability aspects. Presentation was clear and engaging.'
   },
@@ -120,19 +113,22 @@ export const mockStudentEvaluations: StudentEvaluation[] = [
     studentId: 's003',
     activityId: 'a003', // Live case study
     criteriaEvaluations: [
-      { criteriaId: 'c001', evaluationLevelId: 'el3' }, 
-      { criteriaId: 'c002', evaluationLevelId: 'el4' }, 
-      { criteriaId: 'c003', evaluationLevelId: 'el3' },
-      { criteriaId: 'c004', evaluationLevelId: 'el2' },
+      { criteriaId: 'c001', evaluationLevelId: 'el3', score: 4 }, 
+      { criteriaId: 'c002', evaluationLevelId: 'el4', score: 3 }, 
+      { criteriaId: 'c003', evaluationLevelId: 'el3', score: 4 },
+      { criteriaId: 'c004', evaluationLevelId: 'el2', score: 5 },
     ],
     overallComment: 'Good effort overall. Focus more on environmental responsiveness next time.'
   }
 ];
 
 export const getProjectById = (projectId: string): Project | undefined => mockProjects.find(p => p.id === projectId);
-export const getActivityById = (projectId: string, activityId: string): Activity | undefined => {
-  const project = getProjectById(projectId);
-  return project?.activities.find(a => a.id === activityId);
+export const getActivityById = (activityId: string): Activity | undefined => {
+    for (const project of mockProjects) {
+        const activity = project.activities.find(a => a.id === activityId);
+        if (activity) return activity;
+    }
+    return undefined;
 };
 export const getStudentById = (studentId: string): Student | undefined => mockStudents.find(s => s.id === studentId);
 
@@ -143,3 +139,35 @@ export const getStudentEvaluation = (studentId: string, activityId: string): Stu
   mockStudentEvaluations.find(se => se.studentId === studentId && se.activityId === activityId);
 
 export const getEvaluationLevelById = (levelId: EvaluationLevelId) => evaluationLevels.find(el => el.id === levelId);
+
+export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>) => {
+    const existingIndex = mockStudentEvaluations.findIndex(
+        e => e.studentId === evaluationData.studentId && e.activityId === evaluationData.activityId
+    );
+
+    if (existingIndex > -1) {
+        mockStudentEvaluations[existingIndex] = { ...mockStudentEvaluations[existingIndex], ...evaluationData };
+    } else {
+        const newEvaluation: StudentEvaluation = {
+            id: `se${Date.now()}`,
+            ...evaluationData,
+        };
+        mockStudentEvaluations.push(newEvaluation);
+    }
+    
+    // Also update student status
+    const statusIndex = mockActivityStatuses.findIndex(
+        s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
+    );
+    if(statusIndex > -1) {
+        mockActivityStatuses[statusIndex].status = 'Completed';
+    } else {
+         mockActivityStatuses.push({
+            studentId: evaluationData.studentId,
+            activityId: evaluationData.activityId,
+            status: 'Completed'
+        });
+    }
+    
+    console.log("Evaluation saved (mock):", mockStudentEvaluations);
+};

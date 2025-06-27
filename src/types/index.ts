@@ -9,9 +9,9 @@ export interface User {
   // These fields are app-specific and would typically be stored in a separate user profile DB (e.g., Firestore)
   institution?: string;
   department?: string;
-  academicYear?: string; 
-  semester?: string; 
-  rawSemesterType?: 'Odd' | 'Even'; // For signup form state
+  academicYear?: string;
+  semester?: string;
+  semesterType?: 'Odd' | 'Even';
 }
 
 export interface Student {
@@ -39,13 +39,14 @@ export interface Activity {
 }
 
 export const evaluationLevels = [
-  { id: 'el1', name: 'Exceeds Expectation', description: 'Work demonstrates exceptional understanding and application of concepts, going above and beyond requirements.' },
-  { id: 'el2', name: 'Commendable', description: 'Work is of high quality, demonstrating strong understanding and thorough application of concepts.' },
-  { id: 'el3', name: 'Satisfactory', description: 'Work meets all requirements and demonstrates good understanding of concepts.' },
-  { id: 'el4', name: 'Met Criteria', description: 'Work adequately meets the basic requirements of the activity.' },
-  { id: 'el5', name: 'Less Satisfactory', description: 'Work shows some deficiencies and does not fully meet all requirements.' },
-  { id: 'el6', name: 'Did not meet Criteria', description: 'Work is significantly below expectations and fails to meet most requirements.' },
+  { id: 'el1', name: 'Exceeds Expectation', description: 'Work is above expected standard, with no changes/improvement required.', score: 6 },
+  { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback; less than 10% corrections suggested.', score: 5 },
+  { id: 'el3', name: 'Satisfactory', description: 'Work is above expected standards, with only few comments and less than 25% corrections.', score: 4 },
+  { id: 'el4', name: 'Met Criteria', description: 'Work showcases basic knowledge and understanding, yet more than 50% changes are suggested.', score: 3 },
+  { id: 'el5', name: 'Less Satisfactory', description: 'Work is below acceptable standard, with no understanding of concepts and more than 75% corrections.', score: 2 },
+  { id: 'el6', name: 'Did not meet Criteria', description: 'Work is unacceptable or was not submitted/presented.', score: 1 },
 ] as const;
+
 
 export type EvaluationLevel = (typeof evaluationLevels)[number];
 export type EvaluationLevelId = EvaluationLevel['id'];
@@ -56,18 +57,25 @@ export interface Criteria {
   weightage: number; // Percentage or points
 }
 
+export interface CriteriaEvaluation {
+  criteriaId: string;
+  evaluationLevelId: EvaluationLevelId;
+  score: number;
+}
+
 export interface StudentEvaluation {
   id: string;
   studentId: string;
   activityId: string;
-  criteriaEvaluations: { criteriaId: string; evaluationLevelId: EvaluationLevelId }[];
+  criteriaEvaluations: CriteriaEvaluation[];
   overallComment?: string;
+  evaluatorId?: string;
 }
 
 export interface ActivityStatus {
   studentId: string;
   activityId: string;
-  status: 'Pending' | 'In Progress' | 'Completed' | 'Submitted';
+  status: 'Pending' | 'In Progress' | 'Completed' | 'Submitted' | 'Met Criteria';
   averageEvaluationLevelId?: EvaluationLevelId;
 }
 
@@ -76,10 +84,20 @@ export interface SuggestedDescription {
   description: string;
 }
 
-export const predefinedActivityTemplates = [
-  { name: 'Data collection', description: 'Gathering relevant data for the project.' },
-  { name: 'Literature case study', description: 'Conducting an in-depth study of existing literature and case studies.' },
-  { name: 'Live case study', description: 'Analyzing real-world examples and scenarios.' },
-  { name: 'Site analysis', description: 'Evaluating the project site and its context.' },
-  { name: 'Conceptual design and Zoning', description: 'Developing initial design concepts and zoning plans.' },
+export const predefinedActivityTemplates: (Omit<Activity, 'id'>)[] = [
+  { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: [] },
+  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: [] },
+  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
+  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: [] },
+  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: [] },
+  { 
+      name: 'A3: Observation & Documentation', 
+      description: 'Documenting site observations, sketches, user interactions.',
+      criteria: [
+        { id: 'c-obs', text: 'Observation', weightage: 25 },
+        { id: 'c-ske', text: 'Sketches', weightage: 25 },
+        { id: 'c-int', text: 'User Interaction', weightage: 25 },
+        { id: 'c-doc', text: 'Documentation', weightage: 25 },
+      ]
+    },
 ];
