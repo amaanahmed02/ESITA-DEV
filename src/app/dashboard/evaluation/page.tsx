@@ -186,7 +186,7 @@ export default function EvaluationPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button asChild>
+                            <Button asChild size="sm">
                               <Link href={`/dashboard/evaluation/${selectedActivityId}/${student.id}`}>
                                 <Edit className="mr-2 h-4 w-4" /> Evaluate
                               </Link>
