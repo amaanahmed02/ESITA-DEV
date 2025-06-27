@@ -190,14 +190,19 @@ export default function StudentListPage() {
             return;
         }
 
-        const requiredHeaders = ['name', 'rollNo'];
         const headers = Object.keys(data[0]);
-        const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
 
-        if (missingHeaders.length > 0) {
+        // Find the actual header names, case-insensitive and ignoring spaces for rollNo
+        const nameHeader = headers.find(h => h.toLowerCase().trim() === 'name');
+        const rollNoHeader = headers.find(h => h.toLowerCase().trim().replace(/\s+/g, '') === 'rollno');
+
+        if (!nameHeader || !rollNoHeader) {
+          const missing = [];
+          if (!nameHeader) missing.push("'name'");
+          if (!rollNoHeader) missing.push("'rollNo' or 'Roll No'");
           toast({
             title: "Invalid File Format",
-            description: `Missing required columns: ${missingHeaders.join(', ')}. Please ensure the file has 'name' and 'rollNo' columns.`,
+            description: `Missing required columns: ${missing.join(' and ')}. Please check your file headers.`,
             variant: "destructive",
           });
           return;
@@ -205,8 +210,8 @@ export default function StudentListPage() {
 
         const newStudents: Student[] = data.map((row: any) => ({
           id: `s${Date.now()}${Math.random().toString(36).substring(7)}`,
-          name: row.name?.toString().trim() || '',
-          rollNo: row.rollNo?.toString().trim() || '',
+          name: row[nameHeader]?.toString().trim() || '',
+          rollNo: row[rollNoHeader]?.toString().trim() || '',
         })).filter(student => student.name && student.rollNo);
 
         if (newStudents.length === 0) {
