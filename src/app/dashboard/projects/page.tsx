@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
-import { FolderKanban, PlusCircle, Search, Eye } from 'lucide-react';
+import { FolderKanban, PlusCircle, Search, Eye, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { mockProjects } from '@/data/mock';
 import type { Project } from '@/types';
@@ -71,9 +71,10 @@ const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (projec
 
 export default function ProjectsPage() {
   const { user, role } = useAuth();
-  const [projects, setProjects] = useState<Project[]>(mockProjects); // For admin, all projects. For student, filter based on assignment.
+  const [projects, setProjects] = useState<Project[]>(mockProjects);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddProjectDialogOpen, setIsAddProjectDialogOpen] = useState(false);
+  const [projectToRemove, setProjectToRemove] = useState<Project | null>(null);
   const { toast } = useToast();
 
   const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities'>) => {
@@ -87,19 +88,18 @@ export default function ProjectsPage() {
     setProjects(prev => [newProject, ...prev]);
   };
   
+  const handleRemoveProject = (projectId: string) => {
+    setProjects(prev => prev.filter(p => p.id !== projectId));
+    setProjectToRemove(null); // Close confirmation dialog
+    toast({ title: "Success", description: "Project removed successfully." });
+  };
+
   const displayedProjects = useMemo(() => {
-    let filtered = projects.filter(project =>
+    return projects.filter(project =>
       project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       project.description.toLowerCase().includes(searchTerm.toLowerCase())
     );
-    // If student, further filter to show only their projects (mock logic)
-    // In a real app, this would be based on actual student-project assignments.
-    // For this demo, students see all projects.
-    // if (role === 'Student') {
-    //   filtered = filtered.filter(p => p.id === 'p001'); // Example: student is only on project p001
-    // }
-    return filtered;
-  }, [projects, searchTerm, role]);
+  }, [projects, searchTerm]);
 
   const pageTitle = (role === 'Admin' || role === 'Faculty') ? 'Project Management' : 'My Projects';
   const pageDescription = (role === 'Admin' || role === 'Faculty') 
@@ -137,21 +137,26 @@ export default function ProjectsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {displayedProjects.map((project) => (
                 <Card key={project.id} className="flex flex-col hover:shadow-xl transition-shadow duration-200">
-                  <CardHeader>
+                  <CardHeader className="flex-grow">
                     <CardTitle className="text-xl font-semibold line-clamp-2">{project.title}</CardTitle>
                     <CardDescription className="text-sm line-clamp-3 h-[3.75rem]">{project.description}</CardDescription>
                   </CardHeader>
-                  <CardContent className="flex-grow">
+                  <CardFooter className="flex justify-between items-center border-t pt-4 mt-auto">
                     <p className="text-xs text-muted-foreground">
                       {project.activities.length} {project.activities.length === 1 ? 'activity' : 'activities'}
                     </p>
-                  </CardContent>
-                  <CardFooter>
-                    <Button asChild className="w-full">
-                      <Link href={`/dashboard/projects/${project.id}`}>
-                        <Eye className="mr-2 h-4 w-4" /> View Details
-                      </Link>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button asChild size="sm">
+                        <Link href={`/dashboard/projects/${project.id}`}>
+                          <Eye className="mr-2 h-4 w-4" /> View
+                        </Link>
+                      </Button>
+                      {(role === 'Admin' || role === 'Faculty') && (
+                        <Button variant="destructive" size="icon" className="h-9 w-9" onClick={() => setProjectToRemove(project)} title="Remove Project">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
                   </CardFooter>
                 </Card>
               ))}
@@ -172,6 +177,23 @@ export default function ProjectsPage() {
         </CardContent>
       </Card>
       {(role === 'Admin' || role === 'Faculty') && <AddProjectForm open={isAddProjectDialogOpen} setOpen={setIsAddProjectDialogOpen} onAddProject={handleAddProject} />}
+      
+      {projectToRemove && (
+        <Dialog open={!!projectToRemove} onOpenChange={() => setProjectToRemove(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Confirm Project Removal</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to remove the project "{projectToRemove.title}"? This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setProjectToRemove(null)}>Cancel</Button>
+              <Button variant="destructive" onClick={() => handleRemoveProject(projectToRemove.id)}>Remove</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
