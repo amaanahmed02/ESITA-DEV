@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, mockProjects, getStudentActivityStatus } from '@/data/mock';
+import { getProjectById, mockProjects, updateProjectInMock, liveCaseStudyRubric } from '@/data/mock';
 import type { Project, Activity, Criteria, UserRole } from '@/types';
 import { predefinedActivityTemplates } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -134,7 +134,7 @@ export default function ProjectDetailPage() {
 
   const [project, setProject] = useState<Project | undefined>(undefined);
   useEffect(() => {
-    const foundProject = mockProjects.find(p => p.id === projectId);
+    const foundProject = getProjectById(projectId);
     setProject(foundProject ? JSON.parse(JSON.stringify(foundProject)) : undefined);
   }, [projectId]);
 
@@ -150,21 +150,19 @@ export default function ProjectDetailPage() {
       ...newActivityData,
       criteria: [],
     };
-    setProject(prev => prev ? { ...prev, activities: [...prev.activities, newActivity] } : undefined);
+    const updatedProject = { ...project, activities: [...project.activities, newActivity] };
+    setProject(updatedProject);
+    updateProjectInMock(updatedProject);
   };
   
   const handleEditActivity = (activityId: string, updatedData: { name: string; description: string }) => {
     if (!project) return;
-    setProject(prev =>
-      prev
-        ? {
-            ...prev,
-            activities: prev.activities.map(a =>
-              a.id === activityId ? { ...a, ...updatedData } : a
-            ),
-          }
-        : undefined
+    const updatedActivities = project.activities.map(a =>
+      a.id === activityId ? { ...a, ...updatedData } : a
     );
+    const updatedProject = { ...project, activities: updatedActivities };
+    setProject(updatedProject);
+    updateProjectInMock(updatedProject);
     toast({ title: "Success", description: "Activity updated successfully." });
     setActivityToEdit(null);
   };
@@ -172,21 +170,35 @@ export default function ProjectDetailPage() {
 
   const handleRemoveActivity = (activityId: string) => {
     if (!project) return;
-    setProject(prev => prev ? { ...prev, activities: prev.activities.filter(a => a.id !== activityId) } : undefined);
+    const updatedActivities = project.activities.filter(a => a.id !== activityId);
+    const updatedProject = { ...project, activities: updatedActivities };
+    setProject(updatedProject);
+    updateProjectInMock(updatedProject);
     setActivityToRemove(null);
     toast({ title: "Success", description: "Activity removed." });
   };
 
   const handleUseTemplate = (template: typeof predefinedActivityTemplates[number]) => {
      if (!project) return;
+     
+     let criteria: Criteria[] = [];
+     if(template.name === 'Live Case Study') {
+        criteria = liveCaseStudyRubric.map((crit, index) => ({
+            ...crit,
+            id: `crit-${Date.now()}-${index}`,
+        }))
+     }
+
      const newActivity: Activity = {
       id: `a${Date.now()}`,
       name: template.name,
       description: template.description,
       templateName: template.name,
-      criteria: [],
+      criteria: criteria,
     };
-    setProject(prev => prev ? { ...prev, activities: [...prev.activities, newActivity] } : undefined);
+    const updatedProject = { ...project, activities: [...project.activities, newActivity] };
+    setProject(updatedProject);
+    updateProjectInMock(updatedProject);
     toast({ title: "Template Applied", description: `Activity "${template.name}" added.` });
   };
 

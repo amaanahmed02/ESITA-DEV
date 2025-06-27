@@ -42,9 +42,9 @@ export const evaluationLevels = [
   { id: 'el1', name: 'Exceeds Expectation', description: 'Work is above expected standard, with no changes/improvement required.', score: 6 },
   { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback; less than 10% corrections suggested.', score: 5 },
   { id: 'el3', name: 'Satisfactory', description: 'Work is above expected standards, with only few comments and less than 25% corrections.', score: 4 },
-  { id: 'el4', name: 'Met Criteria', description: 'Work showcases basic knowledge and understanding, yet more than 50% changes are suggested.', score: 3 },
-  { id: 'el5', name: 'Less Satisfactory', description: 'Work is below acceptable standard, with no understanding of concepts and more than 75% corrections.', score: 2 },
-  { id: 'el6', name: 'Did not meet criteria', description: 'Work is unacceptable or was not submitted/presented.', score: 1 },
+  { id: 'el4', name: 'Met Criteria', description: 'Work is up to the required standards with more than half of the expected outcomes satisfied', score: 3 },
+  { id: 'el5', name: 'Less Satisfactory', description: 'Work showcases basic knowledge and understanding, yet more than 50% changes are suggested.', score: 2 },
+  { id: 'el6', name: 'Did not meet criteria', description: 'Work is below acceptable standard, with no understanding of concepts and more than 75% corrections.', score: 1 },
 ] as const;
 
 
@@ -53,9 +53,12 @@ export type EvaluationLevelId = EvaluationLevel['id'];
 
 export interface Criteria {
   id: string;
-  text: string;
-  weightage: number; // Percentage or points
+  text: string; // The main topic, e.g., "SITE ANALYSIS & CONTEXTUAL UNDERSTANDING"
+  subText?: string; // The bullet points from the image, formatted as a single string.
+  weightage: number;
+  levelDescriptions: Partial<Record<EvaluationLevelId, string>>;
 }
+
 
 export interface CriteriaEvaluation {
   criteriaId: string;
@@ -79,7 +82,7 @@ export interface ActivityStatus {
   averageEvaluationLevelId?: EvaluationLevelId;
 }
 
-export const predefinedActivityTemplates: (Omit<Activity, 'id'>)[] = [
+export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: [] },
   { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: [] },
   { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
