@@ -158,6 +158,11 @@ export default function ProjectDetailPage() {
     return project?.activities || [];
   }, [project, role, user]);
 
+  const usedTemplateNames = useMemo(() => {
+    if (!project) return new Set<string>();
+    return new Set(project.activities.map(a => a.templateName).filter((name): name is string => !!name));
+  }, [project]);
+
 
   if (!project) {
     return (
@@ -196,7 +201,9 @@ export default function ProjectDetailPage() {
             <Card className="mb-6 p-4 bg-muted/30">
               <h3 className="text-sm font-medium mb-2">Use Activity Template:</h3>
               <div className="flex flex-wrap gap-2">
-                {predefinedActivityTemplates.map(template => (
+                {predefinedActivityTemplates
+                  .filter(template => !usedTemplateNames.has(template.name))
+                  .map(template => (
                   <Button key={template.name} variant="outline" size="sm" onClick={() => handleUseTemplate(template)}>
                     <BookOpen className="mr-2 h-3 w-3" /> {template.name}
                   </Button>
