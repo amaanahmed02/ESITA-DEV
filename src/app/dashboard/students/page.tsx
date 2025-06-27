@@ -24,6 +24,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import Papa from 'papaparse';
+import * as XLSX from 'xlsx';
 
 const AddStudentForm = ({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState('');
@@ -178,33 +179,40 @@ export default function StudentListPage() {
       return;
     }
 
-    if (!file.name.endsWith('.csv')) {
-        toast({ title: "Invalid File Type", description: "Please upload a .csv file. XLSX is not yet supported.", variant: "destructive" });
+    if (!file.name.endsWith('.csv') && !file.name.endsWith('.xlsx')) {
+        toast({ title: "Invalid File Type", description: "Please upload a .csv or .xlsx file.", variant: "destructive" });
         return;
     }
+    
+    const processData = (data: any[]) => {
+        if (!data || data.length === 0) {
+            toast({ title: "Empty File", description: "The selected file is empty or could not be read.", variant: "destructive" });
+            return;
+        }
 
-    Papa.parse(file, {
-      header: true,
-      skipEmptyLines: true,
-      complete: (results) => {
         const requiredHeaders = ['name', 'rollNo'];
-        const headers = results.meta.fields || [];
+        const headers = Object.keys(data[0]);
         const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
 
         if (missingHeaders.length > 0) {
           toast({
-            title: "Invalid CSV Format",
-            description: `Missing required columns: ${missingHeaders.join(', ')}. Please ensure the CSV has 'name' and 'rollNo' columns.`,
+            title: "Invalid File Format",
+            description: `Missing required columns: ${missingHeaders.join(', ')}. Please ensure the file has 'name' and 'rollNo' columns.`,
             variant: "destructive",
           });
           return;
         }
 
-        const newStudents: Student[] = results.data.map((row: any) => ({
-          id: `s${Date.now()}${Math.random().toString(36).substring(7)}`, // Create a more unique ID
-          name: row.name?.trim() || '',
-          rollNo: row.rollNo?.trim() || '',
+        const newStudents: Student[] = data.map((row: any) => ({
+          id: `s${Date.now()}${Math.random().toString(36).substring(7)}`,
+          name: row.name?.toString().trim() || '',
+          rollNo: row.rollNo?.toString().trim() || '',
         })).filter(student => student.name && student.rollNo);
+
+        if (newStudents.length === 0) {
+            toast({ title: "No Valid Data", description: "No valid student data found in the file.", variant: "destructive" });
+            return;
+        }
 
         const existingRollNos = new Set(students.map(s => s.rollNo.toLowerCase()));
         const uniqueNewStudents = newStudents.filter(
@@ -212,7 +220,7 @@ export default function StudentListPage() {
         );
         
         if (uniqueNewStudents.length === 0) {
-            toast({ title: "No New Students Added", description: "All students from the CSV file already exist or the file is empty." });
+            toast({ title: "No New Students Added", description: "All students from the file already exist." });
             return;
         }
 
@@ -221,15 +229,51 @@ export default function StudentListPage() {
           title: "Import Successful",
           description: `${uniqueNewStudents.length} new student(s) have been added.`,
         });
-      },
-      error: (error) => {
-        toast({
-          title: "CSV Parsing Error",
-          description: error.message,
+    };
+
+    const reader = new FileReader();
+
+    if (file.name.endsWith('.csv')) {
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          processData(results.data as any[]);
+        },
+        error: (error) => {
+          toast({
+            title: "CSV Parsing Error",
+            description: error.message,
+            variant: "destructive",
+          });
+        },
+      });
+    } else { // .xlsx
+      reader.onload = (e) => {
+        try {
+          const data = e.target?.result;
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const json = XLSX.utils.sheet_to_json(worksheet);
+          processData(json);
+        } catch (error) {
+           toast({
+            title: "XLSX Parsing Error",
+            description: (error as Error).message || "Could not read the XLSX file.",
+            variant: "destructive",
+          });
+        }
+      };
+      reader.onerror = () => {
+         toast({
+          title: "File Read Error",
+          description: "Could not read the selected file.",
           variant: "destructive",
         });
-      },
-    });
+      };
+      reader.readAsArrayBuffer(file);
+    }
     
     if (event.target) {
       event.target.value = '';
@@ -258,13 +302,13 @@ export default function StudentListPage() {
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <Button onClick={handleImportClick} variant="outline" className="w-full sm:flex-1">
-                <Upload className="mr-2 h-4 w-4" /> Import CSV
+                <Upload className="mr-2 h-4 w-4" /> Import Data
               </Button>
               <input
                 type="file"
                 ref={fileInputRef}
                 onChange={handleFileSelect}
-                accept=".csv"
+                accept=".csv,.xlsx"
                 className="hidden"
               />
               <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:flex-1">
@@ -348,5 +392,3 @@ export default function StudentListPage() {
     </div>
   );
 }
-
-    
