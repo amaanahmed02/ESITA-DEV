@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -23,6 +23,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
+import Papa from 'papaparse';
 
 const AddStudentForm = ({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState('');
@@ -76,13 +77,12 @@ export default function StudentListPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
   const [studentToRemove, setStudentToRemove] = useState<Student | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { role } = useAuth();
   const router = useRouter();
 
   if (role !== 'Admin' && role !== 'Faculty') {
-    // router.replace('/dashboard'); // Or show an unauthorized message
-    // This check should ideally be in a higher-order component or middleware for route protection
     if (typeof window !== 'undefined') router.replace('/dashboard');
     return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
   }
@@ -108,9 +108,73 @@ export default function StudentListPage() {
     );
   }, [students, searchTerm]);
 
-  const handleImportCSV = () => {
-    // Placeholder for CSV import functionality
-    toast({ title: "Feature Not Implemented", description: "CSV/XLSX import is not yet available.", variant: "default" });
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      toast({ title: "No file selected", variant: "destructive" });
+      return;
+    }
+
+    if (!file.name.endsWith('.csv')) {
+        toast({ title: "Invalid File Type", description: "Please upload a .csv file. XLSX is not yet supported.", variant: "destructive" });
+        return;
+    }
+
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        const requiredHeaders = ['name', 'rollNo'];
+        const headers = results.meta.fields || [];
+        const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
+
+        if (missingHeaders.length > 0) {
+          toast({
+            title: "Invalid CSV Format",
+            description: `Missing required columns: ${missingHeaders.join(', ')}. Please ensure the CSV has 'name' and 'rollNo' columns.`,
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const newStudents: Student[] = results.data.map((row: any) => ({
+          id: `s${Date.now()}${Math.random().toString(36).substring(7)}`, // Create a more unique ID
+          name: row.name?.trim() || '',
+          rollNo: row.rollNo?.trim() || '',
+        })).filter(student => student.name && student.rollNo);
+
+        const existingRollNos = new Set(students.map(s => s.rollNo.toLowerCase()));
+        const uniqueNewStudents = newStudents.filter(
+          s => !existingRollNos.has(s.rollNo.toLowerCase())
+        );
+        
+        if (uniqueNewStudents.length === 0) {
+            toast({ title: "No New Students Added", description: "All students from the CSV file already exist or the file is empty." });
+            return;
+        }
+
+        setStudents(prev => [...prev, ...uniqueNewStudents]);
+        toast({
+          title: "Import Successful",
+          description: `${uniqueNewStudents.length} new student(s) have been added.`,
+        });
+      },
+      error: (error) => {
+        toast({
+          title: "CSV Parsing Error",
+          description: error.message,
+          variant: "destructive",
+        });
+      },
+    });
+    
+    if (event.target) {
+      event.target.value = '';
+    }
   };
 
   return (
@@ -134,9 +198,16 @@ export default function StudentListPage() {
               />
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <Button onClick={handleImportCSV} variant="outline" className="w-full sm:flex-1">
-                <Upload className="mr-2 h-4 w-4" /> Import CSV/XLSX
+              <Button onClick={handleImportClick} variant="outline" className="w-full sm:flex-1">
+                <Upload className="mr-2 h-4 w-4" /> Import CSV
               </Button>
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileSelect}
+                accept=".csv"
+                className="hidden"
+              />
               <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:flex-1">
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Student
               </Button>
