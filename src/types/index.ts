@@ -90,14 +90,4 @@ export const predefinedActivityTemplates: (Omit<Activity, 'id'>)[] = [
   { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
   { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: [] },
   { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: [] },
-  { 
-      name: 'A3: Observation & Documentation', 
-      description: 'Documenting site observations, sketches, user interactions.',
-      criteria: [
-        { id: 'c-obs', text: 'Observation', weightage: 25 },
-        { id: 'c-ske', text: 'Sketches', weightage: 25 },
-        { id: 'c-int', text: 'User Interaction', weightage: 25 },
-        { id: 'c-doc', text: 'Documentation', weightage: 25 },
-      ]
-    },
 ];
