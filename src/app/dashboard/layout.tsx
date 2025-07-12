@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from 'react';
@@ -59,8 +60,8 @@ export default function DashboardLayout({
   const currentRole = role || 'Student';
   const navItems = (currentRole === 'Admin' || currentRole === 'Faculty') ? adminNavItems : studentNavItems;
 
-  // Show back button only on pages deeper than the main dashboard sections
-  const showBackButton = pathname.split('/').length > 3;
+  const mainNavLinks = navItems.map(item => item.href);
+  const showBackButton = !mainNavLinks.includes(pathname);
 
   return (
     <div className="flex h-screen bg-background">
