@@ -1,6 +1,6 @@
 
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria } from '@/types';
-import { evaluationLevels, dataCollectionRubric } from '@/types';
+import { evaluationLevels, dataCollectionRubric, predefinedActivityTemplates } from '@/types';
 
 export const exampleAdminUser: User = {
   id: 'admin-001',
@@ -66,21 +66,17 @@ export let mockProjects: Project[] = [
     title: 'SUSTAINABLE RESORT RETREAT',
     description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
     adminId: 'admin-001',
-    activities: [
-      {
-        id: `a-initial`,
-        name: 'Data Collection',
-        description: 'Gathering relevant data for the project.',
-        templateName: 'Data Collection',
-        criteria: dataCollectionRubric.map(crit => ({
-            id: `c-initial-${Math.random()}`,
-            text: crit.text,
-            subText: crit.subText,
-            weightage: crit.weightage,
+    activities: predefinedActivityTemplates.map(template => ({
+        id: `a-initial-${template.name.replace(/\s+/g, '-')}`,
+        name: template.name,
+        description: template.description,
+        templateName: template.name,
+        criteria: (template.criteria || []).map(crit => ({
+            ...crit,
+            id: `c-initial-${template.name.replace(/\s+/g, '-')}-${Math.random()}`,
             levelDescriptions: crit.levelDescriptions || {}
         })),
-      }
-    ],
+    })),
   },
 ];
 
@@ -91,29 +87,28 @@ export let mockStudentEvaluations: StudentEvaluation[] = [];
 // --- Data Manipulation Functions ---
 
 export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities'>, adminId: string) => {
-  const dataCollectionActivity: Activity = {
-      id: `a${Date.now()}`,
-      name: 'Data Collection',
-      description: 'Gathering relevant data for the project.',
-      templateName: 'Data Collection',
-      criteria: dataCollectionRubric.map(crit => ({
-          id: `c${Date.now()}-${Math.random()}`,
-          text: crit.text,
-          subText: crit.subText,
-          weightage: crit.weightage,
+    const allActivities: Activity[] = predefinedActivityTemplates.map(template => ({
+      id: `a${Date.now()}-${template.name.replace(/\s+/g, '-')}`,
+      name: template.name,
+      description: template.description,
+      templateName: template.name,
+      criteria: (template.criteria || []).map(crit => ({
+          ...crit,
+          id: `c${Date.now()}-${template.name.replace(/\s+/g, '-')}-${Math.random()}`,
           levelDescriptions: crit.levelDescriptions || {}
       })),
-  };
+  }));
 
   const newProject: Project = {
     id: `p${Date.now()}`,
     ...newProjectData,
     adminId: adminId,
-    activities: [dataCollectionActivity], // Always add Data Collection
+    activities: allActivities,
   };
 
   mockProjects.unshift(newProject);
 };
+
 
 // This function is now the single source of truth for modifying activities.
 export const updateProjectActivity = (projectId: string, activityToUpdate: Activity, action: 'add' | 'update' | 'remove') => {
@@ -194,3 +189,4 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         });
     }
 };
+
