@@ -40,7 +40,7 @@ export interface Activity {
 
 export const evaluationLevels = [
     { id: 'el1', name: 'Exceeds Expectation', description: 'Work is above expected standard, with no changes/improvement required', score: 6 },
-    { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback, less than 10% corrections suggested', score: 5 },
+    { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback; less than 10% corrections suggested', score: 5 },
     { id: 'el3', name: 'Satisfactory', description: 'Work is above expected standards, with only few comments and less than 25% corrections', score: 4 },
     { id: 'el4', name: 'Met Criteria', description: 'Work is upto the required standards with more than half of the expected outcomes satisfied, yet more than 50% changes are suggested', score: 3 },
     { id: 'el5', name: 'Less Satisfactory', description: 'Work showcases basic knowledge and understanding, and more than 75% corrections are suggested', score: 2 },
@@ -82,9 +82,64 @@ export interface ActivityStatus {
   averageEvaluationLevelId?: EvaluationLevelId;
 }
 
+export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
+    {
+        text: 'Case Relevance',
+        subText: '- Appropriateness of selected case(s) to studio theme.\n- Typology and scale match.\n- Cultural/contextual similarity.',
+        weightage: 20,
+        levelDescriptions: {
+            el1: 'Selection is exemplary and perfectly aligns with the studio theme. Demonstrates a unique and innovative approach in case selection.',
+            el2: 'Case selection is strong, with only minor alignment issues. Shows creativity in aligning the case with the studio theme.',
+            el3: 'Case selection aligns well, needing only minor improvements to fully meet theme requirements.',
+            el4: 'Basic requirements are met and there is potential for refinement in alignment to the studio theme.',
+            el5: 'Understanding of the theme is evident, but lacks consistent alignment. Displays typical choices without innovative thinking.',
+            el6: 'Selection fails to align with the theme or is not submitted, lacking creativity and depth.'
+        }
+    },
+    {
+        text: 'Analytical Depth',
+        subText: '- Form and spatial analysis.\n- Material and construction systems.\n- Cultural and functional performance.',
+        weightage: 45,
+        levelDescriptions: {
+            el1: 'Demonstrates a deep and comprehensive analysis, reflecting broad and insightful understanding of architectural concepts. Engages with complex ideas critically.',
+            el2: 'Analysis is robust, with minor areas needing further depth to fully exploit insights. Shows a developed understanding with critical engagement.',
+            el3: 'Provides a substantial analysis, although some areas need further exploration. Utilizes theory and practice adequately.',
+            el4: 'Basic analysis present, fulfilling more than half of the stated outcomes. Needs deeper engagement with the concepts.',
+            el5: 'Analysis is limited, demonstrating only a surface understanding of concepts. Greater depth and insight are needed.',
+            el6: 'Little to no analysis present, showing limited or no understanding of architectural principles.'
+        }
+    },
+    {
+        text: 'Comparative Reflection',
+        subText: "- Relevance to student's design.\n- Application of lessons learned.\n- Critical reflection.",
+        weightage: 20,
+        levelDescriptions: {
+            el1: 'Exceptional in linking insights from cases to personal design intentions, demonstrating innovative thinking.',
+            el2: 'Strong linkage that provides meaningful connections with minor areas for improvement. Reflects on personal design intentions effectively.',
+            el3: 'Good linkage, substantial areas for improvement, but connections are generally clear and relevant.',
+            el4: 'Basic connections drawn, majority direct or apparent, meeting minimum reflection requirements.',
+            el5: 'Limited and often unclear attempts to connect insights to design intentions, minimal reflective depth.',
+            el6: 'Provides no or very poor linkage to design intentions; lacks insight and reflective thought.'
+        }
+    },
+    {
+        text: 'Presentation Skills',
+        subText: '- Clarity & Hierarchy of Information.\n- Graphic Representation & Visual Appeal.\n- Verbal & Written Communication.\n- Technical Drawings & Documentation.',
+        weightage: 15,
+        levelDescriptions: {
+            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
+            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
+            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
+            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
+            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
+            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+        }
+    }
+];
+
 export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: [] },
-  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: [] },
+  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
   { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
   { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: [] },
   { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: [] },
