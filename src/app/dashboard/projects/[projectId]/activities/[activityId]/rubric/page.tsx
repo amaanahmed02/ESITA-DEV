@@ -102,17 +102,17 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-2 space-y-1">
                   <Label htmlFor="criteriaText">Criterion Text</Label>
-                  <Input id="criteriaText" value={formData.text} onChange={(e) => handleFieldChange('text', e.target.value)} placeholder="e.g., Clarity of Presentation" />
+                  <Input id="criteriaText" value={formData.text} onChange={(e) => handleFieldChange('text', e.target.value)} placeholder="e.g., Clarity of Presentation" className="bg-muted/30" />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
-                  <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" />
+                  <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-muted/30" />
                 </div>
               </div>
 
               <div>
                 <Label htmlFor="subText">Sub-Text (Bullet points, one per line)</Label>
-                <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={4} />
+                <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={4} className="bg-muted/30" />
               </div>
 
               <div className="space-y-2 pt-4">
@@ -127,6 +127,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                         onChange={(e) => handleLevelDescChange(level.id, e.target.value)}
                         placeholder={level.description}
                         rows={3}
+                        className="bg-muted/30"
                       />
                     </div>
                   ))}
@@ -258,7 +259,7 @@ export default function ManageRubricPage() {
                 <TableHeader>
                     <TableRow>
                         <TableHead className="w-[50px] align-middle text-center">Sl.No.</TableHead>
-                        <TableHead className="min-w-[300px] align-middle border-l text-center">Criteria</TableHead>
+                        <TableHead className="min-w-[300px] align-middle text-center border-l">Criteria</TableHead>
                         <TableHead className="w-[100px] text-center align-middle border-l">Weightage</TableHead>
                         {evaluationLevels.map(level => (
                             <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
@@ -274,7 +275,7 @@ export default function ManageRubricPage() {
                     activity.criteria.map((criterion, index) => (
                         <TableRow key={criterion.id}>
                             <TableCell className="align-middle text-center">{index + 1}</TableCell>
-                            <TableCell className="font-medium align-middle border-l text-center">
+                            <TableCell className="font-medium align-middle text-center border-l">
                                 <p className="font-semibold text-primary">{criterion.text}</p>
                                 {criterion.subText && (
                                     <p className="text-xs text-muted-foreground mt-2 whitespace-pre-line">{criterion.subText}</p>
