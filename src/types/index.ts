@@ -367,10 +367,66 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
     }
 ];
 
+export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
+    {
+        text: 'SITE ANALYSIS & CONTEXTUAL UNDERSTANDING',
+        subText: '-Environmental & Climatic Response: Understanding of climate, topography, vegetation, and hydrology, and their impact on design.\n-Cultural & Socioeconomic Context: Awareness of local traditions, lifestyles, and socio-economic factors influencing resort design.\n-Spatial & Visual Connectivity: Consideration of views, access points, and relationship with the surroundings.\n-Site Constraints & Opportunities: Identification of site challenges (e.g., legal restrictions, natural hazards) and potential advantages for design.',
+        weightage: 20,
+        levelDescriptions: {
+            el1: 'Demonstrates a deep understanding of site constraints, climate, topography, and socio-cultural aspects, integrating them seamlessly into the design.',
+            el2: 'Demonstrates clear understanding of key site factors with strong analysis; minor elaboration or integration refinement needed.',
+            el3: 'Shows good site analysis with relevant data, though some aspects could be explored further.',
+            el4: 'Basic site analysis covered, but lacking depth in climate, cultural, or environmental aspects.',
+            el5: "Limited analysis with major gaps in understanding the site's context.",
+            el6: 'No meaningful site analysis or contextual integration present.'
+        }
+    },
+    {
+        text: 'SUSTAINABILITY & ENVIRONMENTAL RESPONSIVENESS',
+        subText: '-Passive Design Strategies: Use of natural light, ventilation, shading, and other passive techniques.\n-Water & Waste Management: Integration of rainwater harvesting, greywater recycling, and solid waste disposal methods.\n-Material Selection & Lifecycle Considerations: Use of eco-friendly, locally available, and low-carbon materials.\n-Energy Efficiency & Carbon Footprint: Implementation of renewable energy sources and energy-efficient systems.',
+        weightage: 40,
+        levelDescriptions: {
+            el1: 'Integrates passive strategies, renewable energy, water conservation, and eco-sensitive design at an advanced level.',
+            el2: 'Applies sustainability measures with clarity and consistency, opportunities for deeper innovation remain.',
+            el3: 'Demonstrates good use of sustainable strategies, but could enhance efficiency or integration.',
+            el4: 'Basic sustainability aspects covered, but lacks a comprehensive approach.',
+            el5: 'Sustainability elements present but poorly implemented or justified.',
+            el6: 'Lacks any environmental consideration in design.'
+        }
+    },
+    {
+        text: 'FUNCTIONALITY & SPATIAL ORGANISATION',
+        subText: '-Zoning & Space Planning: Logical arrangement of public, semi-public, and private spaces.\n-Circulation & Accessibility: Efficient movement patterns for guests, staff, and service areas, including accessibility provisions.\n-User Experience & Comfort: Consideration of privacy, interaction with nature, and guest convenience.\n-Operational Efficiency: Optimization of back-of-house functions like housekeeping, kitchens, and maintenance areas.',
+        weightage: 25,
+        levelDescriptions: {
+            el1: 'Demonstrates an advanced understanding of zoning, circulation, and user needs, creating a well-balanced and efficient layout.',
+            el2: 'Layout is functionally sound with clear logic and spatial coherence; refinement in flow or hierarchy may be needed.',
+            el3: 'Good functional planning with logical organization, though minor improvements needed.',
+            el4: 'Meets functional requirements but lacks refinement in circulation or zoning.',
+            el5: 'Poor organization of spaces, with evident usability issues.',
+            el6: 'No clear zoning or functional organization, leading to confusion.'
+        }
+    },
+    {
+        text: 'PRESENTATION SKILLS',
+        subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
+        weightage: 15,
+        levelDescriptions: {
+            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
+            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
+            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
+            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
+            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
+            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+        }
+    }
+];
+
+
 export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
   { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
   { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: siteAnalysisRubric },
   { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: conceptualDesignRubric },
-  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
+  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: liveCaseStudyRubric },
 ];
