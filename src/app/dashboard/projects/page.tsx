@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
 import { FolderKanban, PlusCircle, Search, Eye, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { mockProjects } from '@/data/mock';
-import type { Project, Activity, Criteria } from '@/types';
+import { mockProjects, addMockProject } from '@/data/mock';
+import type { Project } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Dialog,
@@ -22,7 +22,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { dataCollectionRubric } from '@/types';
 
 const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'adminId' | 'activities'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [title, setTitle] = useState('');
@@ -135,29 +134,7 @@ export default function ProjectsPage() {
 
   const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities'>) => {
     if (!user) return;
-
-    const dataCollectionActivity: Activity = {
-        id: `a${Date.now()}`,
-        name: 'Data Collection',
-        description: 'Gathering relevant data for the project.',
-        templateName: 'Data Collection',
-        criteria: dataCollectionRubric.map(crit => ({
-            id: `c${Date.now()}-${Math.random()}`,
-            text: crit.text,
-            subText: crit.subText,
-            weightage: crit.weightage,
-            levelDescriptions: crit.levelDescriptions || {}
-        })),
-    };
-
-    const newProject: Project = {
-      id: `p${Date.now()}`,
-      ...newProjectData,
-      adminId: user.id,
-      activities: [dataCollectionActivity], // Always add Data Collection
-    };
-
-    mockProjects.unshift(newProject);
+    addMockProject(newProjectData, user.id);
     setProjects([...mockProjects]);
   };
   

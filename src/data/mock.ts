@@ -66,7 +66,21 @@ export let mockProjects: Project[] = [
     title: 'SUSTAINABLE RESORT RETREAT',
     description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
     adminId: 'admin-001',
-    activities: [],
+    activities: [
+      {
+        id: `a-initial`,
+        name: 'Data Collection',
+        description: 'Gathering relevant data for the project.',
+        templateName: 'Data Collection',
+        criteria: dataCollectionRubric.map(crit => ({
+            id: `c-initial-${Math.random()}`,
+            text: crit.text,
+            subText: crit.subText,
+            weightage: crit.weightage,
+            levelDescriptions: crit.levelDescriptions || {}
+        })),
+      }
+    ],
   },
 ];
 
@@ -75,6 +89,31 @@ export let mockActivityStatuses: ActivityStatus[] = [];
 export let mockStudentEvaluations: StudentEvaluation[] = [];
 
 // --- Data Manipulation Functions ---
+
+export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities'>, adminId: string) => {
+  const dataCollectionActivity: Activity = {
+      id: `a${Date.now()}`,
+      name: 'Data Collection',
+      description: 'Gathering relevant data for the project.',
+      templateName: 'Data Collection',
+      criteria: dataCollectionRubric.map(crit => ({
+          id: `c${Date.now()}-${Math.random()}`,
+          text: crit.text,
+          subText: crit.subText,
+          weightage: crit.weightage,
+          levelDescriptions: crit.levelDescriptions || {}
+      })),
+  };
+
+  const newProject: Project = {
+    id: `p${Date.now()}`,
+    ...newProjectData,
+    adminId: adminId,
+    activities: [dataCollectionActivity], // Always add Data Collection
+  };
+
+  mockProjects.unshift(newProject);
+};
 
 // This function is now the single source of truth for modifying activities.
 export const updateProjectActivity = (projectId: string, activityToUpdate: Activity, action: 'add' | 'update' | 'remove') => {
