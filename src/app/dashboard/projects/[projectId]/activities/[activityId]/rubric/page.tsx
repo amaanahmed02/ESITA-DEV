@@ -89,16 +89,15 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="w-[95vw] max-w-4xl max-h-[90vh] flex flex-col p-0">
+      <DialogContent className="w-[95vw] max-w-4xl h-[90vh] flex flex-col p-0">
         <DialogHeader className="p-6 pb-2 flex-shrink-0">
           <DialogTitle className={cn(existingCriteria && "text-primary")}>
             {existingCriteria ? 'Edit Criterion' : 'Add New Criterion'}
           </DialogTitle>
           <DialogDescription>{existingCriteria ? `Editing "${existingCriteria.text}"` : 'Define a new evaluation criterion for this activity.'}</DialogDescription>
         </DialogHeader>
-        <div className="flex-grow overflow-hidden px-6">
-          <ScrollArea className="h-full pr-4">
-            <form id="criteria-form" onSubmit={handleSubmit} className="space-y-4 py-4">
+        <ScrollArea className="flex-grow px-6">
+            <form id="criteria-form" onSubmit={handleSubmit} className="space-y-4 py-4 pr-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="md:col-span-2 space-y-1">
                     <Label htmlFor="criteriaText">Criterion Text</Label>
@@ -134,8 +133,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                   </div>
                 </div>
             </form>
-          </ScrollArea>
-        </div>
+        </ScrollArea>
         <DialogFooter className="mt-auto p-6 pt-4 border-t flex-shrink-0">
           <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
           <Button type="submit" form="criteria-form">Save Criterion</Button>
@@ -344,3 +342,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    
