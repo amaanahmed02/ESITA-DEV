@@ -42,7 +42,7 @@ export const evaluationLevels = [
   { id: 'el1', name: 'Exceeds Expectation', description: 'Work is above expected standard, with no changes/improvement required.', score: 6 },
   { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback, less than 10% corrections suggested.', score: 5 },
   { id: 'el3', name: 'Satisfactory', description: 'Work is above expected standards, with only few comments and less than 25% corrections.', score: 4 },
-  { id: 'el4', name: 'Met Criteria', description: 'Work is up to the required standards with more than half of the expected outcomes satisfied, yet more than 50% changes are suggested.', score: 3 },
+  { id: 'el4', name: 'Met Criteria', description: 'Work is upto the required standards with more than half of the expected outcomes satisfied, yet more than 50% changes are suggested.', score: 3 },
   { id: 'el5', name: 'Less Satisfactory', description: 'Work showcases basic knowledge and understanding, and more than 75% corrections are suggested.', score: 2 },
   { id: 'el6', name: 'Did not meet Criteria', description: 'Work is below acceptable standard, with no understanding of concepts / Not submitted.', score: 1 },
 ] as const;
@@ -170,4 +170,3 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
         }
     }
 ];
-
