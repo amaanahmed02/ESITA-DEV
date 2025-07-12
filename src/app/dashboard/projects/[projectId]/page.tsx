@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, updateProjectActivity, mockStudents, getStudentActivityStatus } from '@/data/mock';
+import { getProjectById, updateProjectActivity, mockStudents, getStudentActivityStatus, getActivityById } from '@/data/mock';
 import type { Project, Activity, Criteria } from '@/types';
 import { predefinedActivityTemplates, dataCollectionRubric } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -187,9 +187,9 @@ export default function ProjectDetailPage() {
   const handleUseTemplate = (template: typeof predefinedActivityTemplates[number]) => {
      if (!project) return;
      
-     let criteria: Omit<Criteria, 'id' | 'levelDescriptions' | 'subText'>[] = [];
+     let criteria: Omit<Criteria, 'id'>[] = [];
      if(template.name === 'Data Collection') {
-        criteria = dataCollectionRubric;
+        criteria = dataCollectionRubric.map(crit => ({...crit, levelDescriptions: {}}));
      }
 
      const newActivityData = {

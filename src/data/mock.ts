@@ -66,18 +66,7 @@ export let mockProjects: Project[] = [
     title: 'SUSTAINABLE RESORT RETREAT',
     description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
     adminId: 'admin-001',
-    activities: [
-       {
-        id: 'a-data-collection',
-        name: 'Data Collection',
-        description: 'Gathering relevant data for the project.',
-        templateName: 'Data Collection',
-        criteria: dataCollectionRubric.map((crit, index): Criteria => ({
-            ...crit,
-            id: `crit-dc-${index}`, // Use a stable ID
-        })),
-      },
-    ],
+    activities: [],
   },
 ];
 
@@ -166,5 +155,3 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         });
     }
 };
-
-    
