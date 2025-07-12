@@ -89,7 +89,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-3xl w-[95vw] sm:w-full">
+      <DialogContent className="w-[95vw] max-w-4xl">
         <DialogHeader>
           <DialogTitle className={cn(existingCriteria && "text-primary")}>
             {existingCriteria ? 'Edit Criterion' : 'Add New Criterion'}
