@@ -89,57 +89,57 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="w-[95vw] max-w-4xl">
+      <DialogContent className="w-[95vw] max-w-4xl flex flex-col">
         <DialogHeader>
           <DialogTitle className={cn(existingCriteria && "text-primary")}>
             {existingCriteria ? 'Edit Criterion' : 'Add New Criterion'}
           </DialogTitle>
           <DialogDescription>{existingCriteria ? `Editing "${existingCriteria.text}"` : 'Define a new evaluation criterion for this activity.'}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <ScrollArea className="max-h-[70vh] p-1">
-            <div className="space-y-4 p-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="md:col-span-2 space-y-1">
-                  <Label htmlFor="criteriaText">Criterion Text</Label>
-                  <Input id="criteriaText" value={formData.text} onChange={(e) => handleFieldChange('text', e.target.value)} placeholder="e.g., Clarity of Presentation" className="bg-white dark:bg-gray-950" />
+        <div className="flex-grow overflow-hidden">
+          <ScrollArea className="h-full pr-6">
+            <form id="criteria-form" onSubmit={handleSubmit} className="space-y-4 py-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="md:col-span-2 space-y-1">
+                    <Label htmlFor="criteriaText">Criterion Text</Label>
+                    <Input id="criteriaText" value={formData.text} onChange={(e) => handleFieldChange('text', e.target.value)} placeholder="e.g., Clarity of Presentation" className="bg-white dark:bg-gray-950" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
+                    <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-white dark:bg-gray-950" />
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
-                  <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-white dark:bg-gray-950" />
-                </div>
-              </div>
 
-              <div>
-                <Label htmlFor="subText">Sub-Text (Bullet points, one per line)</Label>
-                <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={4} className="bg-white dark:bg-gray-950" />
-              </div>
-
-              <div className="space-y-2 pt-4">
-                <h3 className="font-semibold">Level Descriptions</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {evaluationLevels.map(level => (
-                    <div key={level.id} className="space-y-1">
-                      <Label htmlFor={`level-${level.id}`}>{level.name}</Label>
-                      <Textarea
-                        id={`level-${level.id}`}
-                        value={formData.levelDescriptions[level.id] || ''}
-                        onChange={(e) => handleLevelDescChange(level.id, e.target.value)}
-                        placeholder={level.description}
-                        rows={3}
-                        className="bg-white dark:bg-gray-950"
-                      />
-                    </div>
-                  ))}
+                <div>
+                  <Label htmlFor="subText">Sub-Text (Bullet points, one per line)</Label>
+                  <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={4} className="bg-white dark:bg-gray-950" />
                 </div>
-              </div>
-            </div>
+
+                <div className="space-y-2 pt-4">
+                  <h3 className="font-semibold">Level Descriptions</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {evaluationLevels.map(level => (
+                      <div key={level.id} className="space-y-1">
+                        <Label htmlFor={`level-${level.id}`}>{level.name}</Label>
+                        <Textarea
+                          id={`level-${level.id}`}
+                          value={formData.levelDescriptions[level.id] || ''}
+                          onChange={(e) => handleLevelDescChange(level.id, e.target.value)}
+                          placeholder={level.description}
+                          rows={3}
+                          className="bg-white dark:bg-gray-950"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+            </form>
           </ScrollArea>
-          <DialogFooter className="mt-4 pt-4 border-t">
-            <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-            <Button type="submit">Save Criterion</Button>
-          </DialogFooter>
-        </form>
+        </div>
+        <DialogFooter className="mt-auto pt-4 border-t flex-shrink-0">
+          <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+          <Button type="submit" form="criteria-form">Save Criterion</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
