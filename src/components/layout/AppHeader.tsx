@@ -55,10 +55,10 @@ export default function AppHeader({ userName, sessionInfo, userInfo, onMenuButto
 
         {/* Right side: User menu and logout button */}
         <div className="flex items-center gap-2 md:gap-4 ml-auto">
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <Link href="/dashboard" className="flex items-center gap-1.5 sm:gap-2 min-w-0 hover:bg-accent p-2 rounded-md transition-colors">
             <UserCircle className="h-5 w-5 text-primary flex-shrink-0" />
             <span className="text-sm font-medium truncate">{userName}</span>
-          </div>
+          </Link>
           <Button variant="ghost" size="sm" onClick={logout} aria-label="Logout" className="flex-shrink-0">
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline ml-1">Logout</span>
