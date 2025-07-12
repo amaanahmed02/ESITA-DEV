@@ -1,5 +1,5 @@
 
-import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus } from '@/types';
+import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria } from '@/types';
 import { evaluationLevels, dataCollectionRubric } from '@/types';
 
 export const exampleAdminUser: User = {
@@ -72,7 +72,7 @@ export let mockProjects: Project[] = [
         name: 'Data Collection',
         description: 'Gathering relevant data for the project.',
         templateName: 'Data Collection',
-        criteria: dataCollectionRubric.map((crit, index) => ({
+        criteria: dataCollectionRubric.map((crit, index): Criteria => ({
             ...crit,
             id: `crit-dc-${index}`, // Use a stable ID
         })),
@@ -166,3 +166,5 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         });
     }
 };
+
+    

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, updateProjectActivity } from '@/data/mock';
+import { getProjectById, updateProjectActivity, getActivityById } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -85,7 +85,8 @@ export default function ManageRubricPage() {
     const proj = getProjectById(projectId);
     if (proj) {
       setProjectTitle(proj.title);
-      const act = proj.activities.find(a => a.id === activityId);
+      // Use the global getActivityById function for reliability
+      const act = getActivityById(activityId);
       setActivity(act ? JSON.parse(JSON.stringify(act)) : undefined);
     }
   }, [projectId, activityId]);
@@ -227,3 +228,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    
