@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
 
 
 interface CriteriaFormProps {
@@ -90,7 +91,9 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>{existingCriteria ? 'Edit Criterion' : 'Add New Criterion'}</DialogTitle>
+          <DialogTitle className={cn(existingCriteria && "text-primary")}>
+            {existingCriteria ? 'Edit Criterion' : 'Add New Criterion'}
+          </DialogTitle>
           <DialogDescription>{existingCriteria ? `Editing "${existingCriteria.text}"` : 'Define a new evaluation criterion for this activity.'}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -279,7 +282,7 @@ export default function ManageRubricPage() {
                             </TableCell>
                             <TableCell className="text-center align-middle border-l">{criterion.weightage}%</TableCell>
                             {evaluationLevels.map(level => (
-                                <TableCell key={level.id} className="border-l align-top text-xs p-3">
+                                <TableCell key={level.id} className="border-l align-middle text-xs p-3">
                                     {criterion.levelDescriptions[level.id] || ''}
                                 </TableCell>
                             ))}
@@ -340,5 +343,3 @@ export default function ManageRubricPage() {
     </div>
   );
 }
-
-    
