@@ -179,7 +179,7 @@ export default function ProjectsPage() {
                 className="pl-10"
               />
             </div>
-            {(role === 'Admin' || role === 'Faculty') && (
+            {role === 'Admin' && (
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full sm:w-auto">
                   <PlusCircle className="mr-2 h-4 w-4" /> Add Project
@@ -220,7 +220,7 @@ export default function ProjectsPage() {
               <p className="mt-4 text-lg text-muted-foreground">
                 {searchTerm ? 'No projects match your search.' : ((role === 'Admin' || role === 'Faculty') ? 'No projects created yet.' : 'No projects assigned to you yet.')}
               </p>
-              {(role === 'Admin' || role === 'Faculty') && !searchTerm && (
+              {role === 'Admin' && !searchTerm && (
                 <Button onClick={() => setIsAddProjectDialogOpen(true)} className="mt-4">
                   <PlusCircle className="mr-2 h-4 w-4" /> Add Your First Project
                 </Button>
@@ -230,7 +230,7 @@ export default function ProjectsPage() {
         </CardContent>
       </Card>
       
-      {(role === 'Admin' || role === 'Faculty') && (
+      {role === 'Admin' && (
         <>
           <AddProjectForm open={isAddProjectDialogOpen} setOpen={setIsAddProjectDialogOpen} onAddProject={handleAddProject} />
           <RemoveProjectDialog open={isRemoveProjectDialogOpen} setOpen={setIsRemoveProjectDialogOpen} projects={projects} onRemoveProject={handleRemoveProject} />
