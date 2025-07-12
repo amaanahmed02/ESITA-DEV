@@ -166,7 +166,7 @@ export default function EvaluationPage() {
                       <TableHead>Roll No.</TableHead>
                       <TableHead>Student Name</TableHead>
                       <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className="text-center">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -185,7 +185,7 @@ export default function EvaluationPage() {
                               {student.status}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="text-center">
                             <Button asChild size="sm">
                               <Link href={`/dashboard/evaluation/${selectedActivityId}/${student.id}`}>
                                 <Edit className="mr-2 h-4 w-4" /> Evaluate
