@@ -4,8 +4,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, updateProjectInMock, mockStudents, getStudentActivityStatus } from '@/data/mock';
-import type { Project, Activity, Criteria, UserRole } from '@/types';
+import { getProjectById, updateProjectActivity, mockStudents, getStudentActivityStatus } from '@/data/mock';
+import type { Project, Activity, Criteria } from '@/types';
 import { predefinedActivityTemplates, dataCollectionRubric } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface AddActivityFormProps {
   projectId: string;
-  onAddActivity: (activity: Omit<Activity, 'id' | 'criteria'>, criteria?: Omit<Criteria, 'id'>[]) => void;
+  onAddActivity: (activity: Omit<Activity, 'id' | 'criteria'>, criteria?: Omit<Criteria, 'id' | 'levelDescriptions' | 'subText'>[]) => void;
   open: boolean;
   setOpen: (open: boolean) => void;
 }
@@ -129,10 +129,11 @@ export default function ProjectDetailPage() {
   const params = useParams();
   const projectId = params.projectId as string;
   const { user, role } = useAuth();
-  const router = useRouter();
   const { toast } = useToast();
 
   const [project, setProject] = useState<Project | undefined>(undefined);
+  
+  // This effect will re-fetch and re-render when the underlying mock data changes
   useEffect(() => {
     const foundProject = getProjectById(projectId);
     setProject(foundProject ? JSON.parse(JSON.stringify(foundProject)) : undefined);
@@ -143,16 +144,19 @@ export default function ProjectDetailPage() {
   const [activityToRemove, setActivityToRemove] = useState<Activity | null>(null);
   const [activityToEdit, setActivityToEdit] = useState<Activity | null>(null);
 
-  const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>, criteria?: Omit<Criteria, 'id'>[]) => {
+  const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>, criteria?: Omit<Criteria, 'id' | 'levelDescriptions' | 'subText'>[]) => {
     if (!project) return;
     const newActivity: Activity = {
       id: `a${Date.now()}`,
       ...newActivityData,
-      criteria: criteria ? criteria.map((c, i) => ({ ...c, id: `c-${Date.now()}-${i}` })) : [],
+      criteria: criteria ? criteria.map((c, i) => ({ ...c, id: `c-${Date.now()}-${i}`, levelDescriptions: {} })) : [],
     };
-    const updatedProject = { ...project, activities: [...project.activities, newActivity] };
-    setProject(updatedProject); // Update local state to re-render
-    updateProjectInMock(projectId, newActivity, 'add');
+    
+    // Use the reliable update function from mock.ts
+    updateProjectActivity(projectId, newActivity, 'add');
+    
+    // Force a re-render by fetching the updated project
+    setProject(JSON.parse(JSON.stringify(getProjectById(projectId))));
   };
   
   const handleEditActivity = (activityId: string, updatedData: { name: string; description: string }) => {
@@ -162,12 +166,8 @@ export default function ProjectDetailPage() {
     
     const updatedActivity = { ...activityToUpdate, ...updatedData };
     
-    const updatedActivities = project.activities.map(a =>
-      a.id === activityId ? updatedActivity : a
-    );
-    const updatedProject = { ...project, activities: updatedActivities };
-    setProject(updatedProject);
-    updateProjectInMock(projectId, updatedActivity, 'update');
+    updateProjectActivity(projectId, updatedActivity, 'update');
+    setProject(JSON.parse(JSON.stringify(getProjectById(projectId)))); // Re-fetch and re-render
     toast({ title: "Success", description: "Activity updated successfully." });
     setActivityToEdit(null);
   };
@@ -178,10 +178,8 @@ export default function ProjectDetailPage() {
     const activityToRemove = project.activities.find(a => a.id === activityId);
     if (!activityToRemove) return;
 
-    const updatedActivities = project.activities.filter(a => a.id !== activityId);
-    const updatedProject = { ...project, activities: updatedActivities };
-    setProject(updatedProject);
-    updateProjectInMock(projectId, activityToRemove, 'remove');
+    updateProjectActivity(projectId, activityToRemove, 'remove');
+    setProject(JSON.parse(JSON.stringify(getProjectById(projectId)))); // Re-fetch and re-render
     setActivityToRemove(null);
     toast({ title: "Success", description: "Activity removed." });
   };
@@ -189,7 +187,7 @@ export default function ProjectDetailPage() {
   const handleUseTemplate = (template: typeof predefinedActivityTemplates[number]) => {
      if (!project) return;
      
-     let criteria: Omit<Criteria, 'id'>[] = [];
+     let criteria: Omit<Criteria, 'id' | 'levelDescriptions' | 'subText'>[] = [];
      if(template.name === 'Data Collection') {
         criteria = dataCollectionRubric;
      }
@@ -205,7 +203,8 @@ export default function ProjectDetailPage() {
   };
 
   const studentActivityStatuses = useMemo(() => {
-    if (role === 'Student' && user && project) {
+    if (!project) return [];
+    if (role === 'Student' && user) {
       return project.activities.map(activity => {
         const studentRecord = mockStudents.find(s => s.userId === user.id);
         const status = studentRecord ? getStudentActivityStatus(studentRecord.id, activity.id) : { studentId: '', activityId: activity.id, status: 'Pending' };
@@ -215,8 +214,7 @@ export default function ProjectDetailPage() {
         };
       });
     }
-    return project?.activities || [];
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    return project.activities; // For admin/faculty, return activities as is
   }, [project, role, user]);
 
   const usedTemplateNames = useMemo(() => {

@@ -1,9 +1,9 @@
 
 "use client";
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, updateProjectInMock } from '@/data/mock';
+import { getProjectById, updateProjectActivity } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -81,7 +81,7 @@ export default function ManageRubricPage() {
   const [projectTitle, setProjectTitle] = React.useState<string>('');
   const [isRubricLocked, setIsRubricLocked] = React.useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const proj = getProjectById(projectId);
     if (proj) {
       setProjectTitle(proj.title);
@@ -125,7 +125,8 @@ export default function ManageRubricPage() {
         toast({ title: "Invalid Weightage", description: "Total weightage for all criteria must be exactly 100%.", variant: "destructive" });
         return;
       }
-      updateProjectInMock(projectId, activity, 'update');
+      // Use the new, reliable update function
+      updateProjectActivity(projectId, activity, 'update');
       toast({ title: "Changes Saved", description: "Rubric updated successfully." });
       router.push(`/dashboard/projects/${projectId}`);
     }

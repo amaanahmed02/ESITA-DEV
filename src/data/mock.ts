@@ -1,5 +1,5 @@
 
-import type { User, Student, Project, Activity, Criteria, ActivityStatus, StudentEvaluation, EvaluationLevelId, CriteriaEvaluation } from '@/types';
+import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus } from '@/types';
 import { evaluationLevels, dataCollectionRubric } from '@/types';
 
 export const exampleAdminUser: User = {
@@ -71,9 +71,10 @@ export let mockProjects: Project[] = [
         id: 'a-data-collection',
         name: 'Data Collection',
         description: 'Gathering relevant data for the project.',
+        templateName: 'Data Collection',
         criteria: dataCollectionRubric.map((crit, index) => ({
             ...crit,
-            id: `crit-dc-${Date.now()}-${index}`,
+            id: `crit-dc-${index}`, // Use a stable ID
         })),
       },
     ],
@@ -85,29 +86,39 @@ export let mockActivityStatuses: ActivityStatus[] = [];
 export let mockStudentEvaluations: StudentEvaluation[] = [];
 
 // --- Data Manipulation Functions ---
-export const updateProjectInMock = (projectId: string, activityToUpdate: Activity, action: 'add' | 'update' | 'remove') => {
+
+// This function is now the single source of truth for modifying activities.
+export const updateProjectActivity = (projectId: string, activityToUpdate: Activity, action: 'add' | 'update' | 'remove') => {
   const projectIndex = mockProjects.findIndex(p => p.id === projectId);
-  if (projectIndex === -1) return;
+  if (projectIndex === -1) {
+    console.error("Project not found for update:", projectId);
+    return;
+  }
 
   const project = mockProjects[projectIndex];
   
   if (action === 'add') {
-    project.activities.push(activityToUpdate);
+    // Prevent adding duplicates if somehow attempted
+    if (!project.activities.some(a => a.id === activityToUpdate.id)) {
+        project.activities.push(activityToUpdate);
+    }
   } else if (action === 'update') {
     const activityIndex = project.activities.findIndex(a => a.id === activityToUpdate.id);
     if (activityIndex > -1) {
+      // Replace the old activity with the updated one
       project.activities[activityIndex] = activityToUpdate;
+    } else {
+      console.error("Activity to update not found:", activityToUpdate.id);
     }
   } else if (action === 'remove') {
     project.activities = project.activities.filter(a => a.id !== activityToUpdate.id);
   }
-
-  console.log("Mock project data updated:", mockProjects);
 };
 
 
 // --- Data Retrieval Functions ---
 export const getProjectById = (projectId: string): Project | undefined => mockProjects.find(p => p.id === projectId);
+
 export const getActivityById = (activityId: string): Activity | undefined => {
     for (const project of mockProjects) {
         const activity = project.activities.find(a => a.id === activityId);
@@ -154,6 +165,4 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
             status: status
         });
     }
-    
-    console.log("Evaluation saved (mock):", mockStudentEvaluations);
 };
