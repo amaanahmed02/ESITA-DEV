@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProjectById, updateProjectInMock } from '@/data/mock';
@@ -23,8 +23,8 @@ interface AddCriteriaFormProps {
 }
 
 const AddCriteriaForm: React.FC<AddCriteriaFormProps> = ({ onAddCriteria, open, setOpen }) => {
-  const [text, setText] = useState('');
-  const [weightage, setWeightage] = useState<number | string>('');
+  const [text, setText] = React.useState('');
+  const [weightage, setWeightage] = React.useState<number | string>('');
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -77,11 +77,11 @@ export default function ManageRubricPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [activity, setActivity] = useState<Activity | undefined>(undefined);
-  const [projectTitle, setProjectTitle] = useState<string>('');
-  const [isRubricLocked, setIsRubricLocked] = useState(false);
+  const [activity, setActivity] = React.useState<Activity | undefined>(undefined);
+  const [projectTitle, setProjectTitle] = React.useState<string>('');
+  const [isRubricLocked, setIsRubricLocked] = React.useState(false);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const proj = getProjectById(projectId);
     if (proj) {
       setProjectTitle(proj.title);
@@ -90,8 +90,8 @@ export default function ManageRubricPage() {
     }
   }, [projectId, activityId]);
 
-  const [isAddCriteriaDialogOpen, setIsAddCriteriaDialogOpen] = useState(false);
-  const [criteriaToRemove, setCriteriaToRemove] = useState<Criteria | null>(null);
+  const [isAddCriteriaDialogOpen, setIsAddCriteriaDialogOpen] = React.useState(false);
+  const [criteriaToRemove, setCriteriaToRemove] = React.useState<Criteria | null>(null);
   
   const totalWeightage = activity?.criteria.reduce((sum, crit) => sum + crit.weightage, 0) || 0;
 
@@ -125,7 +125,7 @@ export default function ManageRubricPage() {
         toast({ title: "Invalid Weightage", description: "Total weightage for all criteria must be exactly 100%.", variant: "destructive" });
         return;
       }
-      updateProjectInMock(projectId, activity);
+      updateProjectInMock(projectId, activity, 'update');
       toast({ title: "Changes Saved", description: "Rubric updated successfully." });
       router.push(`/dashboard/projects/${projectId}`);
     }
@@ -226,5 +226,3 @@ export default function ManageRubricPage() {
     </div>
   );
 }
-
-    
