@@ -1,6 +1,6 @@
 
 "use client";
-import React, 'react';
+import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProjectById, updateProjectInMock } from '@/data/mock';

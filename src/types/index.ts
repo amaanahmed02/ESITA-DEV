@@ -89,3 +89,45 @@ export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {
   { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: [] },
   { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: [] },
 ];
+
+export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
+    {
+        text: 'RELEVANCE & SCOPE OF DATA',
+        subText: '-Alignment with project objectives\n-Appropriate scope and boundaries for data collection\n-Inclusion of both quantitative and qualitative data types',
+        weightage: 30,
+        levelDescriptions: {
+            el1: 'Exemplary alignment of data with project goals, demonstrating a sophisticated understanding of relevant data types and scope.',
+            el2: 'Data collected is highly relevant and well-scoped, with minor opportunities for broadening or refining the dataset.',
+            el3: 'Data is relevant to project goals with a clear scope. Some additional data points could have strengthened the analysis.',
+            el4: 'Data collected is generally relevant, but the scope is either too broad or too narrow, limiting its usefulness.',
+            el5: 'Data has limited relevance to project objectives, with significant gaps or inclusion of irrelevant information.',
+            el6: 'Data collection is unfocused and largely irrelevant to the project goals.'
+        }
+    },
+    {
+        text: 'DATA COLLECTION METHODOLOGY',
+        subText: '-Clarity and appropriateness of chosen methods (surveys, interviews, observations, etc.)\n-Systematic and ethical execution of data collection\n-Documentation of the data collection process',
+        weightage: 40,
+        levelDescriptions: {
+            el1: 'Methodology is exceptionally clear, systematic, and ethically sound, serving as a model for research design.',
+            el2: 'Methodology is clear, appropriate, and well-executed with strong documentation. Minor refinements could enhance rigor.',
+            el3: 'The chosen methodology is appropriate and executed effectively. Documentation is good but could be more detailed.',
+            el4: 'Methodology is acceptable but lacks detail or systematic execution. Documentation is basic.',
+            el5: 'The methodology is flawed or poorly executed, raising concerns about data validity. Documentation is minimal.',
+            el6: 'No clear methodology is evident, and the data collection process is not documented.'
+        }
+    },
+    {
+        text: 'ORGANIZATION & PRESENTATION OF DATA',
+        subText: '-Logical and coherent organization of raw data\n-Clarity and effectiveness of data presentation (tables, charts, summaries)\n-Proper labeling and citation of data sources',
+        weightage: 30,
+        levelDescriptions: {
+            el1: 'Data is impeccably organized and presented with exceptional clarity, significantly enhancing understanding.',
+            el2: 'Data is well-organized and presented clearly and effectively. Minor improvements in labeling or visualization could be made.',
+            el3: 'Data is organized logically, and presentation is clear. Some visualizations could be more effective.',
+            el4: 'Data is organized, but the presentation is basic or occasionally unclear. Labeling and citation are inconsistent.',
+            el5: 'Data is poorly organized, making it difficult to interpret. Presentation is unclear or misleading.',
+            el6: 'Data is unorganized and presented in a confusing manner with no proper labeling or citation.'
+        }
+    },
+];

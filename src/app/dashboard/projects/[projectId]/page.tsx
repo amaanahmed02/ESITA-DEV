@@ -4,9 +4,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, updateProjectInMock, liveCaseStudyRubric, getStudentActivityStatus } from '@/data/mock';
+import { getProjectById, updateProjectInMock, mockStudents, getStudentActivityStatus } from '@/data/mock';
 import type { Project, Activity, Criteria, UserRole } from '@/types';
-import { predefinedActivityTemplates } from '@/types';
+import { predefinedActivityTemplates, dataCollectionRubric } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface AddActivityFormProps {
   projectId: string;
-  onAddActivity: (activity: Omit<Activity, 'id' | 'criteria'>) => void;
+  onAddActivity: (activity: Omit<Activity, 'id' | 'criteria'>, criteria?: Omit<Criteria, 'id'>[]) => void;
   open: boolean;
   setOpen: (open: boolean) => void;
 }
@@ -143,15 +143,15 @@ export default function ProjectDetailPage() {
   const [activityToRemove, setActivityToRemove] = useState<Activity | null>(null);
   const [activityToEdit, setActivityToEdit] = useState<Activity | null>(null);
 
-  const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>) => {
+  const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>, criteria?: Omit<Criteria, 'id'>[]) => {
     if (!project) return;
     const newActivity: Activity = {
       id: `a${Date.now()}`,
       ...newActivityData,
-      criteria: [],
+      criteria: criteria ? criteria.map((c, i) => ({ ...c, id: `c-${Date.now()}-${i}` })) : [],
     };
     const updatedProject = { ...project, activities: [...project.activities, newActivity] };
-    setProject(updatedProject);
+    setProject(updatedProject); // Update local state to re-render
     updateProjectInMock(projectId, newActivity, 'add');
   };
   
@@ -189,24 +189,18 @@ export default function ProjectDetailPage() {
   const handleUseTemplate = (template: typeof predefinedActivityTemplates[number]) => {
      if (!project) return;
      
-     let criteria: Criteria[] = [];
-     if(template.name === 'Live Case Study') {
-        criteria = liveCaseStudyRubric.map((crit, index) => ({
-            ...crit,
-            id: `crit-${Date.now()}-${index}`,
-        }))
+     let criteria: Omit<Criteria, 'id'>[] = [];
+     if(template.name === 'Data Collection') {
+        criteria = dataCollectionRubric;
      }
 
-     const newActivity: Activity = {
-      id: `a${Date.now()}`,
-      name: template.name,
-      description: template.description,
-      templateName: template.name,
-      criteria: criteria,
-    };
-    const updatedProject = { ...project, activities: [...project.activities, newActivity] };
-    setProject(updatedProject);
-    updateProjectInMock(projectId, newActivity, 'add');
+     const newActivityData = {
+        name: template.name,
+        description: template.description,
+        templateName: template.name,
+     };
+    
+    handleAddActivity(newActivityData, criteria);
     toast({ title: "Template Applied", description: `Activity "${template.name}" added.` });
   };
 
@@ -267,7 +261,7 @@ export default function ProjectDetailPage() {
           {(role === 'Admin' || role === 'Faculty') && (
             <Card className="mb-6 p-4 bg-muted/30">
               <h3 className="text-sm font-medium mb-2">Use Activity Template</h3>
-              <p className="text-xs text-muted-foreground mb-2">Click a template to add it as a new activity.</p>
+              <p className="text-xs text-muted-foreground mb-2">Click a template to add it as a new activity with a pre-defined rubric.</p>
               <div className="flex flex-wrap gap-2">
                 {predefinedActivityTemplates
                     .filter(template => !usedTemplateNames.has(template.name))
@@ -379,5 +373,3 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
-
-    

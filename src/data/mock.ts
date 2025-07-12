@@ -1,6 +1,6 @@
 
 import type { User, Student, Project, Activity, Criteria, ActivityStatus, StudentEvaluation, EvaluationLevelId, CriteriaEvaluation } from '@/types';
-import { evaluationLevels } from '@/types';
+import { evaluationLevels, dataCollectionRubric } from '@/types';
 
 export const exampleAdminUser: User = {
   id: 'admin-001',
@@ -67,6 +67,15 @@ export let mockProjects: Project[] = [
     description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
     adminId: 'admin-001',
     activities: [
+       {
+        id: 'a-data-collection',
+        name: 'Data Collection',
+        description: 'Gathering relevant data for the project.',
+        criteria: dataCollectionRubric.map((crit, index) => ({
+            ...crit,
+            id: `crit-dc-${Date.now()}-${index}`,
+        })),
+      },
     ],
   },
 ];
@@ -93,7 +102,7 @@ export const updateProjectInMock = (projectId: string, activityToUpdate: Activit
     project.activities = project.activities.filter(a => a.id !== activityToUpdate.id);
   }
 
-  console.log("Mock project data updated:", project);
+  console.log("Mock project data updated:", mockProjects);
 };
 
 
@@ -148,62 +157,3 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
     
     console.log("Evaluation saved (mock):", mockStudentEvaluations);
 };
-
-
-// --- Pre-defined Rubric Data ---
-export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
-    {
-        text: 'SITE ANALYSIS & CONTEXTUAL UNDERSTANDING',
-        subText: '-Environmental & Climatic Response: Understanding of climate, topography, vegetation, and hydrology, and their impact on design.\n-Cultural & Socioeconomic Context: Awareness of local traditions, lifestyles, and socio-economic factors influencing resort design.\n-Spatial & Visual Connectivity: Consideration of views, access points, and relationship with the surroundings.\n-Site Constraints & Opportunities: Identification of site challenges (e.g., legal restrictions, natural hazards) and potential advantages for design.',
-        weightage: 20,
-        levelDescriptions: {
-            el1: 'Demonstrates a deep understanding of site constraints, climate, topography, and socio-cultural aspects, integrating them seamlessly into the design.',
-            el2: 'Demonstrates clear understanding of key site factors with strong analysis; minor elaboration or integration refinement needed.',
-            el3: 'Shows good site analysis with relevant data, though some aspects could be explored further.',
-            el4: 'Basic site analysis covered, but lacking depth in climate, cultural, or environmental aspects.',
-            el5: 'Limited analysis with major gaps in understanding the site\'s context.',
-            el6: 'No meaningful site analysis or contextual integration present.'
-        }
-    },
-    {
-        text: 'SUSTAINABILITY & ENVIRONMENTAL RESPONSIVENESS',
-        subText: '-Passive Design Strategies: Use of natural light, ventilation, shading, and other passive techniques.\n-Water & Waste Management: Integration of rainwater harvesting, greywater recycling, and solid waste disposal methods.\n-Material Selection & Lifecycle Considerations: Use of eco-friendly, locally available, and low-carbon materials.\n-Energy Efficiency & Carbon Footprint: Implementation of renewable energy sources and energy-efficient systems.',
-        weightage: 40,
-        levelDescriptions: {
-            el1: 'Integrates passive strategies, renewable energy, water conservation, and eco-sensitive design at an advanced level.',
-            el2: 'Applies sustainability measures with clarity and consistency; opportunities for deeper innovation remain.',
-            el3: 'Demonstrates good use of sustainable strategies, but could enhance efficiency of integration.',
-            el4: 'Basic sustainability aspects covered, but lacks a comprehensive approach.',
-            el5: 'Sustainability elements present but poorly implemented or justified.',
-            el6: 'Lacks any environmental consideration in design.'
-        }
-    },
-    {
-        text: 'FUNCTIONALITY & SPATIAL ORGANISATION',
-        subText: '-Zoning & Space Planning: Logical arrangement of public, semi-public, and private spaces.\n-Circulation & Accessibility: Efficient movement patterns for guests, staff, and service areas, including accessibility provisions.\n-User Experience & Comfort: Consideration of privacy, interaction with nature, and guest convenience.\n-Operational Efficiency: Optimization of back-of-house functions like housekeeping, kitchens, and maintenance areas.',
-        weightage: 15,
-        levelDescriptions: {
-            el1: 'Demonstrates an advanced understanding of zoning, circulation, and user needs, creating a well-balanced and efficient layout.',
-            el2: 'Layout is functionally sound with clear logic and spatial coherence; refinement in flow or hierarchy may be needed.',
-            el3: 'Good functional planning with logical organization, though minor improvements needed.',
-            el4: 'Meets functional requirements but lacks refinement in circulation or zoning.',
-            el5: 'Poor organization of spaces, with evident usability issues.',
-            el6: 'No clear zoning or functional organization, leading to confusion.'
-        }
-    },
-    {
-        text: 'PRESENTATION SKILLS',
-        subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
-        weightage: 10,
-        levelDescriptions: {
-            el1: 'Highly professional visual and verbal presentation with clarity, logical flow, and engaging storytelling.',
-            el2: 'Clear, confident, and visually appealing presentation with small refinements needed for maximum impact.',
-            el3: 'Clear and well-organized, with minor improvements needed in hierarchy or clarity.',
-            el4: 'Covers key points but lacks refinement in communication style.',
-            el5: 'Presentation is unclear or lacks cohesion, making comprehension difficult.',
-            el6: 'Poorly presented, with little effort to communicate ideas effectively.'
-        }
-    }
-];
-
-    
