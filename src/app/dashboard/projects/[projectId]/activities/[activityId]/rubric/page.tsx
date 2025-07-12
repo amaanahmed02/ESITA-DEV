@@ -77,17 +77,21 @@ export default function ManageRubricPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [activity, setActivity] = React.useState<Activity | undefined>(undefined);
+  const [activity, setActivity] = React.useState<Activity | null>(null);
   const [projectTitle, setProjectTitle] = React.useState<string>('');
   const [isRubricLocked, setIsRubricLocked] = React.useState(false);
 
   useEffect(() => {
     const proj = getProjectById(projectId);
-    const act = getActivityById(activityId);
+    const act = proj?.activities.find(a => a.id === activityId);
 
     if (proj && act) {
         setProjectTitle(proj.title);
+        // Deep copy the activity to local state for editing
         setActivity(JSON.parse(JSON.stringify(act)));
+    } else {
+        // Handle case where activity/project might not be found
+        setActivity(null);
     }
   }, [projectId, activityId]);
 
@@ -109,12 +113,12 @@ export default function ManageRubricPage() {
       ...newCriteriaData,
       levelDescriptions: {},
     };
-    setActivity(prev => prev ? { ...prev, criteria: [...prev.criteria, newCriterion] } : undefined);
+    setActivity(prev => prev ? { ...prev, criteria: [...prev.criteria, newCriterion] } : null);
   };
 
   const handleRemoveCriteria = (criteriaId: string) => {
     if (!activity) return;
-    setActivity(prev => prev ? { ...prev, criteria: prev.criteria.filter(c => c.id !== criteriaId) } : undefined);
+    setActivity(prev => prev ? { ...prev, criteria: prev.criteria.filter(c => c.id !== criteriaId) } : null);
     setCriteriaToRemove(null);
     toast({ title: "Success", description: "Criterion removed." });
   };

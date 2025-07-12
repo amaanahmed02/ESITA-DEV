@@ -131,12 +131,12 @@ export default function ProjectDetailPage() {
   const { user, role } = useAuth();
   const { toast } = useToast();
 
-  const [project, setProject] = useState<Project | undefined>(undefined);
+  const [project, setProject] = useState<Project | null>(null);
   
   // This effect will re-fetch and re-render when the underlying mock data changes
   useEffect(() => {
     const foundProject = getProjectById(projectId);
-    setProject(foundProject ? JSON.parse(JSON.stringify(foundProject)) : undefined);
+    setProject(foundProject ? JSON.parse(JSON.stringify(foundProject)) : null);
   }, [projectId]);
 
 
