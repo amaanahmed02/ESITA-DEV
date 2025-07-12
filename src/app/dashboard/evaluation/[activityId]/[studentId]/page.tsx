@@ -157,6 +157,7 @@ export default function StudentEvaluationPage() {
                                 <RadioGroup 
                                     onValueChange={(value) => handleEvaluationChange(criterion.id, value as EvaluationLevelId)}
                                     value={evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId}
+                                    className="inline-grid"
                                 >
                                     <RadioGroupItem value={level.id} id={`${criterion.id}-${level.id}`} />
                                 </RadioGroup>
