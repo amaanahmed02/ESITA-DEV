@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getActivityById, getStudentById, getStudentEvaluation, saveStudentEvaluation, getStudentActivityStatus } from '@/data/mock';
+import { getActivityById, getStudentById, getStudentEvaluation, saveStudentEvaluation, getStudentActivityStatus, mockProjects } from '@/data/mock';
 import type { Activity, Student, StudentEvaluation, CriteriaEvaluation, EvaluationLevelId, ActivityStatus } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -104,7 +104,17 @@ export default function StudentEvaluationPage() {
         title: "Evaluation Saved",
         description: `Evaluation for ${student.name} has been saved successfully.`
     });
-    router.push(`/dashboard/evaluation?activityId=${activityId}`);
+    
+    // Find the project ID to redirect back to the correct student list
+    const project = mockProjects.find(p => p.activities.some(a => a.id === activityId));
+    const projectId = project ? project.id : null;
+
+    if (projectId) {
+      router.push(`/dashboard/evaluation?projectId=${projectId}&activityId=${activityId}`);
+    } else {
+      // Fallback if project is not found for some reason
+      router.push(`/dashboard/evaluation?activityId=${activityId}`);
+    }
   };
 
   return (
