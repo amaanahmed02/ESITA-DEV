@@ -83,11 +83,11 @@ export default function ManageRubricPage() {
 
   useEffect(() => {
     const proj = getProjectById(projectId);
-    if (proj) {
-      setProjectTitle(proj.title);
-      // Use the global getActivityById function for reliability
-      const act = getActivityById(activityId);
-      setActivity(act ? JSON.parse(JSON.stringify(act)) : undefined);
+    const act = getActivityById(activityId);
+
+    if (proj && act) {
+        setProjectTitle(proj.title);
+        setActivity(JSON.parse(JSON.stringify(act)));
     }
   }, [projectId, activityId]);
 
@@ -126,7 +126,7 @@ export default function ManageRubricPage() {
         toast({ title: "Invalid Weightage", description: "Total weightage for all criteria must be exactly 100%.", variant: "destructive" });
         return;
       }
-      // Use the new, reliable update function
+      // Use the reliable update function
       updateProjectActivity(projectId, activity, 'update');
       toast({ title: "Changes Saved", description: "Rubric updated successfully." });
       router.push(`/dashboard/projects/${projectId}`);
