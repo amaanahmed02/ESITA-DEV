@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle }
 import { FolderKanban, PlusCircle, Search, Eye, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { mockProjects } from '@/data/mock';
-import type { Project, Activity } from '@/types';
+import type { Project, Activity, Criteria } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Dialog,
@@ -143,7 +143,10 @@ export default function ProjectsPage() {
         templateName: 'Data Collection',
         criteria: dataCollectionRubric.map(crit => ({
             id: `c${Date.now()}-${Math.random()}`,
-            ...crit,
+            text: crit.text,
+            subText: crit.subText,
+            weightage: crit.weightage,
+            levelDescriptions: crit.levelDescriptions || {}
         })),
     };
 
