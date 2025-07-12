@@ -40,11 +40,11 @@ export interface Activity {
 
 export const evaluationLevels = [
   { id: 'el1', name: 'Exceeds Expectation', description: 'Work is above expected standard, with no changes/improvement required.', score: 6 },
-  { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback; less than 10% corrections suggested.', score: 5 },
+  { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback, less than 10% corrections suggested.', score: 5 },
   { id: 'el3', name: 'Satisfactory', description: 'Work is above expected standards, with only few comments and less than 25% corrections.', score: 4 },
-  { id: 'el4', name: 'Met Criteria', description: 'Work is up to the required standards with more than half of the expected outcomes satisfied', score: 3 },
-  { id: 'el5', name: 'Less Satisfactory', description: 'Work showcases basic knowledge and understanding, yet more than 50% changes are suggested.', score: 2 },
-  { id: 'el6', name: 'Did not meet criteria', description: 'Work is below acceptable standard, with no understanding of concepts and more than 75% corrections.', score: 1 },
+  { id: 'el4', name: 'Met Criteria', description: 'Work is up to the required standards with more than half of the expected outcomes satisfied, yet more than 50% changes are suggested.', score: 3 },
+  { id: 'el5', name: 'Less Satisfactory', description: 'Work showcases basic knowledge and understanding, and more than 75% corrections are suggested.', score: 2 },
+  { id: 'el6', name: 'Did not meet Criteria', description: 'Work is below acceptable standard, with no understanding of concepts / Not submitted.', score: 1 },
 ] as const;
 
 
@@ -92,42 +92,82 @@ export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {
 
 export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     {
-        text: 'RELEVANCE & SCOPE OF DATA',
-        subText: '-Alignment with project objectives\n-Appropriate scope and boundaries for data collection\n-Inclusion of both quantitative and qualitative data types',
-        weightage: 30,
+        text: 'Site Context & Layout',
+        subText: '- Site orientation and shape\n- Natural features and landscaping\n- Spatial relationships of surrounding context',
+        weightage: 15,
         levelDescriptions: {
-            el1: 'Exemplary alignment of data with project goals, demonstrating a sophisticated understanding of relevant data types and scope.',
-            el2: 'Data collected is highly relevant and well-scoped, with minor opportunities for broadening or refining the dataset.',
-            el3: 'Data is relevant to project goals with a clear scope. Some additional data points could have strengthened the analysis.',
-            el4: 'Data collected is generally relevant, but the scope is either too broad or too narrow, limiting its usefulness.',
-            el5: 'Data has limited relevance to project objectives, with significant gaps or inclusion of irrelevant information.',
-            el6: 'Data collection is unfocused and largely irrelevant to the project goals.'
+            el1: 'Complete integration with surrounding context, innovative design that maximizes use of space',
+            el2: 'Appropriately considers the surrounding context, coherent layout with minimal improvements needed',
+            el3: 'Considers context, layout is logically organised but with room for enhancement',
+            el4: 'Basic understanding of context, layout lacks coherence, needs significant modification',
+            el5: 'Limited understanding of site context, layout is confusing and lacks purpose',
+            el6: 'Fails to consider site context, disorganised layout'
         }
     },
     {
-        text: 'DATA COLLECTION METHODOLOGY',
-        subText: '-Clarity and appropriateness of chosen methods (surveys, interviews, observations, etc.)\n-Systematic and ethical execution of data collection\n-Documentation of the data collection process',
-        weightage: 40,
+        text: 'Circulation & Connectivity',
+        subText: '- Road network hierarchy\n- Site access & drop-off zones\n- Parking layout\n- Horizontal & vertical building circulation\n- Universal accessibility',
+        weightage: 20,
         levelDescriptions: {
-            el1: 'Methodology is exceptionally clear, systematic, and ethically sound, serving as a model for research design.',
-            el2: 'Methodology is clear, appropriate, and well-executed with strong documentation. Minor refinements could enhance rigor.',
-            el3: 'The chosen methodology is appropriate and executed effectively. Documentation is good but could be more detailed.',
-            el4: 'Methodology is acceptable but lacks detail or systematic execution. Documentation is basic.',
-            el5: 'The methodology is flawed or poorly executed, raising concerns about data validity. Documentation is minimal.',
-            el6: 'No clear methodology is evident, and the data collection process is not documented.'
+            el1: 'Seamless and intuitive, promotes accessibility and user-flow',
+            el2: 'Good connectivity with minor adjustments needed for better accessibility',
+            el3: 'Solid understanding of circulation but changes needed for improved connectivity',
+            el4: 'Meets basic criteria but requires rethinking of circulation patterns',
+            el5: 'Poor connectivity, lacks consideration of user-flow or access',
+            el6: 'Inadequate connectivity and circulation, fails to cater to user needs'
         }
     },
     {
-        text: 'ORGANIZATION & PRESENTATION OF DATA',
-        subText: '-Logical and coherent organization of raw data\n-Clarity and effectiveness of data presentation (tables, charts, summaries)\n-Proper labeling and citation of data sources',
-        weightage: 30,
+        text: 'Services & Infrastructure',
+        subText: '- Water supply & stormwater drainage\n- Wastewater and solid waste management\n- Electrical systems, HVAC layout\n- Fire safety measures\n- Service entry/exit and back-of-house logic',
+        weightage: 20,
         levelDescriptions: {
-            el1: 'Data is impeccably organized and presented with exceptional clarity, significantly enhancing understanding.',
-            el2: 'Data is well-organized and presented clearly and effectively. Minor improvements in labeling or visualization could be made.',
-            el3: 'Data is organized logically, and presentation is clear. Some visualizations could be more effective.',
-            el4: 'Data is organized, but the presentation is basic or occasionally unclear. Labeling and citation are inconsistent.',
-            el5: 'Data is poorly organized, making it difficult to interpret. Presentation is unclear or misleading.',
-            el6: 'Data is unorganized and presented in a confusing manner with no proper labeling or citation.'
+            el1: 'Highly efficient, environmentally sustainable, and well-integrated services',
+            el2: 'Integrated services with minor areas for improvement in sustainability',
+            el3: 'Services adequately integrated, but efficiency lacks',
+            el4: 'Basic integration of services, needs major efficiency improvements',
+            el5: 'Poor integration, services do not support infrastructure needs',
+            el6: 'Services and infrastructure poorly considered or absent'
         }
     },
+    {
+        text: 'Functional Zoning',
+        subText: '- Restaurant & kitchen areas\n- Guest accommodations / residential quarters\n- Convention halls, exhibition halls\n- Office & storage spaces\n- Signage systems',
+        weightage: 20,
+        levelDescriptions: {
+            el1: 'Exceptionally well-zoned, optimises functionality and user experience',
+            el2: 'Effective zoning with minor improvements possible',
+            el3: 'Zoning largely effective but lacks optimisation',
+            el4: 'Meets basic zoning requirements but needs reconsideration',
+            el5: 'Zoning is ineffective, impacts functionality negatively',
+            el6: 'Zoning criteria not met, no logical organisation'
+        }
+    },
+    {
+        text: 'Structural & Spatial Planning',
+        subText: '- Structural grid layout (esp. for large spans)\n- Modularity and span considerations\n- Building footprint & height patterns',
+        weightage: 15,
+        levelDescriptions: {
+            el1: 'Structural creativity with innovative spatial organisation',
+            el2: 'Strong planning with minor structural issues',
+            el3: 'Spatial planning is solid but lacks impactful structure',
+            el4: 'Basic structural understanding but needs significant spatial improvements',
+            el5: 'Minimal structural innovation and spatial coherence',
+            el6: 'Lacks structural understanding and spatial planning'
+        }
+    },
+    {
+        text: 'PRESENTATION SKILLS',
+        subText: '- Clarity & Hierarchy of Information.\n- Graphic Representation & Visual Appeal.\n- Verbal & Written Communication.\n- Technical Drawings & Documentation.',
+        weightage: 10,
+        levelDescriptions: {
+            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
+            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
+            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
+            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
+            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
+            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+        }
+    }
 ];
+
