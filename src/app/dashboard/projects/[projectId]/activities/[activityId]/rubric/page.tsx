@@ -89,7 +89,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-4xl">
+      <DialogContent className="max-w-3xl w-[95vw] sm:w-full">
         <DialogHeader>
           <DialogTitle className={cn(existingCriteria && "text-primary")}>
             {existingCriteria ? 'Edit Criterion' : 'Add New Criterion'}
@@ -119,7 +119,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                 <h3 className="font-semibold">Level Descriptions</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {evaluationLevels.map(level => (
-                    <div key={level.id}>
+                    <div key={level.id} className="space-y-1">
                       <Label htmlFor={`level-${level.id}`}>{level.name}</Label>
                       <Textarea
                         id={`level-${level.id}`}
@@ -259,8 +259,8 @@ export default function ManageRubricPage() {
                 <TableHeader>
                     <TableRow>
                         <TableHead className="w-[50px] align-middle text-center">Sl.No.</TableHead>
-                        <TableHead className="min-w-[300px] align-middle border-l text-center">Criteria</TableHead>
-                        <TableHead className="w-[100px] text-center align-middle border-l">Weightage</TableHead>
+                        <TableHead className="min-w-[300px] align-middle text-center">Criteria</TableHead>
+                        <TableHead className="w-[100px] text-center align-middle">Weightage</TableHead>
                         {evaluationLevels.map(level => (
                             <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
                                 <p className="font-bold text-foreground">{level.name}</p>
