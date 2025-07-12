@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, mockProjects, updateProjectInMock, liveCaseStudyRubric } from '@/data/mock';
+import { getProjectById, updateProjectInMock, liveCaseStudyRubric, getStudentActivityStatus } from '@/data/mock';
 import type { Project, Activity, Criteria, UserRole } from '@/types';
 import { predefinedActivityTemplates } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -152,17 +152,22 @@ export default function ProjectDetailPage() {
     };
     const updatedProject = { ...project, activities: [...project.activities, newActivity] };
     setProject(updatedProject);
-    updateProjectInMock(updatedProject);
+    updateProjectInMock(projectId, newActivity, 'add');
   };
   
   const handleEditActivity = (activityId: string, updatedData: { name: string; description: string }) => {
     if (!project) return;
+    const activityToUpdate = project.activities.find(a => a.id === activityId);
+    if (!activityToUpdate) return;
+    
+    const updatedActivity = { ...activityToUpdate, ...updatedData };
+    
     const updatedActivities = project.activities.map(a =>
-      a.id === activityId ? { ...a, ...updatedData } : a
+      a.id === activityId ? updatedActivity : a
     );
     const updatedProject = { ...project, activities: updatedActivities };
     setProject(updatedProject);
-    updateProjectInMock(updatedProject);
+    updateProjectInMock(projectId, updatedActivity, 'update');
     toast({ title: "Success", description: "Activity updated successfully." });
     setActivityToEdit(null);
   };
@@ -170,10 +175,13 @@ export default function ProjectDetailPage() {
 
   const handleRemoveActivity = (activityId: string) => {
     if (!project) return;
+    const activityToRemove = project.activities.find(a => a.id === activityId);
+    if (!activityToRemove) return;
+
     const updatedActivities = project.activities.filter(a => a.id !== activityId);
     const updatedProject = { ...project, activities: updatedActivities };
     setProject(updatedProject);
-    updateProjectInMock(updatedProject);
+    updateProjectInMock(projectId, activityToRemove, 'remove');
     setActivityToRemove(null);
     toast({ title: "Success", description: "Activity removed." });
   };
@@ -198,21 +206,23 @@ export default function ProjectDetailPage() {
     };
     const updatedProject = { ...project, activities: [...project.activities, newActivity] };
     setProject(updatedProject);
-    updateProjectInMock(updatedProject);
+    updateProjectInMock(projectId, newActivity, 'add');
     toast({ title: "Template Applied", description: `Activity "${template.name}" added.` });
   };
 
   const studentActivityStatuses = useMemo(() => {
     if (role === 'Student' && user && project) {
       return project.activities.map(activity => {
-        const status = getStudentActivityStatus(user.id, activity.id) || { studentId: user.id, activityId: activity.id, status: 'Pending' };
+        const studentRecord = mockStudents.find(s => s.userId === user.id);
+        const status = studentRecord ? getStudentActivityStatus(studentRecord.id, activity.id) : { studentId: '', activityId: activity.id, status: 'Pending' };
         return {
           ...activity,
-          studentStatus: status.status,
+          studentStatus: status?.status || 'Pending',
         };
       });
     }
     return project?.activities || [];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project, role, user]);
 
   const usedTemplateNames = useMemo(() => {
@@ -369,3 +379,5 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
+
+    

@@ -5,14 +5,13 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProjectById, updateProjectInMock } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
-import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Save, Lock, Unlock, Edit2 } from 'lucide-react';
+import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -147,7 +146,7 @@ export default function ManageRubricPage() {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <div className="flex gap-2">
                 <Button onClick={() => setIsAddCriteriaDialogOpen(true)} disabled={isRubricLocked}>
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Criterion
+                  <PlusCircle className="mr-2 h-4 w-4" /> Add Criterion
                 </Button>
             </div>
             <div className="flex items-center space-x-2 self-start sm:self-center">
@@ -184,7 +183,7 @@ export default function ManageRubricPage() {
                       {!isRubricLocked && (
                         <TableCell className="text-right align-top">
                            <Button variant="ghost" size="icon" title="Edit Criterion" disabled>
-                            <Edit2 className="h-4 w-4" />
+                            <Edit3 className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="icon" title="Remove Criterion" onClick={() => setCriteriaToRemove(criterion)}>
                             <Trash2 className="h-4 w-4 text-destructive" />
@@ -227,3 +226,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    
