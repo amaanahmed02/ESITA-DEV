@@ -117,7 +117,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
 
               <div className="space-y-2 pt-4">
                 <h3 className="font-semibold">Level Descriptions</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {evaluationLevels.map(level => (
                     <div key={level.id}>
                       <Label htmlFor={`level-${level.id}`}>{level.name}</Label>
@@ -344,5 +344,3 @@ export default function ManageRubricPage() {
     </div>
   );
 }
-
-    
