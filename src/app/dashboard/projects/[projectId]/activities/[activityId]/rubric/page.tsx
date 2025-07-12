@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProjectById, updateProjectActivity, getActivityById } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
+import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,14 +84,13 @@ export default function ManageRubricPage() {
 
   useEffect(() => {
     const proj = getProjectById(projectId);
-    const act = proj?.activities.find(a => a.id === activityId);
+    const act = getActivityById(activityId);
 
     if (proj && act) {
         setProjectTitle(proj.title);
         // Deep copy the activity to local state for editing
         setActivity(JSON.parse(JSON.stringify(act)));
     } else {
-        // Handle case where activity/project might not be found
         setActivity(null);
     }
   }, [projectId, activityId]);
@@ -166,46 +166,60 @@ export default function ManageRubricPage() {
 
           <div className="overflow-x-auto rounded-md border">
             <Table>
-              <TableCaption>
-                Total Weightage: {totalWeightage}%. {totalWeightage !== 100 && <span className="text-destructive font-semibold"> (Should be 100%)</span>}
-              </TableCaption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[50px] align-top text-center">Sl.No.</TableHead>
-                  <TableHead className="min-w-[300px] align-top">Criteria</TableHead>
-                  <TableHead className="w-[100px] text-center align-top">Weightage</TableHead>
-                  {!isRubricLocked && <TableHead className="w-[150px] text-right align-top">Actions</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {activity.criteria.length > 0 ? (
-                  activity.criteria.map((criterion, index) => (
-                    <TableRow key={criterion.id}>
-                      <TableCell className="align-top text-center">{index + 1}</TableCell>
-                      <TableCell className="font-medium align-top">
-                        <p className="font-semibold text-primary">{criterion.text}</p>
-                      </TableCell>
-                      <TableCell className="text-center align-top">{criterion.weightage}%</TableCell>
-                      {!isRubricLocked && (
-                        <TableCell className="text-right align-top">
-                           <Button variant="ghost" size="icon" title="Edit Criterion" disabled>
-                            <Edit3 className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" title="Remove Criterion" onClick={() => setCriteriaToRemove(criterion)}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </TableCell>
-                      )}
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[50px] align-top text-center">Sl.No.</TableHead>
+                    <TableHead className="min-w-[300px] align-top">Criteria</TableHead>
+                    <TableHead className="w-[100px] text-center align-top">Weightage</TableHead>
+                    {evaluationLevels.map(level => (
+                        <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
+                        <p className="font-bold text-foreground">{level.name}</p>
+                        <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
+                        </TableHead>
+                    ))}
+                     {!isRubricLocked && <TableHead className="w-[150px] text-right align-top">Actions</TableHead>}
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={isRubricLocked ? 3 : 4} className="text-center h-24">
-                      No criteria added yet.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
+                </TableHeader>
+                <TableBody>
+                    {activity.criteria.length > 0 ? (
+                    activity.criteria.map((criterion, index) => (
+                        <TableRow key={criterion.id}>
+                        <TableCell className="align-top text-center">{index + 1}</TableCell>
+                        <TableCell className="font-medium align-top">
+                            <p className="font-semibold text-primary">{criterion.text}</p>
+                            {criterion.subText && (
+                                <p className="text-xs text-muted-foreground mt-2 whitespace-pre-line">{criterion.subText}</p>
+                            )}
+                        </TableCell>
+                        <TableCell className="text-center align-top">{criterion.weightage}%</TableCell>
+                        {evaluationLevels.map(level => (
+                            <TableCell key={level.id} className="border-l align-top text-xs p-3">
+                            {criterion.levelDescriptions[level.id] || ''}
+                            </TableCell>
+                        ))}
+                        {!isRubricLocked && (
+                            <TableCell className="text-right align-top">
+                            <Button variant="ghost" size="icon" title="Edit Criterion" disabled>
+                                <Edit3 className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" title="Remove Criterion" onClick={() => setCriteriaToRemove(criterion)}>
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                            </TableCell>
+                        )}
+                        </TableRow>
+                    ))
+                    ) : (
+                    <TableRow>
+                        <TableCell colSpan={3 + evaluationLevels.length + (isRubricLocked ? 0 : 1)} className="text-center h-24">
+                        No criteria added yet.
+                        </TableCell>
+                    </TableRow>
+                    )}
+                </TableBody>
+                <TableCaption>
+                    Total Weightage: {totalWeightage}%. {totalWeightage !== 100 && <span className="text-destructive font-semibold"> (Should be 100%)</span>}
+                </TableCaption>
             </Table>
           </div>
         </CardContent>
