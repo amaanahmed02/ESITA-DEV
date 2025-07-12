@@ -117,11 +117,7 @@ export default function SignupPage() {
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="Admin" id="role-admin" />
-                  <Label htmlFor="role-admin">Admin</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Faculty" id="role-faculty" />
-                  <Label htmlFor="role-faculty">Faculty</Label>
+                  <Label htmlFor="role-admin">Admin/Faculty</Label>
                 </div>
               </RadioGroup>
             </div>
