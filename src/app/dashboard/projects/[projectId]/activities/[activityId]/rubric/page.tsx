@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, updateProjectActivity, getActivityById } from '@/data/mock';
+import { getProjectById, updateProjectActivity, getActivityById, removeMockStudent } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -343,4 +343,5 @@ export default function ManageRubricPage() {
       )}
     </div>
   );
-}
+
+    
