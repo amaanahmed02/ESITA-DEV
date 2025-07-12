@@ -312,10 +312,65 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
     }
 ];
 
+export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
+    {
+        text: 'Concept Strength & Integration',
+        subText: '- Clarity of design intent\n- Contextual or thematic grounding\n- Expression through diagrams/narratives\n- Integration into spatial planning, form, zoning',
+        weightage: 30,
+        levelDescriptions: {
+            el1: 'Demonstrates a comprehensive understanding with impressive thematic connections and innovative design without needing improvements',
+            el2: 'Displays a strong grasp of design intent and theme integration, requiring minor input to enhance overall coherence',
+            el3: 'Shows clear theme comprehension with intentional design; only minor suggestions for improvement needed',
+            el4: 'Understands the theme with a basic interpretation, requiring major revisions for a stronger connection',
+            el5: 'Shows limited comprehension of the theme, struggling to articulate design intent, requiring extensive modifications',
+            el6: 'Fails to demonstrate thematic comprehension or design intent with little to no submission'
+        }
+    },
+    {
+        text: 'Area Planning & Functional Logic',
+        subText: '- Completeness and accuracy of space listing\n- Logical categorization (public/private/service)\n- Justification of space allocation\n- Spatial hierarchy and efficiency',
+        weightage: 30,
+        levelDescriptions: {
+            el1: 'Plans show outstanding integration and functionality, taking user and environmental needs into account seamlessly',
+            el2: 'High standards of planning with logical, efficient space usage; suggestions are minor and for specific enhancements',
+            el3: 'Generally efficient planning; minor detailing needed for coherence and integration',
+            el4: 'Basic logical structure is evident but requires significant improvements to functionality',
+            el5: 'Planning is disjointed with inefficient space usage, showing significant comprehension issues',
+            el6: 'Plans are non-existent or lack functional logic with no submission provided'
+        }
+    },
+    {
+        text: 'Zoning & Site Organization',
+        subText: '- Clarity of zoning on site\n- Alignment with site conditions (climate, access, views)\n- Internal & external circulation\n- Universal access and service strategy',
+        weightage: 30,
+        levelDescriptions: {
+            el1: 'Excellently organized zoning with detailed rationale effectively aligning with the site conditions',
+            el2: 'Zoning plans effectively reflect site needs, needing only minimal tweaks for optimal alignment',
+            el3: 'Clear zoning with some site alignment issues requires moderate enhancements',
+            el4: 'Basic zoning in place but not well-aligned with site conditions, needing detailed revision',
+            el5: 'Zoning logic is weak with major errors in site condition adherence needing substantial revision',
+            el6: 'No zoning logic apparent, entirely neglects site specifics'
+        }
+    },
+    {
+        text: 'PRESENTATION SKILLS',
+        subText: '- Clarity & Hierarchy of Information\n- Graphic Representation & Visual Appeal\n- Verbal & Written Communication\n- Technical Drawings & Documentation',
+        weightage: 10,
+        levelDescriptions: {
+            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
+            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
+            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
+            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
+            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
+            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+        }
+    }
+];
+
 export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
   { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
   { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: siteAnalysisRubric },
+  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: conceptualDesignRubric },
   { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
-  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: [] },
 ];
