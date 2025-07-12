@@ -168,9 +168,9 @@ export default function ManageRubricPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                    <TableHead className="w-[50px] align-top text-center">Sl.No.</TableHead>
-                    <TableHead className="min-w-[300px] align-top border-l text-center">Criteria</TableHead>
-                    <TableHead className="w-[100px] text-center align-top border-l">Weightage</TableHead>
+                    <TableHead className="w-[50px] align-middle text-center">Sl.No.</TableHead>
+                    <TableHead className="min-w-[300px] align-middle border-l text-center">Criteria</TableHead>
+                    <TableHead className="w-[100px] text-center align-middle border-l">Weightage</TableHead>
                     {evaluationLevels.map(level => (
                         <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
                         <p className="font-bold text-foreground">{level.name}</p>
@@ -184,14 +184,14 @@ export default function ManageRubricPage() {
                     {activity.criteria.length > 0 ? (
                     activity.criteria.map((criterion, index) => (
                         <TableRow key={criterion.id}>
-                        <TableCell className="align-top text-center">{index + 1}</TableCell>
-                        <TableCell className="font-medium align-top border-l">
+                        <TableCell className="align-middle text-center">{index + 1}</TableCell>
+                        <TableCell className="font-medium align-middle border-l text-center">
                             <p className="font-semibold text-primary">{criterion.text}</p>
                             {criterion.subText && (
                                 <p className="text-xs text-muted-foreground mt-2 whitespace-pre-line">{criterion.subText}</p>
                             )}
                         </TableCell>
-                        <TableCell className="text-center align-top border-l">{criterion.weightage}%</TableCell>
+                        <TableCell className="text-center align-middle border-l">{criterion.weightage}%</TableCell>
                         {evaluationLevels.map(level => (
                             <TableCell key={level.id} className="border-l align-top text-xs p-3">
                             {criterion.levelDescriptions[level.id] || ''}
