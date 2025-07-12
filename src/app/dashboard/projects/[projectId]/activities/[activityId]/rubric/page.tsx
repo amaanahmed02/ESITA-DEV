@@ -102,17 +102,17 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-2 space-y-1">
                   <Label htmlFor="criteriaText">Criterion Text</Label>
-                  <Input id="criteriaText" value={formData.text} onChange={(e) => handleFieldChange('text', e.target.value)} placeholder="e.g., Clarity of Presentation" className="bg-muted/30" />
+                  <Input id="criteriaText" value={formData.text} onChange={(e) => handleFieldChange('text', e.target.value)} placeholder="e.g., Clarity of Presentation" className="bg-white dark:bg-gray-950" />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
-                  <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-muted/30" />
+                  <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-white dark:bg-gray-950" />
                 </div>
               </div>
 
               <div>
                 <Label htmlFor="subText">Sub-Text (Bullet points, one per line)</Label>
-                <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={4} className="bg-muted/30" />
+                <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={4} className="bg-white dark:bg-gray-950" />
               </div>
 
               <div className="space-y-2 pt-4">
@@ -127,7 +127,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                         onChange={(e) => handleLevelDescChange(level.id, e.target.value)}
                         placeholder={level.description}
                         rows={3}
-                        className="bg-muted/30"
+                        className="bg-white dark:bg-gray-950"
                       />
                     </div>
                   ))}
