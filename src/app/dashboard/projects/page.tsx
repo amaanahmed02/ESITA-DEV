@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle }
 import { FolderKanban, PlusCircle, Search, Eye, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { mockProjects } from '@/data/mock';
-import type { Project } from '@/types';
+import type { Project, Activity } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Dialog,
@@ -22,6 +22,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { dataCollectionRubric } from '@/types';
 
 const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'adminId' | 'activities'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [title, setTitle] = useState('');
@@ -134,17 +135,35 @@ export default function ProjectsPage() {
 
   const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities'>) => {
     if (!user) return;
+
+    const dataCollectionActivity: Activity = {
+        id: `a${Date.now()}`,
+        name: 'Data Collection',
+        description: 'Gathering relevant data for the project.',
+        templateName: 'Data Collection',
+        criteria: dataCollectionRubric.map(crit => ({
+            id: `c${Date.now()}-${Math.random()}`,
+            ...crit,
+        })),
+    };
+
     const newProject: Project = {
-      id: `p${Date.now()}`, // Simple unique ID
+      id: `p${Date.now()}`,
       ...newProjectData,
       adminId: user.id,
-      activities: [], // New projects start with no activities
+      activities: [dataCollectionActivity], // Always add Data Collection
     };
-    setProjects(prev => [newProject, ...prev]);
+
+    mockProjects.unshift(newProject);
+    setProjects([...mockProjects]);
   };
   
   const handleRemoveProject = (projectId: string) => {
-    setProjects(prev => prev.filter(p => p.id !== projectId));
+    const projectIndex = mockProjects.findIndex(p => p.id === projectId);
+    if(projectIndex !== -1) {
+        mockProjects.splice(projectIndex, 1);
+    }
+    setProjects([...mockProjects]);
     toast({ title: "Success", description: "Project removed successfully." });
   };
 
