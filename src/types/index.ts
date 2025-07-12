@@ -137,14 +137,6 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     }
 ];
 
-export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
-  { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: [] },
-  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
-  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
-  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: [] },
-  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: [] },
-];
-
 export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     {
         text: 'Site Context & Layout',
@@ -224,4 +216,12 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
             el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
         }
     }
+];
+
+export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
+  { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
+  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
+  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
+  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: [] },
+  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: [] },
 ];
