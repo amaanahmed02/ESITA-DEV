@@ -218,10 +218,104 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     }
 ];
 
+export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
+    {
+        text: 'Geographical & Physical Documentation',
+        subText: "The process of surveying a site's location, orientation, boundaries, topography, vegetation, water bodies, circulation paths, built structures, and open spaces to develop a layered understanding of the site's physical character.",
+        weightage: 20,
+        levelDescriptions: {
+            el1: "Comprehensive analysis of the site's location, including orientation, boundaries, topography, vegetation, water bodies, circulation paths, built structures, and open spaces.",
+            el2: 'Detailed analysis with minor gaps in documentation of geographical and physical features.',
+            el3: 'Covers most aspects of site documentation but lacks depth in certain areas.',
+            el4: 'Basic understanding with adequate but limited documentation.',
+            el5: 'Minimal understanding with incomplete documentation of site features.',
+            el6: 'Negligible analysis and documentation of site characteristics.'
+        }
+    },
+    {
+        text: 'Climatic & Environmental Response',
+        subText: 'Involves the study and analysis of sun paths, wind directions, rainfall, humidity, natural drainage, and vegetation to optimize design for natural ventilation, daylighting, shading, and thermal comfort.',
+        weightage: 10,
+        levelDescriptions: {
+            el1: 'Thorough study and optimization of sun paths, wind directions, rainfall, humidity, and natural drainage for optimal design.',
+            el2: 'Strong analysis but with minor areas for improvement in environmental response.',
+            el3: 'Adequate study with moderate consideration of climatic factors.',
+            el4: 'Basic attempt to incorporate climatic factors in design, needs more depth.',
+            el5: 'Insufficient analysis of climatic and environmental conditions.',
+            el6: 'No consideration of climatic or environmental factors in design.'
+        }
+    },
+    {
+        text: 'Cultural & Social Context',
+        subText: 'Encompasses understanding user behavior, community patterns, local traditions, daily rhythms, and other culturally significant features that can influence design use and spatial hierarchy.',
+        weightage: 10,
+        levelDescriptions: {
+            el1: 'Deep integration of user behavior, community patterns, and local traditions into spatial design.',
+            el2: 'Strong understanding of cultural context with minor lacks in design application.',
+            el3: 'Basic insight into cultural context but lacking in-depth understanding.',
+            el4: 'Some recognition of cultural aspects, needs further integration.',
+            el5: "Limited understanding of the site's cultural and social context.",
+            el6: 'No integration of cultural or social context in design.'
+        }
+    },
+    {
+        text: 'Infrastructure & Services',
+        subText: 'Involves analyzing access roads, parking, utilities, water and sewage systems, power lines, service entries, and proximity to essential facilities.',
+        weightage: 10,
+        levelDescriptions: {
+            el1: 'Exhaustive analysis of all access roads, utilities, and proximity to essential sites with innovative service integration.',
+            el2: 'Effective analysis with minor areas needing improvements to infrastructure assimilation.',
+            el3: 'Adequate identification with reasonable integration of infrastructural elements.',
+            el4: 'Basic identification with significant gaps in understanding of the infrastructure.',
+            el5: 'Weak analysis and limited consideration for infrastructure and services.',
+            el6: 'No analysis or integration of infrastructure or services.'
+        }
+    },
+    {
+        text: 'Site Challenges & Constraints',
+        subText: 'Recognizes legal, topographical, or environmental issues such as slope instability, flooding, poor soil conditions, or noise pollution, and how to strategize mitigation measures.',
+        weightage: 20,
+        levelDescriptions: {
+            el1: 'Comprehensive identification and innovative solution to legal, topographical, and environmental constraints.',
+            el2: 'Strong identification of constraints with effective strategies to address them.',
+            el3: 'Reasonable identification with some gaps in addressing constraints.',
+            el4: 'Minimal identification and basic strategies for site challenges.',
+            el5: 'Limited understanding of site constraints with no effective strategies.',
+            el6: 'No recognition or strategies to address site challenges.'
+        }
+    },
+    {
+        text: 'Opportunities & Potentials',
+        subText: 'Highlights beneficial site features like scenic views, natural buffers, potential for passive design, community integration, or future expansion possibilities.',
+        weightage: 20,
+        levelDescriptions: {
+            el1: 'Exceptional highlighting of beneficial site features with strategic integration into design.',
+            el2: 'Strong emphasis on site potentials with minor areas for further exploration.',
+            el3: 'Adequate recognition and integration of site opportunities.',
+            el4: 'Basic attempt to utilise site potentials in design.',
+            el5: 'Limited identification of potential site benefits and opportunities.',
+            el6: 'No recognition or integration of advantageous site features.'
+        }
+    },
+    {
+        text: 'PRESENTATION SKILLS',
+        subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
+        weightage: 10,
+        levelDescriptions: {
+            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
+            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
+            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
+            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
+            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
+            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+        }
+    }
+];
+
 export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
   { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
+  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: siteAnalysisRubric },
   { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: [] },
-  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: [] },
   { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: [] },
 ];
