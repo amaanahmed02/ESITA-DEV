@@ -283,7 +283,7 @@ export default function ManageRubricPage() {
                             </TableCell>
                             <TableCell className="text-center align-middle border-l">{criterion.weightage}%</TableCell>
                             {evaluationLevels.map(level => (
-                                <TableCell key={level.id} className="border-l align-middle text-xs p-3">
+                                <TableCell key={level.id} className="border-l align-top text-xs p-3">
                                     {criterion.levelDescriptions[level.id] || ''}
                                 </TableCell>
                             ))}
