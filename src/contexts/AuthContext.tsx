@@ -2,7 +2,7 @@
 "use client";
 
 import type { User, UserRole } from '@/types';
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { addMockStudent, mockStudents } from '@/data/mock';
 
@@ -94,8 +94,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(false);
   };
 
+  const authContextValue = useMemo(() => ({
+    user,
+    role,
+    isLoading,
+    login,
+    logout,
+    signup
+  }), [user, role, isLoading]);
+
+
   return (
-    <AuthContext.Provider value={{ user, role, isLoading, login, logout, signup }}>
+    <AuthContext.Provider value={authContextValue}>
       {children}
     </AuthContext.Provider>
   );
