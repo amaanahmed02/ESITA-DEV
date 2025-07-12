@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3 } from 'lucide-react';
+import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
@@ -256,11 +256,11 @@ export default function ManageRubricPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="w-[50px] align-middle text-center">Sl.No.</TableHead>
-                        <TableHead className="min-w-[300px] align-middle text-center border-l">Criteria</TableHead>
-                        <TableHead className="w-[100px] text-center align-middle border-l">Weightage</TableHead>
+                        <TableHead className="w-[50px] align-middle text-left">Sl.No.</TableHead>
+                        <TableHead className="min-w-[300px] align-middle text-left border-l">Criteria</TableHead>
+                        <TableHead className="w-[100px] text-left align-middle border-l">Weightage</TableHead>
                         {evaluationLevels.map(level => (
-                            <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
+                            <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top text-left">
                                 <p className="font-bold text-foreground">{level.name}</p>
                                 <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
                             </TableHead>
@@ -272,21 +272,28 @@ export default function ManageRubricPage() {
                     {activity.criteria.length > 0 ? (
                     activity.criteria.map((criterion, index) => (
                         <TableRow key={criterion.id}>
-                            <TableCell className="align-middle text-center">{index + 1}</TableCell>
-                            <TableCell className="font-medium align-middle text-center border-l">
+                            <TableCell className="align-top text-left">{index + 1}</TableCell>
+                            <TableCell className="font-medium align-top text-left border-l">
                                 <p className="font-semibold text-primary">{criterion.text}</p>
                                 {criterion.subText && (
-                                    <p className="text-xs text-muted-foreground mt-2 whitespace-pre-line">{criterion.subText}</p>
+                                    <ul className="mt-2 space-y-1.5">
+                                    {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
+                                        <li key={i} className="flex items-start gap-2">
+                                            <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
+                                            <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
+                                        </li>
+                                    ))}
+                                    </ul>
                                 )}
                             </TableCell>
-                            <TableCell className="text-center align-middle border-l">{criterion.weightage}%</TableCell>
+                            <TableCell className="text-left align-top border-l">{criterion.weightage}%</TableCell>
                             {evaluationLevels.map(level => (
                                 <TableCell key={level.id} className="border-l align-top text-xs p-3">
                                     {criterion.levelDescriptions[level.id] || ''}
                                 </TableCell>
                             ))}
                             {!isRubricLocked && (
-                                <TableCell className="text-center align-middle border-l">
+                                <TableCell className="text-center align-top border-l">
                                     <Button variant="ghost" size="icon" title="Edit Criterion" onClick={() => handleOpenEditForm(criterion)}>
                                         <Edit3 className="h-4 w-4" />
                                     </Button>
@@ -342,5 +349,3 @@ export default function ManageRubricPage() {
     </div>
   );
 }
-
-    
