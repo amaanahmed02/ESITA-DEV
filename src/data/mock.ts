@@ -168,11 +168,14 @@ export let mockActivityStatuses: ActivityStatus[] = [];
 export let mockStudentEvaluations: StudentEvaluation[] = [];
 
 // --- Data Manipulation Functions ---
-export const updateProjectInMock = (updatedProject: Project) => {
-  const projectIndex = mockProjects.findIndex(p => p.id === updatedProject.id);
+export const updateProjectInMock = (projectId: string, updatedActivity: Activity) => {
+  const projectIndex = mockProjects.findIndex(p => p.id === projectId);
   if (projectIndex > -1) {
-    mockProjects[projectIndex] = updatedProject;
-    console.log("Mock project data updated:", mockProjects);
+    const activityIndex = mockProjects[projectIndex].activities.findIndex(a => a.id === updatedActivity.id);
+    if (activityIndex > -1) {
+      mockProjects[projectIndex].activities[activityIndex] = updatedActivity;
+    }
+    console.log("Mock project data updated:", mockProjects[projectIndex]);
   }
 };
 

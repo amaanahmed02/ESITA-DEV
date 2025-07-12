@@ -299,7 +299,12 @@ export default function ProjectDetailPage() {
                     <CardFooter className="flex flex-wrap justify-end gap-2">
                       <Button variant="outline" size="sm" asChild>
                         <Link href={`/dashboard/projects/${projectId}/activities/${activity.id}/evaluation`}>
-                          <BookOpen className="mr-2 h-4 w-4" /> Manage Rubric
+                          <BookOpen className="mr-2 h-4 w-4" /> View Rubric
+                        </Link>
+                      </Button>
+                      <Button variant="default" size="sm" asChild>
+                        <Link href={`/dashboard/projects/${projectId}/activities/${activity.id}/rubric`}>
+                          <Edit3 className="mr-2 h-4 w-4" /> Manage Rubric
                         </Link>
                       </Button>
                        <Button variant="outline" size="sm" onClick={() => setActivityToEdit(activity)}>
