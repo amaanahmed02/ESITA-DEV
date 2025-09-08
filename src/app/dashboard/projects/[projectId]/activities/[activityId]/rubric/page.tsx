@@ -12,12 +12,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle } from 'lucide-react';
+import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 
 interface CriteriaFormProps {
@@ -34,6 +35,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
     text: existingCriteria?.text || '',
     subText: existingCriteria?.subText || '',
     weightage: existingCriteria?.weightage || 0,
+    bloomsLevel: existingCriteria?.bloomsLevel || '',
     levelDescriptions: existingCriteria?.levelDescriptions || {},
   });
   const { toast } = useToast();
@@ -43,7 +45,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
       setFormData(JSON.parse(JSON.stringify(existingCriteria)));
     } else {
       setFormData({
-        id: `c${Date.now()}`, text: '', subText: '', weightage: 0, levelDescriptions: {},
+        id: `c${Date.now()}`, text: '', subText: '', weightage: 0, bloomsLevel: '', levelDescriptions: {},
       });
     }
   }, [existingCriteria, open]);
@@ -98,20 +100,26 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
         </DialogHeader>
         <ScrollArea className="flex-grow px-6">
             <form id="criteria-form" onSubmit={handleSubmit} className="space-y-4 py-4 pr-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="md:col-span-2 space-y-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
                     <Label htmlFor="criteriaText">Criterion Text</Label>
                     <Input id="criteriaText" value={formData.text} onChange={(e) => handleFieldChange('text', e.target.value)} placeholder="e.g., Clarity of Presentation" className="bg-white dark:bg-gray-950" />
                   </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
-                    <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-white dark:bg-gray-950" />
+                   <div className="space-y-1">
+                    <Label htmlFor="bloomsLevel">Bloom's Taxonomy Level</Label>
+                    <Input id="bloomsLevel" value={formData.bloomsLevel || ''} onChange={(e) => handleFieldChange('bloomsLevel', e.target.value)} placeholder="e.g., Analyzing" className="bg-white dark:bg-gray-950" />
                   </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="subText">Sub-Text (Bullet points, one per line)</Label>
-                  <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={4} className="bg-white dark:bg-gray-950" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                   <div className="space-y-1 md:col-span-1">
+                    <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
+                    <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-white dark:bg-gray-950" />
+                  </div>
+                  <div className="md:col-span-2 space-y-1">
+                    <Label htmlFor="subText">Sub-Text (Bullet points, one per line)</Label>
+                    <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={3} className="bg-white dark:bg-gray-950" />
+                  </div>
                 </div>
 
                 <div className="space-y-2 pt-4">
@@ -258,7 +266,7 @@ export default function ManageRubricPage() {
                     <TableRow>
                         <TableHead className="w-[50px] align-middle text-left">Sl.No.</TableHead>
                         <TableHead className="min-w-[300px] align-middle text-left border-l">Criteria</TableHead>
-                        <TableHead className="w-[100px] text-left align-middle border-l">Weightage</TableHead>
+                        <TableHead className="w-[200px] text-left align-middle border-l">Details</TableHead>
                         {evaluationLevels.map(level => (
                             <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top text-left">
                                 <p className="font-bold text-foreground">{level.name}</p>
@@ -286,7 +294,15 @@ export default function ManageRubricPage() {
                                     </ul>
                                 )}
                             </TableCell>
-                            <TableCell className="text-left align-top border-l">{criterion.weightage}%</TableCell>
+                            <TableCell className="text-left align-top border-l space-y-2">
+                                <div className="font-semibold">{criterion.weightage}% <span className="font-normal text-muted-foreground">Weightage</span></div>
+                                {criterion.bloomsLevel && (
+                                  <Badge variant="secondary" className="whitespace-nowrap">
+                                    <BrainCircuit className="mr-1.5 h-3 w-3"/>
+                                    {criterion.bloomsLevel}
+                                  </Badge>
+                                )}
+                            </TableCell>
                             {evaluationLevels.map(level => (
                                 <TableCell key={level.id} className="border-l align-top text-xs p-3">
                                     {criterion.levelDescriptions[level.id] || ''}
@@ -349,3 +365,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    
