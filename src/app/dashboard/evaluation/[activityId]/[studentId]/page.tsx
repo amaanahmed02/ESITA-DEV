@@ -11,10 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Save, UserCircle, Calculator } from 'lucide-react';
+import { Save, UserCircle, Calculator, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 const MAX_SCORE_PER_CRITERIA = Math.max(...evaluationLevels.map(l => l.score));
 
@@ -154,7 +154,7 @@ export default function StudentEvaluationPage() {
           <div className="flex justify-between items-start">
             <div>
               <CardTitle className="text-2xl font-headline text-primary">Evaluating: {activity.name}</CardTitle>
-              <CardDescription>Fill out the rubric for the selected student. The score will be calculated automatically.</CardDescription>
+              <CardDescription>Click on a cell in each row to assign a rating. The score will be calculated automatically.</CardDescription>
             </div>
             <div className="text-right p-3 rounded-lg border bg-muted min-w-[250px]">
                 <div className="flex items-center gap-2 mb-2">
@@ -179,29 +179,46 @@ export default function StudentEvaluationPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Criteria</TableHead>
+                  <TableHead className="min-w-[300px] align-middle border-r text-center">Criteria</TableHead>
                   {evaluationLevels.map(level => (
-                    <TableHead key={level.id} className="text-center">{level.name}</TableHead>
+                    <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
+                      <p className="font-bold text-foreground">{level.name}</p>
+                      <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
+                    </TableHead>
                   ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {activity.criteria.map(criterion => (
-                    <TableRow key={criterion.id}>
-                        <TableCell className="font-medium w-[250px]">{criterion.text} <span className="text-muted-foreground text-xs">({criterion.weightage}%)</span></TableCell>
-                        {evaluationLevels.map(level => (
-                            <TableCell key={level.id} className="text-center">
-                                <RadioGroup 
-                                    onValueChange={(value) => handleEvaluationChange(criterion.id, value as EvaluationLevelId)}
-                                    value={evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId}
-                                    className="inline-grid"
-                                >
-                                    <RadioGroupItem value={level.id} id={`${criterion.id}-${level.id}`} />
-                                </RadioGroup>
+                {activity.criteria.map(criterion => {
+                    const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
+                    return (
+                        <TableRow key={criterion.id}>
+                            <TableCell className="font-medium align-middle border-r">
+                                <p className="font-semibold text-primary">{criterion.text}</p>
+                                <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
+                                {criterion.subText && (
+                                    <p className="text-xs text-muted-foreground mt-2 whitespace-pre-line">{criterion.subText}</p>
+                                )}
                             </TableCell>
-                        ))}
-                    </TableRow>
-                ))}
+                            {evaluationLevels.map(level => (
+                                <TableCell key={level.id} className="border-l align-top text-xs p-0">
+                                   <button 
+                                        onClick={() => handleEvaluationChange(criterion.id, level.id)} 
+                                        className={cn(
+                                            "w-full h-full p-3 text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150",
+                                            selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
+                                        )}
+                                    >
+                                        <div className="flex justify-between items-start">
+                                            <p>{criterion.levelDescriptions[level.id] || ''}</p>
+                                            {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
+                                        </div>
+                                   </button>
+                                </TableCell>
+                            ))}
+                        </TableRow>
+                    );
+                })}
               </TableBody>
             </Table>
           </div>
