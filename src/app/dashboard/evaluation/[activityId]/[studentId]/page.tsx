@@ -57,9 +57,15 @@ export default function StudentEvaluationPage() {
   const totalScore = useMemo(() => {
     if (!activity || !evaluation.criteriaEvaluations) return 0;
     
+    // The calculation only runs if all criteria have been evaluated
+    if (evaluation.criteriaEvaluations.length < activity.criteria.length) {
+        return 0;
+    }
+
     const calculatedScore = activity.criteria.reduce((total, criterion) => {
         const critEval = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id);
         if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
+            // Normalize the score (0-5) to a value out of 1, then multiply by weightage
             const weightedScore = (critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage;
             return total + weightedScore;
         }
@@ -70,6 +76,7 @@ export default function StudentEvaluationPage() {
   }, [activity, evaluation.criteriaEvaluations]);
 
   useEffect(() => {
+    // This effect ensures the totalScore in the state is always in sync with the calculated one.
     setEvaluation(prev => ({...prev, totalScore: totalScore }));
   }, [totalScore]);
 
@@ -119,7 +126,7 @@ export default function StudentEvaluationPage() {
         activityId: activity.id,
         criteriaEvaluations: evaluation.criteriaEvaluations,
         overallComment: evaluation.overallComment,
-        totalScore: evaluation.totalScore,
+        totalScore: evaluation.totalScore, // Save the final calculated score
         evaluatorId: user?.id,
     }, status);
 
