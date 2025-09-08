@@ -209,7 +209,7 @@ export default function StudentEvaluationPage() {
                                             selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
                                         )}
                                     >
-                                        <div className="flex justify-between items-start">
+                                        <div className="flex justify-between items-start h-full">
                                             <p>{criterion.levelDescriptions[level.id] || ''}</p>
                                             {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
                                         </div>
