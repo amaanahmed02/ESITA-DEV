@@ -88,9 +88,9 @@ export interface ActivityStatus {
 export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     {
         text: 'Case Relevance',
-        subText: 'Appropriateness of selected case(s) to studio theme.\n- Typology and scale match.\n- Cultural/contextual similarity.',
+        subText: '- Appropriateness of selected case(s) to studio theme.\n- Typology and scale match.\n- Cultural/contextual similarity.',
         weightage: 20,
-        bloomsLevel: 'Remembering',
+        bloomsLevel: 'Remember / Understand',
         levelDescriptions: {
             el1: 'Case selection is exemplary, directly aligning with the studio theme and typology; demonstrates originality and strong contextual match.',
             el2: 'Case selected aligns well with studio needs, with only minor issues; shows thoughtful choice and creativity.',
@@ -104,7 +104,7 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'Analytical Depth',
         subText: '- Form and spatial analysis.\n- Material and construction systems.\n- Cultural and functional performance.',
         weightage: 45,
-        bloomsLevel: 'Understanding',
+        bloomsLevel: 'Analyze / Evaluate',
         levelDescriptions: {
             el1: 'Analysis is comprehensive and insightful, covering form, space, materials, construction, and performance in depth; demonstrates critical thinking.',
             el2: 'Analysis is strong with developed understanding; a few areas could benefit from deeper exploration.',
@@ -118,23 +118,23 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'Comparative Reflection',
         subText: "- Relevance to student's design.\n- Application of lessons learned.\n- Critical reflection.",
         weightage: 20,
-        bloomsLevel: 'Applying',
+        bloomsLevel: 'Apply / Evaluate',
         levelDescriptions: {
             el1: 'Connections between case study and personal design are exceptional; reflections are innovative, deeply critical, and clearly influence design thinking.',
             el2: 'Strong linkage drawn between case study insights and design; meaningful connections, with only minor areas to strengthen.',
             el3: 'Reflection is adequate; personal design intentions are addressed with some relevant links.',
-            el4: 'Reflection exists but lacks depth; connections to design are basic or mechanical.',
+            el4: 'Reflection exists but lacks depth, connections to design are basic or mechanical.',
             el5: 'Reflection is weak, with unclear or forced connections to design intentions.',
             el6: 'No reflection or irrelevant to design; no attempt to link learning to personal work.'
         }
     },
     {
         text: 'Presentation Skills',
-        subText: '- Clarity & Hierarchy of Information.\n- Graphic Representation & Visual Appeal.\n- Verbal & Written Communication.\n- Technical Drawings & Documentation.',
+        subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
         weightage: 15,
-        bloomsLevel: 'Creating',
+        bloomsLevel: 'Understand / Create / Apply',
         levelDescriptions: {
-            el1: 'Presentation is professional, polished, and highly engaging; information flows logically, visuals are compelling, drawings precise, and communication confident.',
+            el1: 'Presentation is professional, polished, and highly engaging, information flows logically, visuals are compelling, drawings precise, and communication confident.',
             el2: 'Presentation is clear and effective, with strong visuals and documentation; only small refinements needed.',
             el3: 'Presentation communicates essentials but lacks polish; structure, visuals, or articulation need improvement.',
             el4: 'Presentation covers minimum requirements but struggles with clarity, completeness, or audience engagement.',
