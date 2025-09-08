@@ -10,8 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Save, UserCircle, Calculator, Check } from 'lucide-react';
+import { Save, UserCircle, Calculator, Check, Circle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
@@ -57,7 +56,6 @@ export default function StudentEvaluationPage() {
   const totalScore = useMemo(() => {
     if (!activity || !evaluation.criteriaEvaluations) return 0;
     
-    // The calculation only runs if all criteria have been evaluated
     if (evaluation.criteriaEvaluations.length < activity.criteria.length) {
         return 0;
     }
@@ -65,7 +63,6 @@ export default function StudentEvaluationPage() {
     const calculatedScore = activity.criteria.reduce((total, criterion) => {
         const critEval = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id);
         if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
-            // Normalize the score (0-5) to a value out of 1, then multiply by weightage
             const weightedScore = (critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage;
             return total + weightedScore;
         }
@@ -76,7 +73,6 @@ export default function StudentEvaluationPage() {
   }, [activity, evaluation.criteriaEvaluations]);
 
   useEffect(() => {
-    // This effect ensures the totalScore in the state is always in sync with the calculated one.
     setEvaluation(prev => ({...prev, totalScore: totalScore }));
   }, [totalScore]);
 
@@ -126,7 +122,7 @@ export default function StudentEvaluationPage() {
         activityId: activity.id,
         criteriaEvaluations: evaluation.criteriaEvaluations,
         overallComment: evaluation.overallComment,
-        totalScore: evaluation.totalScore, // Save the final calculated score
+        totalScore: evaluation.totalScore, 
         evaluatorId: user?.id,
     }, status);
 
@@ -176,49 +172,53 @@ export default function StudentEvaluationPage() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="min-w-[300px] align-middle border-r text-center">Criteria</TableHead>
-                  {evaluationLevels.map(level => (
-                    <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
-                      <p className="font-bold text-foreground">{level.name}</p>
-                      <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {activity.criteria.map(criterion => {
-                    const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
-                    return (
-                        <TableRow key={criterion.id}>
-                            <TableCell className="font-medium align-top border-r">
-                                <p className="font-semibold text-primary">{criterion.text}</p>
-                                <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
-                                {criterion.subText && (
-                                    <p className="text-xs text-muted-foreground mt-2 whitespace-pre-line">{criterion.subText}</p>
-                                )}
-                            </TableCell>
-                            {evaluationLevels.map(level => (
-                                <TableCell key={level.id} className="border-l align-top text-xs p-0">
-                                   <button 
-                                        onClick={() => handleEvaluationChange(criterion.id, level.id)} 
-                                        className={cn(
-                                            "w-full h-full p-3 flex justify-between items-start text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150",
-                                            selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
-                                        )}
-                                    >
-                                        <p>{criterion.levelDescriptions[level.id] || ''}</p>
-                                        {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
-                                   </button>
-                                </TableCell>
-                            ))}
-                        </TableRow>
-                    );
-                })}
-              </TableBody>
-            </Table>
+            <div className="grid" style={{ gridTemplateColumns: 'minmax(300px, 1fr) repeat(6, minmax(250px, 1fr))' }}>
+              {/* Grid Header */}
+              <div className="p-3 font-bold border-b border-r">Criteria</div>
+              {evaluationLevels.map(level => (
+                <div key={level.id} className="p-3 border-b border-l">
+                  <p className="font-bold text-foreground">{level.name}</p>
+                  <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
+                </div>
+              ))}
+              
+              {/* Grid Body */}
+              {activity.criteria.map(criterion => {
+                const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
+                return (
+                  <React.Fragment key={criterion.id}>
+                    <div className="p-3 border-r border-t">
+                      <p className="font-semibold text-primary">{criterion.text}</p>
+                      <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
+                      {criterion.subText && (
+                        <ul className="mt-2 space-y-1.5">
+                          {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
+                              <li key={i} className="flex items-start gap-2">
+                                  <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
+                                  <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
+                              </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    {evaluationLevels.map(level => (
+                      <div key={level.id} className="border-l border-t">
+                         <button 
+                              onClick={() => handleEvaluationChange(criterion.id, level.id)} 
+                              className={cn(
+                                  "w-full h-full p-3 flex justify-between items-start text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150 text-xs",
+                                  selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
+                              )}
+                          >
+                              <p>{criterion.levelDescriptions[level.id] || ''}</p>
+                              {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
+                         </button>
+                      </div>
+                    ))}
+                  </React.Fragment>
+                );
+              })}
+            </div>
           </div>
           
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -255,5 +255,4 @@ export default function StudentEvaluationPage() {
       </Card>
     </div>
   );
-
-    
+}
