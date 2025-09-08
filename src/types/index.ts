@@ -224,12 +224,12 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         subText: "The process of surveying a site's location, orientation, boundaries, topography, vegetation, water bodies, circulation paths, built structures, and open spaces to develop a layered understanding of the site's physical character.",
         weightage: 20,
         levelDescriptions: {
-            el1: "Comprehensive analysis of the site's location, including orientation, boundaries, topography, vegetation, water bodies, circulation paths, built structures, and open spaces.",
-            el2: 'Detailed analysis with minor gaps in documentation of geographical and physical features.',
-            el3: 'Covers most aspects of site documentation but lacks depth in certain areas.',
-            el4: 'Basic understanding with adequate but limited documentation.',
-            el5: 'Minimal understanding with incomplete documentation of site features.',
-            el6: 'Negligible analysis and documentation of site characteristics.'
+            el1: "Comprehensive documentation of topography, vegetation, circulation, and boundaries with layered clarity.",
+            el2: 'Detailed documentation with only minor gaps.',
+            el3: 'Adequate coverage of site features but lacks depth.',
+            el4: 'Basic attempt at documentation with significant gaps.',
+            el5: 'Limited or incomplete site documentation.',
+            el6: 'No documentation or not submitted.'
         }
     },
     {
@@ -237,12 +237,12 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         subText: 'Involves the study and analysis of sun paths, wind directions, rainfall, humidity, natural drainage, and vegetation to optimize design for natural ventilation, daylighting, shading, and thermal comfort.',
         weightage: 10,
         levelDescriptions: {
-            el1: 'Thorough study and optimization of sun paths, wind directions, rainfall, humidity, and natural drainage for optimal design.',
-            el2: 'Strong analysis but with minor areas for improvement in environmental response.',
-            el3: 'Adequate study with moderate consideration of climatic factors.',
-            el4: 'Basic attempt to incorporate climatic factors in design, needs more depth.',
-            el5: 'Insufficient analysis of climatic and environmental conditions.',
-            el6: 'No consideration of climatic or environmental factors in design.'
+            el1: 'Thorough analysis of sun, wind, rainfall, and natural systems, optimized for design.',
+            el2: 'Strong analysis with minor areas needing improvement.',
+            el3: 'Adequate study but lacks depth in environmental response.',
+            el4: 'Basic attempt with limited application of climate factors.',
+            el5: 'Insufficient or superficial consideration of climate factors.',
+            el6: 'No consideration of climate/environmental response.'
         }
     },
     {
@@ -250,12 +250,12 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         subText: 'Encompasses understanding user behavior, community patterns, local traditions, daily rhythms, and other culturally significant features that can influence design use and spatial hierarchy.',
         weightage: 10,
         levelDescriptions: {
-            el1: 'Deep integration of user behavior, community patterns, and local traditions into spatial design.',
-            el2: 'Strong understanding of cultural context with minor lacks in design application.',
-            el3: 'Basic insight into cultural context but lacking in-depth understanding.',
-            el4: 'Some recognition of cultural aspects, needs further integration.',
-            el5: "Limited understanding of the site's cultural and social context.",
-            el6: 'No integration of cultural or social context in design.'
+            el1: 'Deep integration of cultural, social, and community factors into design.',
+            el2: 'Strong awareness of cultural context with minor gaps in application.',
+            el3: 'Basic understanding of cultural context; limited integration.',
+            el4: 'Minimal recognition of cultural/social aspects.',
+            el5: 'Limited awareness of cultural/social context.',
+            el6: 'No integration of cultural/social context.'
         }
     },
     {
@@ -263,12 +263,12 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         subText: 'Involves analyzing access roads, parking, utilities, water and sewage systems, power lines, service entries, and proximity to essential facilities.',
         weightage: 10,
         levelDescriptions: {
-            el1: 'Exhaustive analysis of all access roads, utilities, and proximity to essential sites with innovative service integration.',
-            el2: 'Effective analysis with minor areas needing improvements to infrastructure assimilation.',
-            el3: 'Adequate identification with reasonable integration of infrastructural elements.',
-            el4: 'Basic identification with significant gaps in understanding of the infrastructure.',
-            el5: 'Weak analysis and limited consideration for infrastructure and services.',
-            el6: 'No analysis or integration of infrastructure or services.'
+            el1: 'Comprehensive and innovative analysis of site infrastructure and services.',
+            el2: 'Effective analysis with only minor gaps.',
+            el3: 'Adequate coverage of infrastructure; some aspects missing.',
+            el4: 'Basic identification with major gaps.',
+            el5: 'Weak analysis of infrastructure with limited understanding.',
+            el6: 'No analysis of infrastructure or not submitted.'
         }
     },
     {
@@ -276,12 +276,12 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         subText: 'Recognizes legal, topographical, or environmental issues such as slope instability, flooding, poor soil conditions, or noise pollution, and how to strategize mitigation measures.',
         weightage: 20,
         levelDescriptions: {
-            el1: 'Comprehensive identification and innovative solution to legal, topographical, and environmental constraints.',
-            el2: 'Strong identification of constraints with effective strategies to address them.',
-            el3: 'Reasonable identification with some gaps in addressing constraints.',
-            el4: 'Minimal identification and basic strategies for site challenges.',
-            el5: 'Limited understanding of site constraints with no effective strategies.',
-            el6: 'No recognition or strategies to address site challenges.'
+            el1: 'Comprehensive identification and innovative strategies for constraints.',
+            el2: 'Strong identification of constraints with effective mitigation strategies.',
+            el3: 'Reasonable identification but partial solutions.',
+            el4: 'Basic identification of challenges; minimal strategies.',
+            el5: 'Limited recognition of constraints; weak strategies.',
+            el6: 'No identification or strategies for challenges.'
         }
     },
     {
@@ -289,12 +289,12 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         subText: 'Highlights beneficial site features like scenic views, natural buffers, potential for passive design, community integration, or future expansion possibilities.',
         weightage: 20,
         levelDescriptions: {
-            el1: 'Exceptional highlighting of beneficial site features with strategic integration into design.',
-            el2: 'Strong emphasis on site potentials with minor areas for further exploration.',
-            el3: 'Adequate recognition and integration of site opportunities.',
-            el4: 'Basic attempt to utilise site potentials in design.',
-            el5: 'Limited identification of potential site benefits and opportunities.',
-            el6: 'No recognition or integration of advantageous site features.'
+            el1: 'Exceptional recognition of site potentials with creative integration into design.',
+            el2: 'Strong recognition of potentials with minor refinement needed.',
+            el3: 'Adequate recognition but lacks innovative integration.',
+            el4: 'Basic attempt to note site potentials; limited use.',
+            el5: 'Limited identification of site potentials.',
+            el6: 'No recognition or integration of site opportunities.'
         }
     },
     {
@@ -302,12 +302,12 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
         weightage: 10,
         levelDescriptions: {
-            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
-            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
-            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
-            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
-            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
-            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+            el1: 'Presentation is professional, clear, and engaging, visuals, drawings, and communication precise and confident.',
+            el2: 'Presentation is strong overall with minor refinements needed.',
+            el3: 'Presentation communicates essentials but lacks polish and engagement.',
+            el4: 'Meets basic requirements but struggles with clarity and coherence.',
+            el5: 'Presentation incomplete or unclear in multiple areas.',
+            el6: 'Presentation incoherent, absent, or fails to communicate intent.'
         }
     }
 ];
