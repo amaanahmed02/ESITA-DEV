@@ -88,12 +88,12 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Appropriateness of selected case(s) to studio theme.\n- Typology and scale match.\n- Cultural/contextual similarity.',
         weightage: 20,
         levelDescriptions: {
-            el1: 'Selection is exemplary and perfectly aligns with the studio theme. Demonstrates a unique and innovative approach in case selection.',
-            el2: 'Case selection is strong, with only minor alignment issues. Shows creativity in aligning the case with the studio theme.',
-            el3: 'Case selection aligns well, needing only minor improvements to fully meet theme requirements.',
-            el4: 'Basic requirements are met and there is potential for refinement in alignment to the studio theme.',
-            el5: 'Understanding of the theme is evident, but lacks consistent alignment. Displays typical choices without innovative thinking.',
-            el6: 'Selection fails to align with the theme or is not submitted, lacking creativity and depth.'
+            el1: 'Case selection is exemplary, directly aligning with the studio theme and typology; demonstrates originality and strong contextual match.',
+            el2: 'Case selected aligns well with studio needs, with only minor issues; shows thoughtful choice and creativity.',
+            el3: 'Case is relevant overall, though improvements in scale, theme, or context would strengthen alignment.',
+            el4: 'Case meets minimum requirements but feels generic or loosely tied to studio objectives.',
+            el5: 'Selection shows weak understanding of theme; choices feel conventional and lack innovation.',
+            el6: 'Case irrelevant to studio theme or not submitted; no evidence of thoughtful selection.'
         }
     },
     {
@@ -101,12 +101,12 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Form and spatial analysis.\n- Material and construction systems.\n- Cultural and functional performance.',
         weightage: 45,
         levelDescriptions: {
-            el1: 'Demonstrates a deep and comprehensive analysis, reflecting broad and insightful understanding of architectural concepts. Engages with complex ideas critically.',
-            el2: 'Analysis is robust, with minor areas needing further depth to fully exploit insights. Shows a developed understanding with critical engagement.',
-            el3: 'Provides a substantial analysis, although some areas need further exploration. Utilizes theory and practice adequately.',
-            el4: 'Basic analysis present, fulfilling more than half of the stated outcomes. Needs deeper engagement with the concepts.',
-            el5: 'Analysis is limited, demonstrating only a surface understanding of concepts. Greater depth and insight are needed.',
-            el6: 'Little to no analysis present, showing limited or no understanding of architectural principles.'
+            el1: 'Analysis is comprehensive and insightful, covering form, space, materials, construction, and performance in depth; demonstrates critical thinking.',
+            el2: 'Analysis is strong with developed understanding; a few areas could benefit from deeper exploration.',
+            el3: 'Analysis covers major aspects and shows understanding, but engagement with theory and practice is limited.',
+            el4: 'Analysis fulfills basic expectations but remains surface-level; significant depth is missing.',
+            el5: 'Analysis is minimal, showing only partial or fragmented understanding of concepts.',
+            el6: 'No meaningful analysis; demonstrates little or no grasp of architectural principles.'
         }
     },
     {
@@ -114,12 +114,12 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         subText: "- Relevance to student's design.\n- Application of lessons learned.\n- Critical reflection.",
         weightage: 20,
         levelDescriptions: {
-            el1: 'Exceptional in linking insights from cases to personal design intentions, demonstrating innovative thinking.',
-            el2: 'Strong linkage that provides meaningful connections with minor areas for improvement. Reflects on personal design intentions effectively.',
-            el3: 'Good linkage, substantial areas for improvement, but connections are generally clear and relevant.',
-            el4: 'Basic connections drawn, majority direct or apparent, meeting minimum reflection requirements.',
-            el5: 'Limited and often unclear attempts to connect insights to design intentions, minimal reflective depth.',
-            el6: 'Provides no or very poor linkage to design intentions; lacks insight and reflective thought.'
+            el1: 'Connections between case study and personal design are exceptional; reflections are innovative, deeply critical, and clearly influence design thinking.',
+            el2: 'Strong linkage drawn between case study insights and design; meaningful connections, with only minor areas to strengthen.',
+            el3: 'Reflection is adequate; personal design intentions are addressed with some relevant links.',
+            el4: 'Reflection exists but lacks depth; connections to design are basic or mechanical.',
+            el5: 'Reflection is weak, with unclear or forced connections to design intentions.',
+            el6: 'No reflection or irrelevant to design; no attempt to link learning to personal work.'
         }
     },
     {
@@ -127,12 +127,12 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Clarity & Hierarchy of Information.\n- Graphic Representation & Visual Appeal.\n- Verbal & Written Communication.\n- Technical Drawings & Documentation.',
         weightage: 15,
         levelDescriptions: {
-            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
-            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
-            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
-            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
-            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
-            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+            el1: 'Presentation is professional, polished, and highly engaging; information flows logically, visuals are compelling, drawings precise, and communication confident.',
+            el2: 'Presentation is clear and effective, with strong visuals and documentation; only small refinements needed.',
+            el3: 'Presentation communicates essentials but lacks polish; structure, visuals, or articulation need improvement.',
+            el4: 'Presentation covers minimum requirements but struggles with clarity, completeness, or audience engagement.',
+            el5: 'Presentation is unclear or incomplete in multiple areas, making it hard to follow.',
+            el6: 'Presentation incoherent, absent, or fails to communicate intent effectively.'
         }
     }
 ];
