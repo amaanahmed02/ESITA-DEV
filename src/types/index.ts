@@ -143,12 +143,12 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Site orientation and shape\n- Natural features and landscaping\n- Spatial relationships of surrounding context',
         weightage: 15,
         levelDescriptions: {
-            el1: 'Complete integration with surrounding context, innovative design that maximizes use of space',
-            el2: 'Appropriately considers the surrounding context, coherent layout with minimal improvements needed',
-            el3: 'Considers context, layout is logically organised but with room for enhancement',
-            el4: 'Basic understanding of context, layout lacks coherence, needs significant modification',
-            el5: 'Limited understanding of site context, layout is confusing and lacks purpose',
-            el6: 'Fails to consider site context, disorganised layout'
+            el1: 'Layout responds seamlessly to orientation, shape, and surroundings. Natural features are used creatively, producing a context-sensitive and well-balanced design.',
+            el2: 'Layout reflects strong understanding of site context with logical organization; only minor refinements needed.',
+            el3: 'Layout considers context reasonably, but relationships between site and built form feel generic.',
+            el4: 'Layout addresses context in a basic way; coherence is weak and major reworking is required.',
+            el5: 'Limited understanding of context; design feels disconnected and confusing.',
+            el6: 'Context ignored; layout is incoherent, arbitrary, or missing.'
         }
     },
     {
@@ -156,12 +156,12 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Road network hierarchy\n- Site access & drop-off zones\n- Parking layout\n- Horizontal & vertical building circulation\n- Universal accessibility',
         weightage: 20,
         levelDescriptions: {
-            el1: 'Seamless and intuitive, promotes accessibility and user-flow',
-            el2: 'Good connectivity with minor adjustments needed for better accessibility',
-            el3: 'Solid understanding of circulation but changes needed for improved connectivity',
-            el4: 'Meets basic criteria but requires rethinking of circulation patterns',
-            el5: 'Poor connectivity, lacks consideration of user-flow or access',
-            el6: 'Inadequate connectivity and circulation, fails to cater to user needs'
+            el1: 'Circulation flows intuitively, with clear hierarchy and seamless accessibility across all levels; supports comfort and wayfinding.',
+            el2: 'Circulation and connectivity are logical with good accessibility; minor adjustments needed for efficiency.',
+            el3: 'Circulation is functional but has inefficiencies; accessibility addressed partly.',
+            el4: 'Circulation is clumsy but minimally works; accessibility or flow is weakly handled.',
+            el5: 'Poor connectivity with noticeable barriers; user flow is disrupted.',
+            el6: 'Circulation absent, ineffective, or disregards accessibility.'
         }
     },
     {
@@ -169,12 +169,12 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Water supply & stormwater drainage\n- Wastewater and solid waste management\n- Electrical systems, HVAC layout\n- Fire safety measures\n- Service entry/exit and back-of-house logic',
         weightage: 20,
         levelDescriptions: {
-            el1: 'Highly efficient, environmentally sustainable, and well-integrated services',
-            el2: 'Integrated services with minor areas for improvement in sustainability',
-            el3: 'Services adequately integrated, but efficiency lacks',
-            el4: 'Basic integration of services, needs major efficiency improvements',
-            el5: 'Poor integration, services do not support infrastructure needs',
-            el6: 'Services and infrastructure poorly considered or absent'
+            el1: 'Services are efficiently integrated, sustainable, and enhance the overall design (water, waste, electrical, HVAC, fire safety all logically coordinated).',
+            el2: 'Services are well-planned and integrated; improvements possible in sustainability or coordination.',
+            el3: 'Services are present and functional but lack depth in efficiency or optimization.',
+            el4: 'Services exist but are fragmented or inconsistently applied.',
+            el5: 'Services are weakly planned; infrastructure gaps are obvious.',
+            el6: 'Services absent or irrelevant to design needs.'
         }
     },
     {
@@ -182,12 +182,12 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Restaurant & kitchen areas\n- Guest accommodations / residential quarters\n- Convention halls, exhibition halls\n- Office & storage spaces\n- Signage systems',
         weightage: 20,
         levelDescriptions: {
-            el1: 'Exceptionally well-zoned, optimises functionality and user experience',
-            el2: 'Effective zoning with minor improvements possible',
-            el3: 'Zoning largely effective but lacks optimisation',
-            el4: 'Meets basic zoning requirements but needs reconsideration',
-            el5: 'Zoning is ineffective, impacts functionality negatively',
-            el6: 'Zoning criteria not met, no logical organisation'
+            el1: 'Zoning is exemplary, creating functional, user-friendly, and well-related spaces that maximize usability.',
+            el2: 'Zoning is effective, with functions logically arranged and mostly efficient.',
+            el3: 'Zoning works but misses chances to optimize flow or relationships.',
+            el4: 'Zoning barely meets minimum requirements; feels forced or awkward.',
+            el5: 'Zoning undermines usability and negatively impacts function.',
+            el6: 'No zoning logic; spaces appear random or missing.'
         }
     },
     {
@@ -195,12 +195,12 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Structural grid layout (esp. for large spans)\n- Modularity and span considerations\n- Building footprint & height patterns',
         weightage: 15,
         levelDescriptions: {
-            el1: 'Structural creativity with innovative spatial organisation',
-            el2: 'Strong planning with minor structural issues',
-            el3: 'Spatial planning is solid but lacks impactful structure',
-            el4: 'Basic structural understanding but needs significant spatial improvements',
-            el5: 'Minimal structural innovation and spatial coherence',
-            el6: 'Lacks structural understanding and spatial planning'
+            el1: 'Structural system is creative, modular, and efficient, spatial planning enhances usability and provides strong experiential quality.',
+            el2: 'Structural and spatial planning are solid, functional, and refined, requiring only minor adjustments.',
+            el3: 'Structural grid and planning are adequate but conventional; lacks creativity.',
+            el4: 'Planning reflects basic structural understanding but requires major improvements.',
+            el5: 'Minimal structural clarity; spatial organization weak or inconsistent.',
+            el6: 'No structural or spatial logic; design incoherent.'
         }
     },
     {
@@ -208,12 +208,12 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Clarity & Hierarchy of Information.\n- Graphic Representation & Visual Appeal.\n- Verbal & Written Communication.\n- Technical Drawings & Documentation.',
         weightage: 10,
         levelDescriptions: {
-            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
-            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
-            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
-            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
-            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
-            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+            el1: 'Presentation is professional, polished, and engaging; visuals are compelling, drawings precise, communication clear and confident.',
+            el2: 'Presentation is clear and well-structured, with effective visuals and communication; only small refinements needed.',
+            el3: 'Presentation communicates essentials but lacks polish; visuals or articulation need improvement.',
+            el4: 'Presentation covers basics but is weak in clarity, completeness, or audience engagement.',
+            el5: 'Presentation is unclear or incomplete in multiple areas, making design hard to follow.',
+            el6: 'Presentation absent, incoherent, or fails to communicate design intent.'
         }
     }
 ];
