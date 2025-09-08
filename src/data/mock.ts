@@ -1,6 +1,6 @@
 
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria } from '@/types';
-import { evaluationLevels, dataCollectionRubric, predefinedActivityTemplates } from '@/types';
+import { evaluationLevels, dataCollectionRubric, predefinedActivityTemplates, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric } from '@/types';
 
 export const exampleAdminUser: User = {
   id: 'admin-001',
