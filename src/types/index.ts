@@ -85,58 +85,58 @@ export interface ActivityStatus {
 }
 
 export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
-    {
-        text: 'Case Relevance',
-        subText: '- Appropriateness of selected case(s) to studio theme.\n- Typology and scale match.\n- Cultural/contextual similarity.',
-        weightage: 20,
-        levelDescriptions: {
-            el1: 'Case selection is exemplary, directly aligning with the studio theme and typology; demonstrates originality and strong contextual match.',
-            el2: 'Case selected aligns well with studio needs, with only minor issues; shows thoughtful choice and creativity.',
-            el3: 'Case is relevant overall, though improvements in scale, theme, or context would strengthen alignment.',
-            el4: 'Case meets minimum requirements but feels generic or loosely tied to studio objectives.',
-            el5: 'Selection shows weak understanding of theme; choices feel conventional and lack innovation.',
-            el6: 'Case irrelevant to studio theme or not submitted; no evidence of thoughtful selection.'
-        }
-    },
-    {
-        text: 'Analytical Depth',
-        subText: '- Form and spatial analysis.\n- Material and construction systems.\n- Cultural and functional performance.',
-        weightage: 45,
-        levelDescriptions: {
-            el1: 'Analysis is comprehensive and insightful, covering form, space, materials, construction, and performance in depth; demonstrates critical thinking.',
-            el2: 'Analysis is strong with developed understanding; a few areas could benefit from deeper exploration.',
-            el3: 'Analysis covers major aspects and shows understanding, but engagement with theory and practice is limited.',
-            el4: 'Analysis fulfills basic expectations but remains surface-level; significant depth is missing.',
-            el5: 'Analysis is minimal, showing only partial or fragmented understanding of concepts.',
-            el6: 'No meaningful analysis; demonstrates little or no grasp of architectural principles.'
-        }
-    },
-    {
-        text: 'Comparative Reflection',
-        subText: "- Relevance to student's design.\n- Application of lessons learned.\n- Critical reflection.",
-        weightage: 20,
-        levelDescriptions: {
-            el1: 'Connections between case study and personal design are exceptional; reflections are innovative, deeply critical, and clearly influence design thinking.',
-            el2: 'Strong linkage drawn between case study insights and design; meaningful connections, with only minor areas to strengthen.',
-            el3: 'Reflection is adequate; personal design intentions are addressed with some relevant links.',
-            el4: 'Reflection exists but lacks depth; connections to design are basic or mechanical.',
-            el5: 'Reflection is weak, with unclear or forced connections to design intentions.',
-            el6: 'No reflection or irrelevant to design; no attempt to link learning to personal work.'
-        }
-    },
-    {
-        text: 'Presentation Skills',
-        subText: '- Clarity & Hierarchy of Information.\n- Graphic Representation & Visual Appeal.\n- Verbal & Written Communication.\n- Technical Drawings & Documentation.',
-        weightage: 15,
-        levelDescriptions: {
-            el1: 'Presentation is professional, polished, and highly engaging; information flows logically, visuals are compelling, drawings precise, and communication confident.',
-            el2: 'Presentation is clear and effective, with strong visuals and documentation; only small refinements needed.',
-            el3: 'Presentation communicates essentials but lacks polish; structure, visuals, or articulation need improvement.',
-            el4: 'Presentation covers minimum requirements but struggles with clarity, completeness, or audience engagement.',
-            el5: 'Presentation is unclear or incomplete in multiple areas, making it hard to follow.',
-            el6: 'Presentation incoherent, absent, or fails to communicate intent effectively.'
-        }
+  {
+    text: 'Case Relevance',
+    subText: 'Appropriateness of selected case(s) to studio theme.\n- Typology and scale match.\n- Cultural/contextual similarity.',
+    weightage: 20,
+    levelDescriptions: {
+        el1: 'Case selection is exemplary, directly aligning with the studio theme and typology; demonstrates originality and strong contextual match.',
+        el2: 'Case selected aligns well with studio needs, with only minor issues; shows thoughtful choice and creativity.',
+        el3: 'Case is relevant overall, though improvements in scale, theme, or context would strengthen alignment.',
+        el4: 'Case meets minimum requirements but feels generic or loosely tied to studio objectives.',
+        el5: 'Selection shows weak understanding of theme; choices feel conventional and lack innovation.',
+        el6: 'Case irrelevant to studio theme or not submitted; no evidence of thoughtful selection.'
     }
+},
+{
+    text: 'Analytical Depth',
+    subText: '- Form and spatial analysis.\n- Material and construction systems.\n- Cultural and functional performance.',
+    weightage: 45,
+    levelDescriptions: {
+        el1: 'Analysis is comprehensive and insightful, covering form, space, materials, construction, and performance in depth; demonstrates critical thinking.',
+        el2: 'Analysis is strong with developed understanding; a few areas could benefit from deeper exploration.',
+        el3: 'Analysis covers major aspects and shows understanding, but engagement with theory and practice is limited.',
+        el4: 'Analysis fulfills basic expectations but remains surface-level; significant depth is missing.',
+        el5: 'Analysis is minimal, showing only partial or fragmented understanding of concepts.',
+        el6: 'No meaningful analysis; demonstrates little or no grasp of architectural principles.'
+    }
+},
+{
+    text: 'Comparative Reflection',
+    subText: "- Relevance to student's design.\n- Application of lessons learned.\n- Critical reflection.",
+    weightage: 20,
+    levelDescriptions: {
+        el1: 'Connections between case study and personal design are exceptional; reflections are innovative, deeply critical, and clearly influence design thinking.',
+        el2: 'Strong linkage drawn between case study insights and design; meaningful connections, with only minor areas to strengthen.',
+        el3: 'Reflection is adequate; personal design intentions are addressed with some relevant links.',
+        el4: 'Reflection exists but lacks depth; connections to design are basic or mechanical.',
+        el5: 'Reflection is weak, with unclear or forced connections to design intentions.',
+        el6: 'No reflection or irrelevant to design; no attempt to link learning to personal work.'
+    }
+},
+{
+    text: 'Presentation Skills',
+    subText: '- Clarity & Hierarchy of Information.\n- Graphic Representation & Visual Appeal.\n- Verbal & Written Communication.\n- Technical Drawings & Documentation.',
+    weightage: 15,
+    levelDescriptions: {
+        el1: 'Presentation is professional, polished, and highly engaging; information flows logically, visuals are compelling, drawings precise, and communication confident.',
+        el2: 'Presentation is clear and effective, with strong visuals and documentation; only small refinements needed.',
+        el3: 'Presentation communicates essentials but lacks polish; structure, visuals, or articulation need improvement.',
+        el4: 'Presentation covers minimum requirements but struggles with clarity, completeness, or audience engagement.',
+        el5: 'Presentation is unclear or incomplete in multiple areas, making it hard to follow.',
+        el6: 'Presentation incoherent, absent, or fails to communicate intent effectively.'
+    }
+}
 ];
 
 export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [

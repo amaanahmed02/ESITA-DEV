@@ -59,7 +59,7 @@ export default function StudentEvaluationPage() {
     
     const calculatedScore = activity.criteria.reduce((total, criterion) => {
         const critEval = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id);
-        if (critEval) {
+        if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
             const weightedScore = (critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage;
             return total + weightedScore;
         }
