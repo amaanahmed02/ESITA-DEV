@@ -220,7 +220,7 @@ export default function StudentEvaluationPage() {
                         <SelectItem value="Completed">Completed</SelectItem>
                     </SelectContent>
                 </Select>
-                 <p className="text-xs text-muted-foreground">Set the current status of this activity for this student. Saving the evaluation will mark it 'Completed'.</p>
+                 <p className="text-xs text-muted-foreground">Set the current status of this activity for this student. Saving the evaluation will update the status automatically.</p>
               </div>
           </div>
 
