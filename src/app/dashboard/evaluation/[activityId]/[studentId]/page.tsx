@@ -205,14 +205,12 @@ export default function StudentEvaluationPage() {
                                    <button 
                                         onClick={() => handleEvaluationChange(criterion.id, level.id)} 
                                         className={cn(
-                                            "w-full h-full p-3 text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150",
+                                            "w-full h-full p-3 flex justify-between items-start text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150",
                                             selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
                                         )}
                                     >
-                                        <div className="flex justify-between items-start h-full">
-                                            <p>{criterion.levelDescriptions[level.id] || ''}</p>
-                                            {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
-                                        </div>
+                                        <p>{criterion.levelDescriptions[level.id] || ''}</p>
+                                        {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
                                    </button>
                                 </TableCell>
                             ))}
