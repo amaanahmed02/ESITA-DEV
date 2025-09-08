@@ -266,7 +266,8 @@ export default function ManageRubricPage() {
                     <TableRow>
                         <TableHead className="w-[50px] align-middle text-left">Sl.No.</TableHead>
                         <TableHead className="min-w-[300px] align-middle text-left border-l">Criteria</TableHead>
-                        <TableHead className="w-[200px] text-left align-middle border-l">Details</TableHead>
+                        <TableHead className="w-[150px] text-left align-middle border-l">Weightage</TableHead>
+                        <TableHead className="w-[200px] text-left align-middle border-l">Bloom's Level</TableHead>
                         {evaluationLevels.map(level => (
                             <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top text-left">
                                 <p className="font-bold text-foreground">{level.name}</p>
@@ -294,8 +295,10 @@ export default function ManageRubricPage() {
                                     </ul>
                                 )}
                             </TableCell>
-                            <TableCell className="text-left align-top border-l space-y-2">
-                                <div className="font-semibold">{criterion.weightage}% <span className="font-normal text-muted-foreground">Weightage</span></div>
+                            <TableCell className="text-left align-top border-l">
+                                <div className="font-semibold">{criterion.weightage}%</div>
+                            </TableCell>
+                            <TableCell className="text-left align-top border-l">
                                 {criterion.bloomsLevel && (
                                   <Badge variant="secondary" className="whitespace-nowrap">
                                     <BrainCircuit className="mr-1.5 h-3 w-3"/>
@@ -322,7 +325,7 @@ export default function ManageRubricPage() {
                     ))
                     ) : (
                     <TableRow>
-                        <TableCell colSpan={3 + evaluationLevels.length + (isRubricLocked ? 0 : 1)} className="text-center h-24">
+                        <TableCell colSpan={4 + evaluationLevels.length + (isRubricLocked ? 0 : 1)} className="text-center h-24">
                         No criteria added yet.
                         </TableCell>
                     </TableRow>
@@ -365,3 +368,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    

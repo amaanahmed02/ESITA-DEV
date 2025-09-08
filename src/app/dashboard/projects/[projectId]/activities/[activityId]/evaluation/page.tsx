@@ -8,6 +8,8 @@ import type { Activity } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { BrainCircuit, Circle } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export default function ManageRubricPage() {
   const params = useParams();
@@ -50,8 +52,9 @@ export default function ManageRubricPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[50px] align-middle text-center">Sl.No.</TableHead>
-                  <TableHead className="min-w-[300px] align-middle border-l text-center">Criteria</TableHead>
+                  <TableHead className="min-w-[300px] align-middle border-l">Criteria</TableHead>
                   <TableHead className="w-[100px] text-center align-middle border-l">Weightage</TableHead>
+                  <TableHead className="w-[180px] align-middle border-l">Bloom's Level</TableHead>
                   {evaluationLevels.map(level => (
                     <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
                       <p className="font-bold text-foreground">{level.name}</p>
@@ -65,13 +68,28 @@ export default function ManageRubricPage() {
                   activity.criteria.map((criterion, index) => (
                     <TableRow key={criterion.id}>
                       <TableCell className="align-middle text-center">{index + 1}</TableCell>
-                      <TableCell className="font-medium align-middle border-l text-center">
+                      <TableCell className="font-medium align-top border-l p-3">
                         <p className="font-semibold text-primary">{criterion.text}</p>
                         {criterion.subText && (
-                            <p className="text-xs text-muted-foreground mt-2 whitespace-pre-line">{criterion.subText}</p>
+                            <ul className="mt-2 space-y-1.5">
+                              {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
+                                  <li key={i} className="flex items-start gap-2">
+                                      <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
+                                      <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
+                                  </li>
+                              ))}
+                            </ul>
                         )}
                       </TableCell>
                       <TableCell className="text-center align-middle border-l">{criterion.weightage}%</TableCell>
+                      <TableCell className="align-middle border-l p-3">
+                        {criterion.bloomsLevel && (
+                          <Badge variant="secondary" className="whitespace-nowrap">
+                            <BrainCircuit className="mr-1.5 h-3 w-3"/>
+                            {criterion.bloomsLevel}
+                          </Badge>
+                        )}
+                      </TableCell>
                        {evaluationLevels.map(level => (
                         <TableCell key={level.id} className="border-l align-top text-xs p-3">
                            {criterion.levelDescriptions[level.id] || ''}
@@ -81,7 +99,7 @@ export default function ManageRubricPage() {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={3 + evaluationLevels.length} className="text-center h-24">
+                    <TableCell colSpan={4 + evaluationLevels.length} className="text-center h-24">
                       No criteria have been defined for this activity yet.
                     </TableCell>
                   </TableRow>
@@ -94,5 +112,7 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    
 
     
