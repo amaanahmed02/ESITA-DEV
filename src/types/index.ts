@@ -337,7 +337,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         text: 'Concept Strength & Integration',
         subText: '- Clarity of design intent\n- Contextual or thematic grounding\n- Expression through diagrams/narratives\n- Integration into spatial planning, form, zoning',
         weightage: 30,
-        bloomsLevel: 'Remembering',
+        bloomsLevel: 'Understand / Create',
         levelDescriptions: {
             el1: 'Concept is strong, original, and fully integrated with theme, context, and planning.',
             el2: 'Concept aligns well with design intent and theme, minor refinements needed.',
@@ -351,7 +351,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         text: 'Area Planning & Functional Logic',
         subText: '- Completeness and accuracy of space listing\n- Logical categorization (public/private/service)\n- Justification of space allocation\n- Spatial hierarchy and efficiency',
         weightage: 30,
-        bloomsLevel: 'Understanding',
+        bloomsLevel: 'Apply / Analyze',
         levelDescriptions: {
             el1: 'Space planning is highly efficient and logical, seamlessly addressing function and user needs.',
             el2: 'Planning is effective with strong logic and minor refinements required.',
@@ -365,7 +365,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         text: 'Zoning & Site Organization',
         subText: '- Clarity of zoning on site\n- Alignment with site conditions (climate, access, views)\n- Internal & external circulation\n- Universal access and service strategy',
         weightage: 30,
-        bloomsLevel: 'Applying',
+        bloomsLevel: 'Analyze / Evaluate',
         levelDescriptions: {
             el1: 'Zoning is clear, logical, and well aligned with site conditions and access; demonstrates advanced spatial hierarchy.',
             el2: 'Zoning is effective overall with small refinements needed for better coherence.',
@@ -379,9 +379,9 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         text: 'PRESENTATION SKILLS',
         subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
         weightage: 10,
-        bloomsLevel: 'Creating',
+        bloomsLevel: 'Understand / Apply / Create',
         levelDescriptions: {
-            el1: 'Presentation is professional, clear, and engaging, visuals, drawings, and communication are precise and confident.',
+            el1: 'Presentation is professional, clear, and engaging; visuals, drawings, and communication are precise and confident.',
             el2: 'Presentation is strong overall; minor refinements needed in visuals or articulation.',
             el3: 'Presentation communicates essentials but lacks polish and engagement.',
             el4: 'Meets basic requirements but struggles with clarity and coherence.',
