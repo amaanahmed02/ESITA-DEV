@@ -318,12 +318,12 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Clarity of design intent\n- Contextual or thematic grounding\n- Expression through diagrams/narratives\n- Integration into spatial planning, form, zoning',
         weightage: 30,
         levelDescriptions: {
-            el1: 'Demonstrates a comprehensive understanding with impressive thematic connections and innovative design without needing improvements',
-            el2: 'Displays a strong grasp of design intent and theme integration, requiring minor input to enhance overall coherence',
-            el3: 'Shows clear theme comprehension with intentional design; only minor suggestions for improvement needed',
-            el4: 'Understands the theme with a basic interpretation, requiring major revisions for a stronger connection',
-            el5: 'Shows limited comprehension of the theme, struggling to articulate design intent, requiring extensive modifications',
-            el6: 'Fails to demonstrate thematic comprehension or design intent with little to no submission'
+            el1: 'Concept is strong, original, and fully integrated with theme, context, and planning.',
+            el2: 'Concept aligns well with design intent and theme, minor refinements needed.',
+            el3: 'Concept is clear but not deeply integrated into design intent or planning.',
+            el4: 'Basic concept present but lacks coherence or strong thematic link.',
+            el5: 'Weak concept with limited understanding or forced integration.',
+            el6: 'No clear concept or not submitted.'
         }
     },
     {
@@ -331,12 +331,12 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Completeness and accuracy of space listing\n- Logical categorization (public/private/service)\n- Justification of space allocation\n- Spatial hierarchy and efficiency',
         weightage: 30,
         levelDescriptions: {
-            el1: 'Plans show outstanding integration and functionality, taking user and environmental needs into account seamlessly',
-            el2: 'High standards of planning with logical, efficient space usage; suggestions are minor and for specific enhancements',
-            el3: 'Generally efficient planning; minor detailing needed for coherence and integration',
-            el4: 'Basic logical structure is evident but requires significant improvements to functionality',
-            el5: 'Planning is disjointed with inefficient space usage, showing significant comprehension issues',
-            el6: 'Plans are non-existent or lack functional logic with no submission provided'
+            el1: 'Space planning is highly efficient and logical, seamlessly addressing function and user needs.',
+            el2: 'Planning is effective with strong logic and minor refinements required.',
+            el3: 'Planning is generally sound, though some inefficiencies exist.',
+            el4: 'Meets functional basics but lacks depth in space efficiency and hierarchy.',
+            el5: 'Disjointed or weak planning with major functional gaps.',
+            el6: 'No functional planning or not submitted.'
         }
     },
     {
@@ -344,25 +344,25 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         subText: '- Clarity of zoning on site\n- Alignment with site conditions (climate, access, views)\n- Internal & external circulation\n- Universal access and service strategy',
         weightage: 30,
         levelDescriptions: {
-            el1: 'Excellently organized zoning with detailed rationale effectively aligning with the site conditions',
-            el2: 'Zoning plans effectively reflect site needs, needing only minimal tweaks for optimal alignment',
-            el3: 'Clear zoning with some site alignment issues requires moderate enhancements',
-            el4: 'Basic zoning in place but not well-aligned with site conditions, needing detailed revision',
-            el5: 'Zoning logic is weak with major errors in site condition adherence needing substantial revision',
-            el6: 'No zoning logic apparent, entirely neglects site specifics'
+            el1: 'Zoning is clear, logical, and well aligned with site conditions and access; demonstrates advanced spatial hierarchy.',
+            el2: 'Zoning is effective overall with small refinements needed for better coherence.',
+            el3: 'Zoning is adequate but shows some issues with circulation or site alignment.',
+            el4: 'Basic zoning is attempted but poorly aligned with site conditions.',
+            el5: 'Zoning is weak with major issues in logic and hierarchy.',
+            el6: 'No zoning strategy or not submitted.'
         }
     },
     {
         text: 'PRESENTATION SKILLS',
-        subText: '- Clarity & Hierarchy of Information\n- Graphic Representation & Visual Appeal\n- Verbal & Written Communication\n- Technical Drawings & Documentation',
+        subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
         weightage: 10,
         levelDescriptions: {
-            el1: 'Articulation and presentation are exceptionally coherent, confident, and highly engaging. Demonstrates mastery in oral and written communication using sophisticated architectural vocabulary extensively and accurately.',
-            el2: 'Strong articulation and presentation with minor coherence issues. Displays competent use of architectural vocabulary. Engages audience effectively.',
-            el3: 'Good articulation and presentation with areas needing improvement in coherence and engagement. Needs better structure and vocabulary.',
-            el4: 'Meets basic standards for articulation and presentation but requires significant refinement in clarity and audience interaction.',
-            el5: 'Basic articulation and presentation show limited quality and understanding of architectural vernacular. Greater clarity needed. Limited engagement.',
-            el6: 'Articulation and presentation are incoherent, lack confidence, or are absent. Fails to engage or communicate effectively with the audience using architectural terminology.'
+            el1: 'Presentation is professional, clear, and engaging, visuals, drawings, and communication are precise and confident.',
+            el2: 'Presentation is strong overall; minor refinements needed in visuals or articulation.',
+            el3: 'Presentation communicates essentials but lacks polish and engagement.',
+            el4: 'Meets basic requirements but struggles with clarity and coherence.',
+            el5: 'Presentation is incomplete or unclear, making understanding difficult.',
+            el6: 'Presentation incoherent, absent, or fails to communicate intent.'
         }
     }
 ];
