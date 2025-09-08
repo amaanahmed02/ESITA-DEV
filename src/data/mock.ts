@@ -1,6 +1,16 @@
 
+
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria } from '@/types';
 import { evaluationLevels, dataCollectionRubric, predefinedActivityTemplates as oldPredefinedActivityTemplates, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric, literatureCaseStudyRubric } from '@/types';
+
+const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
+  { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
+  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
+  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: siteAnalysisRubric },
+  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: conceptualDesignRubric },
+  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: liveCaseStudyRubric },
+  { name: 'Design', description: 'Developing the final design submission.', criteria: designRubric },
+];
 
 export const exampleAdminUser: User = {
   id: 'admin-001',
@@ -59,17 +69,6 @@ export const removeMockStudent = (studentId: string) => {
     mockStudents.splice(index, 1);
   }
 };
-
-// Update the predefined templates to use the new rubric
-const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
-  { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
-  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
-  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: siteAnalysisRubric },
-  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: conceptualDesignRubric },
-  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: liveCaseStudyRubric },
-  { name: 'Design', description: 'Developing the final design submission.', criteria: designRubric },
-];
-
 
 export let mockProjects: Project[] = [
   {
@@ -202,7 +201,3 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         });
     }
 };
-
-
-
-

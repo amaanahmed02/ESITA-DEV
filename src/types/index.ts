@@ -1,4 +1,5 @@
 
+
 export type UserRole = 'Admin' | 'Student' | 'Faculty';
 
 export interface User {
@@ -145,90 +146,96 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
 ];
 
 export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
-    {
-        text: 'Site Context & Layout',
-        subText: '- Site orientation and shape\n- Natural features and landscaping\n- Spatial relationships of surrounding context',
-        weightage: 15,
-        bloomsLevel: 'Analyze / Apply',
-        levelDescriptions: {
-            el1: 'Layout responds seamlessly to orientation, shape, and surroundings. Natural features are used creatively, producing a context-sensitive and well-balanced design.',
-            el2: 'Layout reflects strong understanding of site context with logical organization; only minor refinements needed.',
-            el3: 'Layout considers context reasonably, but relationships between site and built form feel generic.',
-            el4: 'Layout addresses context in a basic way; coherence is weak and major reworking is required.',
-            el5: 'Limited understanding of context; design feels disconnected and confusing.',
-            el6: 'Context ignored; layout is incoherent, arbitrary, or missing.'
-        }
+  {
+    text: 'Site Context & Layout',
+    subText:
+      '- Site orientation and shape\n- Natural features and landscaping\n- Spatial relationships of surrounding context',
+    weightage: 15,
+    bloomsLevel: 'Analyze / Apply',
+    levelDescriptions: {
+      el1: 'Layout responds seamlessly to orientation, shape, and surroundings. Natural features are used creatively, producing a context-sensitive and well-balanced design.',
+      el2: 'Layout reflects strong understanding of site context with logical organization; only minor refinements needed.',
+      el3: 'Layout considers context reasonably, but relationships between site and built form feel generic.',
+      el4: 'Layout addresses context in a basic way; coherence is weak and major reworking is required.',
+      el5: 'Limited understanding of context; design feels disconnected and confusing.',
+      el6: 'Context ignored; layout is incoherent, arbitrary, or missing.',
     },
-    {
-        text: 'Circulation & Connectivity',
-        subText: '- Road network hierarchy\n- Site access & drop-off zones\n- Parking layout\n- Horizontal & vertical building circulation\n- Universal accessibility',
-        weightage: 20,
-        bloomsLevel: 'Apply / Analyze',
-        levelDescriptions: {
-            el1: 'Circulation flows intuitively, with clear hierarchy and seamless accessibility across all levels; supports comfort and wayfinding.',
-            el2: 'Circulation and connectivity are logical with good accessibility; minor adjustments needed for efficiency.',
-            el3: 'Circulation is functional but has inefficiencies; accessibility addressed partly.',
-            el4: 'Circulation is clumsy but minimally works; accessibility or flow is weakly handled.',
-            el5: 'Poor connectivity with noticeable barriers; user flow is disrupted.',
-            el6: 'Circulation absent, ineffective, or disregards accessibility.'
-        }
+  },
+  {
+    text: 'Circulation & Connectivity',
+    subText:
+      '- Road network hierarchy\n- Site access & drop-off zones\n- Parking layout\n- Horizontal & vertical building circulation\n- Universal accessibility',
+    weightage: 20,
+    bloomsLevel: 'Apply / Analyze',
+    levelDescriptions: {
+      el1: 'Circulation flows intuitively, with clear hierarchy and seamless accessibility across all levels; supports comfort and wayfinding.',
+      el2: 'Circulation and connectivity are logical with good accessibility; minor adjustments needed for efficiency.',
+      el3: 'Circulation is functional but has inefficiencies; accessibility addressed partly.',
+      el4: 'Circulation is clumsy but minimally works; accessibility or flow is weakly handled.',
+      el5: 'Poor connectivity with noticeable barriers; user flow is disrupted.',
+      el6: 'Circulation absent, ineffective, or disregards accessibility.',
     },
-    {
-        text: 'Services & Infrastructure',
-        subText: '- Water supply & stormwater drainage\n- Wastewater and solid waste management\n- Electrical systems, HVAC layout\n- Fire safety measures\n- Service entry/exit and back-of-house logic',
-        weightage: 20,
-        bloomsLevel: 'Apply / Evaluate',
-        levelDescriptions: {
-            el1: 'Services are efficiently integrated, sustainable, and enhance the overall design (water, waste, electrical, HVAC, fire safety all logically coordinated).',
-            el2: 'Services are well-planned and integrated; improvements possible in sustainability or coordination.',
-            el3: 'Services are present and functional but lack depth in efficiency or optimization.',
-            el4: 'Services exist but are fragmented or inconsistently applied.',
-            el5: 'Services are weakly planned; infrastructure gaps are obvious.',
-            el6: 'Services absent or irrelevant to design needs.'
-        }
+  },
+  {
+    text: 'Services & Infrastructure',
+    subText:
+      '- Water supply & stormwater drainage\n- Wastewater and solid waste management\n- Electrical systems, HVAC layout\n- Fire safety measures\n- Service entry/exit and back-of-house logic',
+    weightage: 20,
+    bloomsLevel: 'Apply / Evaluate',
+    levelDescriptions: {
+      el1: 'Services are efficiently integrated, sustainable, and enhance the overall design (water, waste, electrical, HVAC, fire safety all logically coordinated).',
+      el2: 'Services are well-planned and integrated; improvements possible in sustainability or coordination.',
+      el3: 'Services are present and functional but lack depth in efficiency or optimization.',
+      el4: 'Services exist but are fragmented or inconsistently applied.',
+      el5: 'Services are weakly planned; infrastructure gaps are obvious.',
+      el6: 'Services absent or irrelevant to design needs.',
     },
-    {
-        text: 'Functional Zoning',
-        subText: '- Restaurant & kitchen areas\n- Guest accommodations / residential quarters\n- Convention halls, exhibition halls\n- Office & storage spaces\n- Signage systems',
-        weightage: 20,
-        bloomsLevel: 'Apply / Analyze',
-        levelDescriptions: {
-            el1: 'Zoning is exemplary, creating functional, user-friendly, and well-related spaces that maximize usability.',
-            el2: 'Zoning is effective, with functions logically arranged and mostly efficient.',
-            el3: 'Zoning works but misses chances to optimize flow or relationships.',
-            el4: 'Zoning barely meets minimum requirements; feels forced or awkward.',
-            el5: 'Zoning undermines usability and negatively impacts function.',
-            el6: 'No zoning logic; spaces appear random or missing.'
-        }
+  },
+  {
+    text: 'Functional Zoning',
+    subText:
+      '- Restaurant & kitchen areas\n- Guest accommodations / residential quarters\n- Convention halls, exhibition halls\n- Office & storage spaces\n- Signage systems',
+    weightage: 20,
+    bloomsLevel: 'Apply / Analyze',
+    levelDescriptions: {
+      el1: 'Zoning is exemplary, creating functional, user-friendly, and well-related spaces that maximize usability.',
+      el2: 'Zoning is effective, with functions logically arranged and mostly efficient.',
+      el3: 'Zoning works but misses chances to optimize flow or relationships.',
+      el4: 'Zoning barely meets minimum requirements; feels forced or awkward.',
+      el5: 'Zoning undermines usability and negatively impacts function.',
+      el6: 'No zoning logic; spaces appear random or missing.',
     },
-    {
-        text: 'Structural & Spatial Planning',
-        subText: '- Structural grid layout (esp. for large spans)\n- Modularity and span considerations\n- Building footprint & height patterns',
-        weightage: 15,
-        bloomsLevel: 'Analyze / Create',
-        levelDescriptions: {
-            el1: 'Structural system is creative, modular, and efficient, spatial planning enhances usability and provides strong experiential quality.',
-            el2: 'Structural and spatial planning are solid, functional, and refined, requiring only minor adjustments.',
-            el3: 'Structural grid and planning are adequate but conventional; lacks creativity.',
-            el4: 'Planning reflects basic structural understanding but requires major improvements.',
-            el5: 'Minimal structural clarity; spatial organization weak or inconsistent.',
-            el6: 'No structural or spatial logic; design incoherent.'
-        }
+  },
+  {
+    text: 'Structural & Spatial Planning',
+    subText:
+      '- Structural grid layout (esp. for large spans)\n- Modularity and span considerations\n- Building footprint & height patterns',
+    weightage: 15,
+    bloomsLevel: 'Analyze / Create',
+    levelDescriptions: {
+      el1: 'Structural system is creative, modular, and efficient, spatial planning enhances usability and provides strong experiential quality.',
+      el2: 'Structural and spatial planning are solid, functional, and refined, requiring only minor adjustments.',
+      el3: 'Structural grid and planning are adequate but conventional; lacks creativity.',
+      el4: 'Planning reflects basic structural understanding but requires major improvements.',
+      el5: 'Minimal structural clarity; spatial organization weak or inconsistent.',
+      el6: 'No structural or spatial logic; design incoherent.',
     },
-    {
-        text: 'PRESENTATION SKILLS',
-        subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
-        weightage: 10,
-        bloomsLevel: 'Understand / Create / Apply',
-        levelDescriptions: {
-            el1: 'Presentation is professional, polished, and engaging; visuals are compelling, drawings precise, communication clear and confident.',
-            el2: 'Presentation is clear and well-structured, with effective visuals and communication; only small refinements needed.',
-            el3: 'Presentation communicates essentials but lacks polish; visuals or articulation need improvement.',
-            el4: 'Presentation covers basics but is weak in clarity, completeness, or audience engagement.',
-            el5: 'Presentation is unclear or incomplete in multiple areas, making design hard to follow.',
-            el6: 'Presentation absent, incoherent, or fails to communicate design intent.'
-        }
-    }
+  },
+  {
+    text: 'PRESENTATION SKILLS',
+    subText:
+      '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
+    weightage: 10,
+    bloomsLevel: 'Understand / Create / Apply',
+    levelDescriptions: {
+      el1: 'Presentation is professional, polished, and engaging; visuals are compelling, drawings precise, communication clear and confident.',
+      el2: 'Presentation is clear and well-structured, with effective visuals and communication; only small refinements needed.',
+      el3: 'Presentation communicates essentials but lacks polish; visuals or articulation need improvement.',
+      el4: 'Presentation covers basics but is weak in clarity, completeness, or audience engagement.',
+      el5: 'Presentation is unclear or incomplete in multiple areas, making design hard to follow.',
+      el6: 'Presentation absent, incoherent, or fails to communicate design intent.',
+    },
+  },
 ];
 
 export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
@@ -396,7 +403,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'SITE ANALYSIS & CONTEXTUAL UNDERSTANDING',
         subText: '-Environmental & Climatic Response: Understanding of climate, topography, vegetation, and hydrology, and their impact on design.\n-Cultural & Socioeconomic Context: Awareness of local traditions, lifestyles, and socio-economic factors influencing resort design.\n-Spatial & Visual Connectivity: Consideration of views, access points, and relationship with the surroundings.\n-Site Constraints & Opportunities: Identification of site challenges (e.g., legal restrictions, natural hazards) and potential advantages for design.',
         weightage: 20,
-        bloomsLevel: 'Understanding',
+        bloomsLevel: 'Remember / Understand',
         levelDescriptions: {
             el1: 'Demonstrates deep understanding of climate, context, and site opportunities, integrating them seamlessly.',
             el2: 'Strong understanding of site factors; minor refinements in integration needed.',
@@ -410,7 +417,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'SUSTAINABILITY & ENVIRONMENTAL RESPONSIVENESS',
         subText: '-Passive Design Strategies: Use of natural light, ventilation, shading, and other passive techniques.\n-Water & Waste Management: Integration of rainwater harvesting, greywater recycling, and solid waste disposal methods.\n-Material Selection & Lifecycle Considerations: Use of eco-friendly, locally available, and low-carbon materials.\n-Energy Efficiency & Carbon Footprint: Implementation of renewable energy sources and energy-efficient systems.',
         weightage: 40,
-        bloomsLevel: 'Applying',
+        bloomsLevel: 'Apply / Evaluate',
         levelDescriptions: {
             el1: 'Integrates advanced strategies for passive design, energy efficiency, and environmental responsiveness.',
             el2: 'Sustainability measures are well integrated, with scope for deeper innovation.',
@@ -424,7 +431,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'FUNCTIONALITY & SPATIAL ORGANISATION',
         subText: '-Zoning & Space Planning: Logical arrangement of public, semi-public, and private spaces.\n-Circulation & Accessibility: Efficient movement patterns for guests, staff, and service areas, including accessibility provisions.\n-User Experience & Comfort: Consideration of privacy, interaction with nature, and guest convenience.\n-Operational Efficiency: Optimization of back-of-house functions like housekeeping, kitchens, and maintenance areas.',
         weightage: 15,
-        bloomsLevel: 'Analyzing',
+        bloomsLevel: 'Apply / Analyze',
         levelDescriptions: {
             el1: 'Functional layout is advanced, with efficient zoning, circulation, and user experience.',
             el2: 'Layout is logical and coherent, some refinements needed in hierarchy or flow.',
@@ -438,14 +445,14 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'PRESENTATION SKILLS',
         subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
         weightage: 10,
-        bloomsLevel: 'Creating',
+        bloomsLevel: 'Understand / Apply / Create',
         levelDescriptions: {
             el1: 'Presentation is professional, structured, and highly engaging; visuals, drawings, and communication are precise.',
             el2: 'Presentation is clear and effective; minor improvements needed.',
             el3: 'Presentation covers essentials but lacks polish or strong articulation.',
             el4: 'Basic presentation with gaps in clarity or engagement.',
             el5: 'Presentation limited in clarity, visuals, or articulation.',
-            el6: 'Presentation incoherent, absent, or fails to communicate intent.'
+            el6: 'Presentation incoherent, absent, or fails to communicate intent'
         }
     }
 ];
