@@ -181,12 +181,13 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
 
     if(statusIndex > -1) {
         mockActivityStatuses[statusIndex].status = status;
+        mockActivityStatuses[statusIndex].totalScore = evaluationData.totalScore;
     } else {
          mockActivityStatuses.push({
             studentId: evaluationData.studentId,
             activityId: evaluationData.activityId,
-            status: status
+            status: status,
+            totalScore: evaluationData.totalScore
         });
     }
 };
-

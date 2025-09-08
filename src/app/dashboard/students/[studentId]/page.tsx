@@ -78,15 +78,11 @@ export default function StudentProfilePage() {
   };
 
   const chartData = studentActivities
-    .filter(a => a.evaluation)
-    .map(a => {
-        const totalPossibleScore = a.evaluation!.criteriaEvaluations.length * 6; // 6 is max score from evaluationLevels
-        const actualScore = a.evaluation!.criteriaEvaluations.reduce((sum, ce) => sum + ce.score, 0);
-        return {
-            name: a.activityName,
-            performance: (actualScore / totalPossibleScore) * 100,
-        };
-    });
+    .filter(a => a.evaluation && a.evaluation.totalScore !== undefined)
+    .map(a => ({
+        name: a.activityName,
+        performance: a.evaluation!.totalScore!,
+    }));
 
   return (
     <div className="space-y-6">
@@ -144,6 +140,9 @@ export default function StudentProfilePage() {
                        {item.evaluation && (
                           <div className="text-right">
                              <p className="text-sm font-medium">Evaluation Complete</p>
+                             {item.evaluation.totalScore !== undefined && (
+                               <p className="text-lg font-bold text-primary">{item.evaluation.totalScore}%</p>
+                             )}
                           </div>
                         )}
                     </CardContent>

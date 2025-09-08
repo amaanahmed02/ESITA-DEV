@@ -5,8 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockStudents, mockProjects, mockActivityStatuses, getEvaluationLevelById } from '@/data/mock';
-import type { Student, Activity, ActivityStatus } from '@/types';
+import { mockStudents, mockProjects, getStudentActivityStatus } from '@/data/mock';
 import { ClipboardCheck, CheckCircle, Clock, Edit, FileDown, Filter, UserCheck, Folder, Activity as ActivityIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -28,20 +27,16 @@ export default function EvaluationPage() {
     const projectId = searchParams.get('projectId');
     const activityId = searchParams.get('activityId');
     
-    // Set project from URL, or clear if not present
     setSelectedProjectId(projectId);
 
-    // If projectId from URL exists, check if activityId is valid for it
     if (projectId && activityId) {
         const project = mockProjects.find(p => p.id === projectId);
         if (project?.activities.some(a => a.id === activityId)) {
             setSelectedActivityId(activityId);
         } else {
-            // Activity doesn't belong to project, clear it
             setSelectedActivityId(null);
         }
     } else {
-        // No project or activity in URL, clear activity
         setSelectedActivityId(null);
     }
   }, [searchParams]);
@@ -61,12 +56,11 @@ export default function EvaluationPage() {
     if (!selectedActivityId) return [];
 
     let studentsWithStatus = mockStudents.map(student => {
-      const statusRecord = mockActivityStatuses.find(
-        s => s.studentId === student.id && s.activityId === selectedActivityId
-      );
+      const statusRecord = getStudentActivityStatus(student.id, selectedActivityId);
       return {
         ...student,
         status: statusRecord?.status || 'Pending',
+        score: statusRecord?.totalScore,
       };
     });
     
@@ -165,6 +159,7 @@ export default function EvaluationPage() {
                       <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
                       <TableHead>Roll No.</TableHead>
                       <TableHead>Student Name</TableHead>
+                      <TableHead className="text-center">Score</TableHead>
                       <TableHead className="text-center">Status</TableHead>
                       <TableHead className="text-center">Actions</TableHead>
                     </TableRow>
@@ -176,6 +171,9 @@ export default function EvaluationPage() {
                           <TableCell className="text-center">{index + 1}</TableCell>
                           <TableCell>{student.rollNo}</TableCell>
                           <TableCell className="font-medium">{student.name}</TableCell>
+                          <TableCell className="text-center font-semibold">
+                            {student.score !== undefined ? `${student.score}%` : 'N/A'}
+                          </TableCell>
                           <TableCell className="text-center">
                             <Badge 
                                 variant={student.status === 'Completed' ? 'default' : (student.status === 'In Progress' ? 'secondary' : 'outline')} 
@@ -196,7 +194,7 @@ export default function EvaluationPage() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center h-24">
+                        <TableCell colSpan={6} className="text-center h-24">
                           No students found for the selected filter.
                         </TableCell>
                       </TableRow>

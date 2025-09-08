@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getActivityById, getStudentById, getStudentEvaluation, saveStudentEvaluation, getStudentActivityStatus, mockProjects } from '@/data/mock';
@@ -11,10 +11,12 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Save, UserCircle } from 'lucide-react';
+import { ArrowLeft, Save, UserCircle, Calculator } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const MAX_SCORE_PER_CRITERIA = Math.max(...evaluationLevels.map(l => l.score));
 
 export default function StudentEvaluationPage() {
   const params = useParams();
@@ -42,6 +44,7 @@ export default function StudentEvaluationPage() {
         activityId,
         criteriaEvaluations: [],
         overallComment: '',
+        totalScore: 0,
       });
     }
 
@@ -50,6 +53,25 @@ export default function StudentEvaluationPage() {
         setStatus(existingStatus.status);
     }
   }, [activityId, studentId]);
+
+  const totalScore = useMemo(() => {
+    if (!activity || !evaluation.criteriaEvaluations) return 0;
+    
+    const calculatedScore = activity.criteria.reduce((total, criterion) => {
+        const critEval = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id);
+        if (critEval) {
+            const weightedScore = (critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage;
+            return total + weightedScore;
+        }
+        return total;
+    }, 0);
+    
+    return parseFloat(calculatedScore.toFixed(2));
+  }, [activity, evaluation.criteriaEvaluations]);
+
+  useEffect(() => {
+    setEvaluation(prev => ({...prev, totalScore: totalScore }));
+  }, [totalScore]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     if (typeof window !== 'undefined') router.replace('/dashboard');
@@ -97,6 +119,7 @@ export default function StudentEvaluationPage() {
         activityId: activity.id,
         criteriaEvaluations: evaluation.criteriaEvaluations,
         overallComment: evaluation.overallComment,
+        totalScore: evaluation.totalScore,
         evaluatorId: user?.id,
     }, status);
 
@@ -105,17 +128,17 @@ export default function StudentEvaluationPage() {
         description: `Evaluation for ${student.name} has been saved successfully.`
     });
     
-    // Find the project ID to redirect back to the correct student list
     const project = mockProjects.find(p => p.activities.some(a => a.id === activityId));
     const projectId = project ? project.id : null;
 
     if (projectId) {
       router.push(`/dashboard/evaluation?projectId=${projectId}&activityId=${activityId}`);
     } else {
-      // Fallback if project is not found for some reason
       router.push(`/dashboard/evaluation?activityId=${activityId}`);
     }
   };
+  
+  const allCriteriaSelected = activity.criteria.length === evaluation.criteriaEvaluations?.length;
 
   return (
     <div className="space-y-6">
@@ -124,14 +147,21 @@ export default function StudentEvaluationPage() {
           <div className="flex justify-between items-start">
             <div>
               <CardTitle className="text-2xl font-headline text-primary">Evaluating: {activity.name}</CardTitle>
-              <CardDescription>Fill out the rubric for the selected student.</CardDescription>
+              <CardDescription>Fill out the rubric for the selected student. The score will be calculated automatically.</CardDescription>
             </div>
-            <div className="text-right p-3 rounded-lg border bg-muted">
-                <div className="flex items-center gap-2">
+            <div className="text-right p-3 rounded-lg border bg-muted min-w-[250px]">
+                <div className="flex items-center gap-2 mb-2">
                     <UserCircle className="h-6 w-6 text-muted-foreground"/>
                     <div>
                         <p className="font-semibold">{student.name}</p>
                         <p className="text-sm text-muted-foreground">Roll No: {student.rollNo}</p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-2 text-primary font-bold">
+                    <Calculator className="h-6 w-6" />
+                    <div>
+                       <p className="text-sm">Total Score:</p>
+                       <p className="text-2xl">{allCriteriaSelected ? `${evaluation.totalScore}%` : 'N/A'}</p>
                     </div>
                 </div>
             </div>

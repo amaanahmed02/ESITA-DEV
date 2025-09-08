@@ -39,12 +39,12 @@ export interface Activity {
 }
 
 export const evaluationLevels = [
-    { id: 'el1', name: 'Exceeds Expectation', description: 'Work is above expected standard, with no changes/improvement required', score: 6 },
-    { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback; less than 10% corrections suggested', score: 5 },
-    { id: 'el3', name: 'Satisfactory', description: 'Work is above expected standards, with only few comments and less than 25% corrections', score: 4 },
-    { id: 'el4', name: 'Met Criteria', description: 'Work is upto the required standards with more than half of the expected outcomes satisfied, yet more than 50% changes are suggested', score: 3 },
-    { id: 'el5', name: 'Less Satisfactory', description: 'Work showcases basic knowledge and understanding, and more than 75% corrections are suggested', score: 2 },
-    { id: 'el6', name: 'Did not meet Criteria', description: 'Work is below acceptable standard, with no understanding of concepts / Not submitted', score: 1 },
+    { id: 'el1', name: 'Exceeds Expectation', description: 'Work is above expected standard, with no changes/improvement required', score: 5 },
+    { id: 'el2', name: 'Commendable', description: 'Work meets high standards with strong clarity and minimal feedback; less than 10% corrections suggested', score: 4 },
+    { id: 'el3', name: 'Satisfactory', description: 'Work is above expected standards, with only few comments and less than 25% corrections', score: 3 },
+    { id: 'el4', name: 'Met Criteria', description: 'Work showcases basic knowledge and understanding, yet more than 50% changes are suggested', score: 2 },
+    { id: 'el5', name: 'Less Satisfactory', description: 'Work is below acceptable standard, with no understanding of concepts and more than 75% corrections', score: 1 },
+    { id: 'el6', name: 'Did not meet Criteria', description: 'Work is unacceptable or was not submitted/presented', score: 0 },
 ] as const;
 
 
@@ -73,6 +73,7 @@ export interface StudentEvaluation {
   criteriaEvaluations: CriteriaEvaluation[];
   overallComment?: string;
   evaluatorId?: string;
+  totalScore?: number; // Added to store the calculated score
 }
 
 export interface ActivityStatus {
@@ -80,6 +81,7 @@ export interface ActivityStatus {
   activityId: string;
   status: 'Pending' | 'In Progress' | 'Completed';
   averageEvaluationLevelId?: EvaluationLevelId;
+  totalScore?: number; // Added to store the score for display elsewhere
 }
 
 export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
@@ -485,7 +487,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
             el3: 'Site features are acknowledged and used in basic ways but lack creative application.',
             el4: 'Natural elements are present in the design but treated superficially or inconsistently.',
             el5: 'Little attention given to the natural site context; features are minimally reflected.',
-            el6: 'Natural features ignored completely, or design damages site conditions.'
+            el6: 'Natural features ignored completely, or no design damages site conditions.'
         }
     },
     {
@@ -511,7 +513,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
             el3: 'Presentation communicates the essentials but lacks polish; visuals, structure, or articulation need improvement.',
             el4: 'Presentation covers basic requirements but struggles with clarity, completeness, or audience engagement.',
             el5: 'Presentation is weak, unclear, or incomplete in multiple aspects, making the design hard to follow.',
-            el6: 'Presentation absent, incoherent, or fails to communicate intent effectively.'
+            el6: 'Presentation incoherent, absent, or fails to communicate intent effectively.'
         }
     }
 ];
