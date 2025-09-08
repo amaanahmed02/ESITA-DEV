@@ -1,6 +1,6 @@
 
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria } from '@/types';
-import { evaluationLevels, dataCollectionRubric as oldDataCollectionRubric, predefinedActivityTemplates as oldPredefinedActivityTemplates, literatureCaseStudyRubric as oldLiteratureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric } from '@/types';
+import { evaluationLevels, dataCollectionRubric as oldDataCollectionRubric, predefinedActivityTemplates as oldPredefinedActivityTemplates, siteAnalysisRubric as oldSiteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric } from '@/types';
 
 export const exampleAdminUser: User = {
   id: 'admin-001',
@@ -207,6 +207,108 @@ const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     }
 ];
 
+const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
+    {
+        text: 'Geographical & Physical Documentation',
+        subText: "The process of surveying a site's location, orientation, boundaries, topography, vegetation, water bodies, circulation paths, built structures, and open spaces to develop a layered understanding of the site's physical character.",
+        weightage: 20,
+        bloomsLevel: 'Remember / Understand',
+        levelDescriptions: {
+            el1: "Comprehensive documentation of topography, vegetation, circulation, and boundaries with layered clarity.",
+            el2: 'Detailed documentation with only minor gaps.',
+            el3: 'Adequate coverage of site features but lacks depth.',
+            el4: 'Basic attempt at documentation with significant gaps.',
+            el5: 'Limited or incomplete site documentation.',
+            el6: 'No documentation or not submitted.'
+        }
+    },
+    {
+        text: 'Climatic & Environmental Response',
+        subText: 'Involves the study and analysis of sun paths, wind directions, rainfall, humidity, natural drainage, and vegetation to optimize design for natural ventilation, daylighting, shading, and thermal comfort.',
+        weightage: 10,
+        bloomsLevel: 'Apply / Analyze',
+        levelDescriptions: {
+            el1: 'Thorough analysis of sun, wind, rainfall, and natural systems, optimized for design.',
+            el2: 'Strong analysis with minor areas needing improvement.',
+            el3: 'Adequate study but lacks depth in environmental response.',
+            el4: 'Basic attempt with limited application of climate factors.',
+            el5: 'Insufficient or superficial consideration of climate factors.',
+            el6: 'No consideration of climate/environmental response.'
+        }
+    },
+    {
+        text: 'Cultural & Social Context',
+        subText: 'Encompasses understanding user behavior, community patterns, local traditions, daily rhythms, and other culturally significant features that can influence design use and spatial hierarchy.',
+        weightage: 10,
+        bloomsLevel: 'Understand / Apply',
+        levelDescriptions: {
+            el1: 'Deep integration of cultural, social, and community factors into design.',
+            el2: 'Strong awareness of cultural context with minor gaps in application.',
+            el3: 'Basic understanding of cultural context; limited integration.',
+            el4: 'Minimal recognition of cultural/social aspects.',
+            el5: 'Limited awareness of cultural/social context.',
+            el6: 'No integration of cultural/social context.'
+        }
+    },
+    {
+        text: 'Infrastructure & Services',
+        subText: 'Involves analyzing access roads, parking, utilities, water and sewage systems, power lines, service entries, and proximity to essential facilities.',
+        weightage: 10,
+        bloomsLevel: 'Apply / Analyze',
+        levelDescriptions: {
+            el1: 'Comprehensive and innovative analysis of site infrastructure and services.',
+            el2: 'Effective analysis with only minor gaps.',
+            el3: 'Adequate coverage of infrastructure; some aspects missing.',
+            el4: 'Basic identification with major gaps.',
+            el5: 'Weak analysis of infrastructure with limited understanding.',
+            el6: 'No analysis of infrastructure or not submitted.'
+        }
+    },
+    {
+        text: 'Site Challenges & Constraints',
+        subText: 'Recognizes legal, topographical, or environmental issues such as slope instability, flooding, poor soil conditions, or noise pollution, and how to strategize mitigation measures.',
+        weightage: 20,
+        bloomsLevel: 'Analyze / Evaluate',
+        levelDescriptions: {
+            el1: 'Comprehensive identification and innovative strategies for constraints.',
+            el2: 'Strong identification of constraints with effective mitigation strategies.',
+            el3: 'Reasonable identification but partial solutions.',
+            el4: 'Basic identification of challenges; minimal strategies.',
+            el5: 'Limited recognition of constraints; weak strategies.',
+            el6: 'No identification or strategies for challenges.'
+        }
+    },
+    {
+        text: 'Opportunities & Potentials',
+        subText: 'Highlights beneficial site features like scenic views, natural buffers, potential for passive design, community integration, or future expansion possibilities.',
+        weightage: 20,
+        bloomsLevel: 'Apply / Create',
+        levelDescriptions: {
+            el1: 'Exceptional recognition of site potentials with creative integration into design.',
+            el2: 'Strong recognition of potentials with minor refinement needed.',
+            el3: 'Adequate recognition but lacks innovative integration.',
+            el4: 'Basic attempt to note site potentials; limited use.',
+            el5: 'Limited identification of site potentials.',
+            el6: 'No recognition or integration of site opportunities.'
+        }
+    },
+    {
+        text: 'PRESENTATION SKILLS',
+        subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
+        weightage: 10,
+        bloomsLevel: 'Understand / Apply / Create',
+        levelDescriptions: {
+            el1: 'Presentation is professional, clear, and engaging; visuals, drawings, and communication precise and confident.',
+            el2: 'Presentation is strong overall with minor refinements needed.',
+            el3: 'Presentation communicates essentials but lacks polish and engagement.',
+            el4: 'Meets basic requirements but struggles with clarity and coherence.',
+            el5: 'Presentation incomplete or unclear in multiple areas.',
+            el6: 'Presentation incoherent, absent, or fails to communicate intent.'
+        }
+    }
+];
+
+
 // Update the predefined templates to use the new rubric
 const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
@@ -349,5 +451,6 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         });
     }
 };
+
 
 
