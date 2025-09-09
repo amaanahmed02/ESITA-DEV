@@ -312,7 +312,7 @@ export default function ManageRubricPage() {
                     {activity.criteria.length > 0 ? (
                     activity.criteria.map((criterion, index) => (
                         <TableRow key={criterion.id}>
-                            <TableCell className="align-top text-left">{index + 1}</TableCell>
+                            <TableCell className="align-middle text-left">{index + 1}</TableCell>
                             <TableCell className="font-medium align-top text-left border-l">
                                 <p className="font-semibold text-primary">{criterion.text}</p>
                                 {criterion.subText && (
@@ -326,14 +326,14 @@ export default function ManageRubricPage() {
                                     </ul>
                                 )}
                             </TableCell>
-                             <TableCell className="text-left align-top border-l">
+                             <TableCell className="text-left align-middle border-l">
                                 {criterion.bloomsLevel && (
                                   <Badge variant="secondary" className="whitespace-nowrap">
                                     {criterion.bloomsLevel}
                                   </Badge>
                                 )}
                             </TableCell>
-                            <TableCell className="text-left align-top border-l">
+                            <TableCell className="text-left align-middle border-l">
                                 <div className="font-semibold">{criterion.weightage}%</div>
                             </TableCell>
                             {evaluationLevels.map(level => (
@@ -342,7 +342,7 @@ export default function ManageRubricPage() {
                                 </TableCell>
                             ))}
                             {!isRubricLocked && (
-                                <TableCell className="text-center align-top border-l">
+                                <TableCell className="text-center align-middle border-l">
                                     <Button variant="ghost" size="icon" title="Edit Criterion" onClick={() => handleOpenEditForm(criterion)}>
                                         <Edit3 className="h-4 w-4" />
                                     </Button>
