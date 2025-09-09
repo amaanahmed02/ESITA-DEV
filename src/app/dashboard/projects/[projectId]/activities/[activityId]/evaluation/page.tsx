@@ -8,7 +8,7 @@ import type { Activity } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { BrainCircuit, Circle } from 'lucide-react';
+import { Circle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export default function ManageRubricPage() {
@@ -84,7 +84,6 @@ export default function ManageRubricPage() {
                       <TableCell className="align-middle border-l p-3">
                         {criterion.bloomsLevel && (
                           <Badge variant="secondary" className="whitespace-nowrap">
-                            <BrainCircuit className="mr-1.5 h-3 w-3"/>
                             {criterion.bloomsLevel}
                           </Badge>
                         )}

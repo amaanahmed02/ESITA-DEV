@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle, BrainCircuit } from 'lucide-react';
+import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
@@ -298,7 +298,6 @@ export default function ManageRubricPage() {
                              <TableCell className="text-left align-top border-l">
                                 {criterion.bloomsLevel && (
                                   <Badge variant="secondary" className="whitespace-nowrap">
-                                    <BrainCircuit className="mr-1.5 h-3 w-3"/>
                                     {criterion.bloomsLevel}
                                   </Badge>
                                 )}
