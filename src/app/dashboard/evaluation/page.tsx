@@ -24,6 +24,12 @@ export default function EvaluationPage() {
   const { role } = useAuth();
   
   useEffect(() => {
+    if (role && role !== 'Admin' && role !== 'Faculty') {
+      router.replace('/dashboard');
+    }
+  }, [role, router]);
+
+  useEffect(() => {
     const projectId = searchParams.get('projectId');
     const activityId = searchParams.get('activityId');
     
@@ -42,7 +48,6 @@ export default function EvaluationPage() {
   }, [searchParams]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
-    if (typeof window !== 'undefined') router.replace('/dashboard');
     return <div className="p-4">Access Denied. Only Admins or Faculty can view this page.</div>;
   }
   

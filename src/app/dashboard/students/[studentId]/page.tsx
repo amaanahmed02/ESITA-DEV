@@ -1,16 +1,15 @@
 
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getStudentById, getStudentEvaluation, getStudentActivityStatus, getEvaluationLevelById, mockProjects } from '@/data/mock';
-import type { Student, ActivityStatus, EvaluationLevel, StudentEvaluation } from '@/types';
+import type { Student, ActivityStatus, StudentEvaluation } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, CheckCircle, Clock, FileText, ListChecks, TrendingUp } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { CheckCircle, Clock, ListChecks, TrendingUp } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import PerformanceChart from '@/components/charts/PerformanceChart';
 
@@ -28,6 +27,12 @@ export default function StudentProfilePage() {
   const router = useRouter();
 
   const student: Student | undefined = getStudentById(studentId);
+  
+  useEffect(() => {
+    if (role === 'Student' && user?.id !== student?.userId) {
+      router.replace('/dashboard');
+    }
+  }, [role, user, student, router]);
   
   const studentActivities = mockProjects.reduce((acc, project) => {
     project.activities.forEach(activity => {
@@ -52,7 +57,6 @@ export default function StudentProfilePage() {
   }
 
   if (role === 'Student' && user?.id !== student.userId) {
-    if (typeof window !== 'undefined') router.replace('/dashboard');
     return <div className="p-4">Access Denied. You can only view your own profile.</div>;
   }
   

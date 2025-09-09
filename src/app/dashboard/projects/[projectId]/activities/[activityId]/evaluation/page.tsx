@@ -22,6 +22,12 @@ export default function ManageRubricPage() {
   const [projectTitle, setProjectTitle] = useState<string>('');
 
   useEffect(() => {
+    if (role && role !== 'Admin' && role !== 'Faculty') {
+      router.replace(`/dashboard/projects/${projectId}`);
+    }
+  }, [role, router, projectId]);
+  
+  useEffect(() => {
     const proj = getProjectById(projectId);
     if (proj) {
       setProjectTitle(proj.title);
@@ -31,7 +37,6 @@ export default function ManageRubricPage() {
   }, [projectId, activityId]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
-    if (typeof window !== 'undefined') router.replace(`/dashboard/projects/${projectId}`);
     return <div className="p-4">Access Denied. Only Admins or Faculty can manage rubrics.</div>;
   }
   

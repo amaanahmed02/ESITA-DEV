@@ -1,10 +1,11 @@
+
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { mockStudents, mockProjects, getStudentActivityStatus, getStudentEvaluation, getEvaluationLevelById, mockStudentEvaluations } from '@/data/mock';
-import type { StudentEvaluation, ActivityStatus, EvaluationLevel } from '@/types';
+import type { StudentEvaluation } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { FileText, CheckCircle, Clock, ListChecks } from 'lucide-react';
@@ -14,9 +15,14 @@ import { Separator } from '@/components/ui/separator';
 export default function MyEvaluationsPage() {
   const { user, role } = useAuth();
   const router = useRouter();
+  
+  useEffect(() => {
+    if (role && role !== 'Student') {
+      router.replace('/dashboard');
+    }
+  }, [role, router]);
 
   if (role !== 'Student' || !user) {
-    if (typeof window !== 'undefined') router.replace('/dashboard');
     return <div className="p-4">Access Denied. This page is for students only.</div>;
   }
   

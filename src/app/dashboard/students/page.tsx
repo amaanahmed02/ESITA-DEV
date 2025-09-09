@@ -132,9 +132,14 @@ export default function StudentListPage() {
   const { toast } = useToast();
   const { role } = useAuth();
   const router = useRouter();
+  
+  useEffect(() => {
+    if (role && role !== 'Admin' && role !== 'Faculty') {
+      router.replace('/dashboard');
+    }
+  }, [role, router]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
-    if (typeof window !== 'undefined') router.replace('/dashboard');
     return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
   }
 

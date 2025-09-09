@@ -30,6 +30,12 @@ export default function StudentEvaluationPage() {
   const [student, setStudent] = useState<Student | null>(null);
   const [evaluation, setEvaluation] = useState<Partial<StudentEvaluation>>({});
   const [status, setStatus] = useState<ActivityStatus['status']>('In Progress');
+  
+  useEffect(() => {
+    if (role && role !== 'Admin' && role !== 'Faculty') {
+      router.replace('/dashboard');
+    }
+  }, [role, router]);
 
   useEffect(() => {
     setActivity(getActivityById(activityId) || null);
@@ -77,8 +83,7 @@ export default function StudentEvaluationPage() {
   }, [totalScore]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
-    if (typeof window !== 'undefined') router.replace('/dashboard');
-    return <div className="p-4">Access Denied.</div>;
+    return <div className="p-4">Access Denied. Redirecting...</div>;
   }
 
   if (!activity || !student) {

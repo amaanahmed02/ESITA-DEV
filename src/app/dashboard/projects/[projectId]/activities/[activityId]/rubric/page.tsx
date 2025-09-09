@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle, BrainCircuit } from 'lucide-react';
+import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
@@ -189,6 +189,12 @@ export default function ManageRubricPage() {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [projectTitle, setProjectTitle] = useState<string>('');
   const [isRubricLocked, setIsRubricLocked] = useState(false);
+
+  useEffect(() => {
+    if (role && role !== 'Admin' && role !== 'Faculty') {
+      router.replace(`/dashboard/projects/${projectId}`);
+    }
+  }, [role, router, projectId]);
   
   useEffect(() => {
     const proj = getProjectById(projectId);
@@ -207,8 +213,7 @@ export default function ManageRubricPage() {
   
   const totalWeightage = activity?.criteria.reduce((sum, crit) => sum + crit.weightage, 0) || 0;
 
-  if (role !== 'Admin' || role !== 'Faculty') {
-    if (typeof window !== 'undefined') router.replace(`/dashboard/projects/${projectId}`);
+  if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. Only Admins or Faculty can manage rubrics.</div>;
   }
 
@@ -393,5 +398,3 @@ export default function ManageRubricPage() {
     </div>
   );
 }
-
-    
