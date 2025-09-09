@@ -12,13 +12,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle } from 'lucide-react';
+import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 interface CriteriaFormProps {
@@ -50,7 +51,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
     }
   }, [existingCriteria, open]);
 
-  const handleFieldChange = (field: keyof Omit<Criteria, 'levelDescriptions' | 'id'>, value: string | number) => {
+  const handleFieldChange = (field: keyof Omit<Criteria, 'levelDescriptions' | 'id' | 'bloomsLevel'>, value: string | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -62,6 +63,10 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
         [levelId]: value,
       },
     }));
+  };
+  
+  const handleBloomsLevelChange = (value: string) => {
+      setFormData(prev => ({ ...prev, bloomsLevel: value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -88,6 +93,8 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
     onSubmit(formData);
     setOpen(false);
   };
+  
+  const bloomsOptions = existingCriteria?.bloomsLevel?.split(' / ').map(s => s.trim()) || [];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -107,7 +114,26 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                   </div>
                    <div className="space-y-1">
                     <Label htmlFor="bloomsLevel">Bloom's Taxonomy Level</Label>
-                    <Input id="bloomsLevel" value={formData.bloomsLevel || ''} onChange={(e) => handleFieldChange('bloomsLevel', e.target.value)} placeholder="e.g., Analyzing" className="bg-white dark:bg-gray-950" />
+                     {bloomsOptions.length > 1 ? (
+                        <Select onValueChange={handleBloomsLevelChange} defaultValue={bloomsOptions.includes(formData.bloomsLevel || '') ? formData.bloomsLevel : undefined}>
+                           <SelectTrigger id="bloomsLevel" className="bg-white dark:bg-gray-950">
+                               <SelectValue placeholder="Select a level..." />
+                           </SelectTrigger>
+                           <SelectContent>
+                               {bloomsOptions.map(option => (
+                                   <SelectItem key={option} value={option}>{option}</SelectItem>
+                               ))}
+                           </SelectContent>
+                        </Select>
+                     ) : (
+                         <Input 
+                            id="bloomsLevel" 
+                            value={formData.bloomsLevel || ''} 
+                            onChange={(e) => handleBloomsLevelChange(e.target.value)} 
+                            placeholder="e.g., Analyzing" 
+                            className="bg-white dark:bg-gray-950"
+                         />
+                     )}
                   </div>
                 </div>
 
@@ -181,7 +207,7 @@ export default function ManageRubricPage() {
   
   const totalWeightage = activity?.criteria.reduce((sum, crit) => sum + crit.weightage, 0) || 0;
 
-  if (role !== 'Admin' && role !== 'Faculty') {
+  if (role !== 'Admin' || role !== 'Faculty') {
     if (typeof window !== 'undefined') router.replace(`/dashboard/projects/${projectId}`);
     return <div className="p-4">Access Denied. Only Admins or Faculty can manage rubrics.</div>;
   }
@@ -367,3 +393,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    
