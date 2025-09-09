@@ -317,7 +317,7 @@ export default function ManageRubricPage() {
                                 <p className="font-semibold text-primary">{criterion.text}</p>
                                 {criterion.subText && (
                                     <ul className="mt-2 space-y-1.5">
-                                    {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
+                                    {criterion.subText.split('\\n').filter(line => line.trim() !== '').map((line, i) => (
                                         <li key={i} className="flex items-start gap-2">
                                             <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
                                             <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
