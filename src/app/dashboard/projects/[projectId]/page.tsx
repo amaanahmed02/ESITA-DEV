@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, updateProjectActivity, mockStudents, getStudentActivityStatus, getActivityById } from '@/data/mock';
+import { getProjectById, updateProjectActivity, mockStudents, getStudentActivityStatus, getActivityById, mockProjects } from '@/data/mock';
 import type { Project, Activity, Criteria } from '@/types';
 import { predefinedActivityTemplates, dataCollectionRubric } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -144,18 +144,15 @@ export default function ProjectDetailPage() {
   const [activityToRemove, setActivityToRemove] = useState<Activity | null>(null);
   const [activityToEdit, setActivityToEdit] = useState<Activity | null>(null);
 
-  const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>, criteria?: Omit<Criteria, 'id' | 'levelDescriptions' | 'subText'>[]) => {
+  const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>) => {
     if (!project) return;
     const newActivity: Activity = {
       id: `a${Date.now()}`,
       ...newActivityData,
-      criteria: criteria ? criteria.map((c, i) => ({ ...c, id: `c-${Date.now()}-${i}`, levelDescriptions: {} })) : [],
+      criteria: [],
     };
     
-    // Use the reliable update function from mock.ts
     updateProjectActivity(projectId, newActivity, 'add');
-    
-    // Force a re-render by fetching the updated project
     setProject(JSON.parse(JSON.stringify(getProjectById(projectId))));
   };
   
@@ -187,18 +184,27 @@ export default function ProjectDetailPage() {
   const handleUseTemplate = (template: typeof predefinedActivityTemplates[number]) => {
      if (!project) return;
      
-     let criteria: Omit<Criteria, 'id'>[] = [];
-     if(template.name === 'Data Collection') {
-        criteria = dataCollectionRubric.map(crit => ({...crit, levelDescriptions: {}}));
-     }
+     // Find the original project from the main mock data source to check for the activity
+     const originalProject = mockProjects.find(p => p.id === projectId);
+     const activityId = `${projectId}-activity-${template.name.replace(/\s+/g, '-')}`;
+     const existingActivity = originalProject?.allActivities.find(a => a.id === activityId);
 
-     const newActivityData = {
-        name: template.name,
-        description: template.description,
-        templateName: template.name,
-     };
+     if(existingActivity) {
+        // Restore the activity instead of creating a new one
+        updateProjectActivity(projectId, existingActivity, 'restore');
+     } else {
+        // This case should ideally not happen if addMockProject creates all activities
+        const newActivity: Activity = {
+            id: activityId,
+            name: template.name,
+            description: template.description,
+            templateName: template.name,
+            criteria: template.criteria ? template.criteria.map((c, i) => ({ ...c, id: `c-${Date.now()}-${i}`, levelDescriptions: {} })) : [],
+        };
+        updateProjectActivity(projectId, newActivity, 'add');
+     }
     
-    handleAddActivity(newActivityData, criteria);
+    setProject(JSON.parse(JSON.stringify(getProjectById(projectId))));
     toast({ title: "Template Applied", description: `Activity "${template.name}" added.` });
   };
 

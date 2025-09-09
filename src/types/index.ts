@@ -29,6 +29,7 @@ export interface Project {
   description: string;
   adminId: string; // User ID of the admin/faculty who created it
   activities: Activity[];
+  allActivities: Activity[]; // Master list of all activities, including removed ones
 }
 
 export interface Activity {
@@ -85,6 +86,107 @@ export interface ActivityStatus {
   averageEvaluationLevelId?: EvaluationLevelId;
   totalScore?: number; // Added to store the score for display elsewhere
 }
+
+export const designRubric: Omit<Criteria, 'id'>[] = [
+    {
+        text: 'Site Zoning (Application of site analysis)',
+        subText: '',
+        weightage: 20,
+        bloomsLevel: 'Create / Evaluate',
+        levelDescriptions: {
+            el1: "Zoning responds intuitively to site conditions, constraints, and opportunities, creating a design that feels tailored to the context.",
+            el2: 'Zoning is generally effective, with a logical arrangement of spaces and good consideration of site influences.',
+            el3: 'Zones are functional but lack depth in responding to site features; reasoning behind placement feels thin.',
+            el4: 'Zones exist but are loosely connected to site logic, suggesting superficial engagement with analysis.',
+            el5: 'Zoning is unconvincing, overlooking important site conditions and resulting in weak functionality.',
+            el6: 'No evidence of zoning logic; spaces appear scattered or arbitrarily arranged.'
+        }
+    },
+    {
+        text: 'Circulation, Accessibility (Universal accessibility, Functionality) & Services',
+        subText: '',
+        weightage: 20,
+        bloomsLevel: 'Analyze / Apply',
+        levelDescriptions: {
+            el1: 'Circulation flows naturally with no bottlenecks, while accessibility and service routes are seamlessly embedded and intuitive.',
+            el2: 'Circulation is smooth and logical overall, with services well-considered and only small adjustments needed.',
+            el3: 'Flow is workable but feels rigid in places; accessibility is present but not comprehensive.',
+            el4: 'Circulation exists but is clumsy; accessibility or services are addressed only in part.',
+            el5: 'Circulation is fragmented or confusing, with serious accessibility and service oversights.',
+            el6: 'Circulation and services are missing or ineffective, showing disregard for basic functional needs.'
+        }
+    },
+    {
+        text: 'Massing & Spatial organisation of built units (Spatial proximity, Built-unbuilt relationship)',
+        subText: '',
+        weightage: 15,
+        bloomsLevel: 'Evaluate / Create',
+        levelDescriptions: {
+            el1: 'Massing creates a harmonious built-unbuilt relationship and delivers a strong sense of order, hierarchy, and user experience.',
+            el2: 'Massing and organization are sound, with a clear sense of proportion and placement; refinement could enhance impact.',
+            el3: 'Massing is adequate but generic, with limited articulation of hierarchy or experiential quality.',
+            el4: 'Organisation is present but lacks clarity or hierarchy; spaces feel loosely connected.',
+            el5: 'Massing is weak or inconsistent, with poor sense of scale or ambiguous relationships.',
+            el6: 'No clear massing or spatial logic; buildings appear randomly placed or undefined.'
+        }
+    },
+    {
+        text: 'Compliance with standards, regulations and bye-laws',
+        subText: '',
+        weightage: 10,
+        bloomsLevel: 'Remember / Apply',
+        levelDescriptions: {
+            el1: 'Design fully aligns with all applicable codes, standards, and bye-laws, reflecting accuracy and responsibility.',
+            el2: 'Adheres to regulations with only minor lapses or technical corrections needed.',
+            el3: 'Demonstrates awareness of standards but overlooks details, leading to small errors.',
+            el4: 'Shows partial compliance, with several rules misapplied or neglected.',
+            el5: 'Barely addresses regulations, missing most essential requirements.',
+            el6: 'Ignores or disregards standards entirely, or no attempt is made.'
+        }
+    },
+    {
+        text: 'Integration with Natural Features (Topography & Vegetation)',
+        subText: '',
+        weightage: 15,
+        bloomsLevel: 'Analyze / Evaluate',
+        levelDescriptions: {
+            el1: "Design works with the site's natural features rather than against them, turning topography and vegetation into assets for aesthetics, ecology, and function.",
+            el2: 'Natural features are incorporated thoughtfully, though a few opportunities are left unexplored.',
+            el3: 'Site features are acknowledged and used in basic ways but lack creative application.',
+            el4: 'Natural elements are present in the design but treated superficially or inconsistently.',
+            el5: 'Little attention given to the natural site context; features are minimally reflected.',
+            el6: 'Natural features ignored completely, or design damages site conditions.'
+        }
+    },
+    {
+        text: 'Contour management, Water harvesting, Ecological sensitivity',
+        subText: '',
+        weightage: 10,
+        bloomsLevel: 'Create / Apply / Evaluate',
+        levelDescriptions: {
+            el1: 'Strategy demonstrates innovation, ensuring contours, water, and ecology are seamlessly integrated for sustainability and long-term resilience.',
+            el2: 'Approaches contour and water management well, with ecological measures thoughtfully planned but improvable.',
+            el3: 'Applies sustainability practices in parts, though unevenly and without deeper integration.',
+            el4: 'Attempts to address contours and ecology but execution is inconsistent or basic.',
+            el5: 'Neglects ecological and water-sensitive planning, creating negative site impacts.',
+            el6: 'Makes no attempt at ecological or water-sensitive measures.'
+        }
+    },
+    {
+        text: 'PRESENTATION SKILLS',
+        subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
+        weightage: 10,
+        bloomsLevel: 'Understand / Create',
+        levelDescriptions: {
+            el1: 'Presentation is professional, polished, and engaging. Information flows logically, visuals are compelling, technical drawings are precise, and communication is clear and confident.',
+            el2: 'Presentation is strong, with good clarity, visuals, and documentation. Small refinements would make it sharper and more engaging.',
+            el3: 'Presentation communicates the essentials but lacks polish; visuals, structure, or articulation need improvement.',
+            el4: 'Presentation covers basic requirements but struggles with clarity, completeness, or audience engagement.',
+            el5: 'Presentation is weak, unclear, or incomplete in multiple aspects, making the design hard to follow.',
+            el6: 'Presentation absent, incoherent, or fails to communicate intent effectively.'
+        }
+    }
+];
 
 export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     {
@@ -313,7 +415,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         text: 'Opportunities & Potentials',
         subText: 'Highlights beneficial site features like scenic views, natural buffers, potential for passive design, community integration, or future expansion possibilities.',
         weightage: 20,
-        bloomsLevel: 'Apply / Create',
+        bloomsLevel: 'Create / Apply',
         levelDescriptions: {
             el1: 'Exceptional recognition of site potentials with creative integration into design.',
             el2: 'Strong recognition of potentials with minor refinement needed.',
@@ -453,107 +555,6 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
             el4: 'Basic presentation with gaps in clarity or engagement.',
             el5: 'Presentation limited in clarity, visuals, or articulation.',
             el6: 'Presentation incoherent, absent, or fails to communicate intent'
-        }
-    }
-];
-
-export const designRubric: Omit<Criteria, 'id'>[] = [
-    {
-        text: 'Site Zoning (Application of site analysis)',
-        subText: '',
-        weightage: 20,
-        bloomsLevel: 'Create / Evaluate',
-        levelDescriptions: {
-            el1: "Zoning responds intuitively to site conditions, constraints, and opportunities, creating a design that feels tailored to the context.",
-            el2: 'Zoning is generally effective, with a logical arrangement of spaces and good consideration of site influences.',
-            el3: 'Zones are functional but lack depth in responding to site features; reasoning behind placement feels thin.',
-            el4: 'Zones exist but are loosely connected to site logic, suggesting superficial engagement with analysis.',
-            el5: 'Zoning is unconvincing, overlooking important site conditions and resulting in weak functionality.',
-            el6: 'No evidence of zoning logic; spaces appear scattered or arbitrarily arranged.'
-        }
-    },
-    {
-        text: 'Circulation, Accessibility (Universal accessibility, Functionality) & Services',
-        subText: '',
-        weightage: 20,
-        bloomsLevel: 'Analyze / Apply',
-        levelDescriptions: {
-            el1: 'Circulation flows naturally with no bottlenecks, while accessibility and service routes are seamlessly embedded and intuitive.',
-            el2: 'Circulation is smooth and logical overall, with services well-considered and only small adjustments needed.',
-            el3: 'Flow is workable but feels rigid in places; accessibility is present but not comprehensive.',
-            el4: 'Circulation exists but is clumsy; accessibility or services are addressed only in part.',
-            el5: 'Circulation is fragmented or confusing, with serious accessibility and service oversights.',
-            el6: 'Circulation and services are missing or ineffective, showing disregard for basic functional needs.'
-        }
-    },
-    {
-        text: 'Massing & Spatial organisation of built units (Spatial proximity, Built-unbuilt relationship)',
-        subText: '',
-        weightage: 15,
-        bloomsLevel: 'Evaluate / Create',
-        levelDescriptions: {
-            el1: 'Massing creates a harmonious built-unbuilt relationship and delivers a strong sense of order, hierarchy, and user experience.',
-            el2: 'Massing and organization are sound, with a clear sense of proportion and placement; refinement could enhance impact.',
-            el3: 'Massing is adequate but generic, with limited articulation of hierarchy or experiential quality.',
-            el4: 'Organisation is present but lacks clarity or hierarchy; spaces feel loosely connected.',
-            el5: 'Massing is weak or inconsistent, with poor sense of scale or ambiguous relationships.',
-            el6: 'No clear massing or spatial logic; buildings appear randomly placed or undefined.'
-        }
-    },
-    {
-        text: 'Compliance with standards, regulations and bye-laws',
-        subText: '',
-        weightage: 10,
-        bloomsLevel: 'Remember / Apply',
-        levelDescriptions: {
-            el1: 'Design fully aligns with all applicable codes, standards, and bye-laws, reflecting accuracy and responsibility.',
-            el2: 'Adheres to regulations with only minor lapses or technical corrections needed.',
-            el3: 'Demonstrates awareness of standards but overlooks details, leading to small errors.',
-            el4: 'Shows partial compliance, with several rules misapplied or neglected.',
-            el5: 'Barely addresses regulations, missing most essential requirements.',
-            el6: 'Ignores or disregards standards entirely, or no attempt is made.'
-        }
-    },
-    {
-        text: 'Integration with Natural Features (Topography & Vegetation)',
-        subText: '',
-        weightage: 15,
-        bloomsLevel: 'Analyze / Evaluate',
-        levelDescriptions: {
-            el1: "Design works with the site's natural features rather than against them, turning topography and vegetation into assets for aesthetics, ecology, and function.",
-            el2: 'Natural features are incorporated thoughtfully, though a few opportunities are left unexplored.',
-            el3: 'Site features are acknowledged and used in basic ways but lack creative application.',
-            el4: 'Natural elements are present in the design but treated superficially or inconsistently.',
-            el5: 'Little attention given to the natural site context; features are minimally reflected.',
-            el6: 'Natural features ignored completely, or design damages site conditions.'
-        }
-    },
-    {
-        text: 'Contour management, Water harvesting, Ecological sensitivity',
-        subText: '',
-        weightage: 10,
-        bloomsLevel: 'Create / Apply / Evaluate',
-        levelDescriptions: {
-            el1: 'Strategy demonstrates innovation, ensuring contours, water, and ecology are seamlessly integrated for sustainability and long-term resilience.',
-            el2: 'Approaches contour and water management well, with ecological measures thoughtfully planned but improvable.',
-            el3: 'Applies sustainability practices in parts, though unevenly and without deeper integration.',
-            el4: 'Attempts to address contours and ecology but execution is inconsistent or basic.',
-            el5: 'Neglects ecological and water-sensitive planning, creating negative site impacts.',
-            el6: 'Makes no attempt at ecological or water-sensitive measures.'
-        }
-    },
-    {
-        text: 'PRESENTATION SKILLS',
-        subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
-        weightage: 10,
-        bloomsLevel: 'Understand / Create',
-        levelDescriptions: {
-            el1: 'Presentation is professional, polished, and engaging. Information flows logically, visuals are compelling, technical drawings are precise, and communication is clear and confident.',
-            el2: 'Presentation is strong, with good clarity, visuals, and documentation. Small refinements would make it sharper and more engaging.',
-            el3: 'Presentation communicates the essentials but lacks polish; visuals, structure, or articulation need improvement.',
-            el4: 'Presentation covers basic requirements but struggles with clarity, completeness, or audience engagement.',
-            el5: 'Presentation is weak, unclear, or incomplete in multiple aspects, making the design hard to follow.',
-            el6: 'Presentation absent, incoherent, or fails to communicate intent effectively.'
         }
     }
 ];
