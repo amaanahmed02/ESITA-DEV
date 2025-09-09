@@ -11,7 +11,14 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, Clock, ListChecks, TrendingUp } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import PerformanceChart from '@/components/charts/PerformanceChart';
+import { Skeleton } from '@/components/ui/skeleton';
+import dynamic from 'next/dynamic';
+
+// Dynamically import the PerformanceChart component
+const PerformanceChart = dynamic(() => import('@/components/charts/PerformanceChart'), {
+  ssr: false, // This chart component doesn't need to be server-side rendered
+  loading: () => <Skeleton className="h-[300px] w-full" />,
+});
 
 const getInitials = (name: string) => {
   if (!name) return "";
