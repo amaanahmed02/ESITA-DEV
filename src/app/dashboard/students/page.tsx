@@ -26,7 +26,7 @@ import { useRouter } from 'next/navigation';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 
-const AddStudentForm = ({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState('');
   const [rollNo, setRollNo] = useState('');
   const { toast } = useToast();
@@ -70,9 +70,11 @@ const AddStudentForm = ({ onAddStudent, open, setOpen }: { onAddStudent: (studen
       </DialogContent>
     </Dialog>
   );
-};
+});
+AddStudentForm.displayName = 'AddStudentForm';
 
-const EditStudentForm = ({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'userId' | 'email'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+
+const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'userId' | 'email'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState(student.name);
   const [rollNo, setRollNo] = useState(student.rollNo);
   const { toast } = useToast();
@@ -119,7 +121,8 @@ const EditStudentForm = ({ student, onEditStudent, open, setOpen }: { student: S
       </DialogContent>
     </Dialog>
   );
-};
+});
+EditStudentForm.displayName = 'EditStudentForm';
 
 
 export default function StudentListPage() {
