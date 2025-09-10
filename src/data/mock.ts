@@ -1,7 +1,7 @@
 
 
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria } from '@/types';
-import { evaluationLevels, dataCollectionRubric, predefinedActivityTemplates as oldPredefinedActivityTemplates, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric, literatureCaseStudyRubric } from '@/types';
+import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric } from '@/types';
 
 export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },

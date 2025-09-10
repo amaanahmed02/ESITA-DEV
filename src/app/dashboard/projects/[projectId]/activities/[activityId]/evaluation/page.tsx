@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProjectById, getActivityById } from '@/data/mock';
 import type { Activity } from '@/types';
-import { evaluationLevels } from '@/types';
+import { evaluationLevels, bloomsLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Circle } from 'lucide-react';
@@ -36,10 +36,6 @@ export default function ManageRubricPage() {
     }
   }, [projectId, activityId]);
 
-  if (role !== 'Admin' && role !== 'Faculty') {
-    return <div className="p-4">Access Denied. Only Admins or Faculty can manage rubrics.</div>;
-  }
-  
   if (!activity) {
     return <div className="p-4 text-center">Activity not found or loading...</div>;
   }
@@ -58,7 +54,7 @@ export default function ManageRubricPage() {
                 <TableRow>
                   <TableHead className="w-[50px] align-middle text-center">Sl.No.</TableHead>
                   <TableHead className="min-w-[300px] align-middle border-l">Criteria</TableHead>
-                  <TableHead className="w-[180px] align-middle border-l">Bloom's Level</TableHead>
+                  <TableHead className="w-[250px] align-middle border-l">Bloom's Level</TableHead>
                   <TableHead className="w-[100px] text-center align-middle border-l">Weightage</TableHead>
                   {evaluationLevels.map(level => (
                     <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
@@ -70,37 +66,43 @@ export default function ManageRubricPage() {
               </TableHeader>
               <TableBody>
                 {activity.criteria.length > 0 ? (
-                  activity.criteria.map((criterion, index) => (
-                    <TableRow key={criterion.id}>
-                      <TableCell className="align-middle text-center">{index + 1}</TableCell>
-                      <TableCell className="font-medium align-top border-l p-3">
-                        <p className="font-semibold text-primary">{criterion.text}</p>
-                        {criterion.subText && (
-                            <ul className="mt-2 space-y-1.5">
-                              {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
-                                  <li key={i} className="flex items-start gap-2">
-                                      <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
-                                      <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
-                                  </li>
-                              ))}
-                            </ul>
-                        )}
-                      </TableCell>
-                      <TableCell className="align-middle border-l p-3">
-                        {criterion.bloomsLevel && (
-                          <Badge variant="secondary" className="whitespace-nowrap">
-                            {criterion.bloomsLevel}
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center align-middle border-l">{criterion.weightage}%</TableCell>
-                       {evaluationLevels.map(level => (
-                        <TableCell key={level.id} className="border-l align-top text-xs p-3">
-                           {criterion.levelDescriptions[level.id] || ''}
+                  activity.criteria.map((criterion, index) => {
+                    const bloom = bloomsLevels.find(b => b.name === criterion.bloomsLevel);
+                    return (
+                      <TableRow key={criterion.id}>
+                        <TableCell className="align-middle text-center">{index + 1}</TableCell>
+                        <TableCell className="font-medium align-top border-l p-3">
+                          <p className="font-semibold text-primary">{criterion.text}</p>
+                          {criterion.subText && (
+                              <ul className="mt-2 space-y-1.5">
+                                {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
+                                    <li key={i} className="flex items-start gap-2">
+                                        <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
+                                        <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
+                                    </li>
+                                ))}
+                              </ul>
+                          )}
                         </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
+                        <TableCell className="align-middle border-l p-3">
+                           {bloom && (
+                              <div>
+                                  <Badge variant="secondary" className="whitespace-nowrap mb-1">
+                                      {bloom.name}
+                                  </Badge>
+                                  <p className="text-xs text-muted-foreground">{bloom.description}</p>
+                              </div>
+                           )}
+                        </TableCell>
+                        <TableCell className="text-center align-middle border-l">{criterion.weightage}%</TableCell>
+                         {evaluationLevels.map(level => (
+                          <TableCell key={level.id} className="border-l align-top text-xs p-3">
+                             {criterion.levelDescriptions[level.id] || ''}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    );
+                  })
                 ) : (
                   <TableRow>
                     <TableCell colSpan={4 + evaluationLevels.length} className="text-center h-24">

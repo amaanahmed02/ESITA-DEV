@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProjectById, updateProjectActivity, getActivityById } from '@/data/mock';
 import type { Activity, Criteria } from '@/types';
-import { evaluationLevels } from '@/types';
+import { evaluationLevels, bloomsLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -94,8 +94,6 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
     setOpen(false);
   };
   
-  const bloomsOptions = existingCriteria?.bloomsLevel?.split(' / ').map(s => s.trim()) || [];
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="w-[95vw] max-w-4xl h-[90vh] flex flex-col p-0">
@@ -114,26 +112,21 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                   </div>
                    <div className="space-y-1">
                     <Label htmlFor="bloomsLevel">Bloom's Taxonomy Level</Label>
-                     {bloomsOptions.length > 1 ? (
-                        <Select onValueChange={handleBloomsLevelChange} defaultValue={bloomsOptions.includes(formData.bloomsLevel || '') ? formData.bloomsLevel : undefined}>
-                           <SelectTrigger id="bloomsLevel" className="bg-white dark:bg-gray-950">
-                               <SelectValue placeholder="Select a level..." />
-                           </SelectTrigger>
-                           <SelectContent>
-                               {bloomsOptions.map(option => (
-                                   <SelectItem key={option} value={option}>{option}</SelectItem>
-                               ))}
-                           </SelectContent>
-                        </Select>
-                     ) : (
-                         <Input 
-                            id="bloomsLevel" 
-                            value={formData.bloomsLevel || ''} 
-                            onChange={(e) => handleBloomsLevelChange(e.target.value)} 
-                            placeholder="e.g., Analyzing" 
-                            className="bg-white dark:bg-gray-950"
-                         />
-                     )}
+                    <Select onValueChange={handleBloomsLevelChange} value={formData.bloomsLevel}>
+                       <SelectTrigger id="bloomsLevel" className="bg-white dark:bg-gray-950">
+                           <SelectValue placeholder="Select a level..." />
+                       </SelectTrigger>
+                       <SelectContent>
+                           {bloomsLevels.map(option => (
+                               <SelectItem key={option.name} value={option.name}>
+                                 <div className="flex flex-col">
+                                   <span>{option.name}</span>
+                                   <span className="text-xs text-muted-foreground">{option.description}</span>
+                                 </div>
+                                </SelectItem>
+                           ))}
+                       </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -212,10 +205,6 @@ export default function ManageRubricPage() {
   const [criteriaToRemove, setCriteriaToRemove] = useState<Criteria | null>(null);
   
   const totalWeightage = activity?.criteria.reduce((sum, crit) => sum + crit.weightage, 0) || 0;
-
-  if (role !== 'Admin' && role !== 'Faculty') {
-    return <div className="p-4">Access Denied. Only Admins or Faculty can manage rubrics.</div>;
-  }
 
   const handleOpenAddForm = () => {
     setEditingCriteria(null);
@@ -297,7 +286,7 @@ export default function ManageRubricPage() {
                     <TableRow>
                         <TableHead className="w-[50px] align-middle text-left">Sl.No.</TableHead>
                         <TableHead className="min-w-[300px] align-middle text-left border-l">Criteria</TableHead>
-                        <TableHead className="w-[200px] text-left align-middle border-l">Bloom's Level</TableHead>
+                        <TableHead className="w-[250px] text-left align-middle border-l">Bloom's Level</TableHead>
                         <TableHead className="w-[150px] text-left align-middle border-l">Weightage</TableHead>
                         {evaluationLevels.map(level => (
                             <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top text-left">
@@ -310,14 +299,16 @@ export default function ManageRubricPage() {
                 </TableHeader>
                 <TableBody>
                     {activity.criteria.length > 0 ? (
-                    activity.criteria.map((criterion, index) => (
+                    activity.criteria.map((criterion, index) => {
+                        const bloom = bloomsLevels.find(b => b.name === criterion.bloomsLevel);
+                        return (
                         <TableRow key={criterion.id}>
                             <TableCell className="align-middle text-left">{index + 1}</TableCell>
                             <TableCell className="font-medium align-top text-left border-l">
                                 <p className="font-semibold text-primary">{criterion.text}</p>
                                 {criterion.subText && (
                                     <ul className="mt-2 space-y-1.5">
-                                    {criterion.subText.split('\\n').filter(line => line.trim() !== '').map((line, i) => (
+                                    {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
                                         <li key={i} className="flex items-start gap-2">
                                             <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
                                             <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
@@ -326,11 +317,14 @@ export default function ManageRubricPage() {
                                     </ul>
                                 )}
                             </TableCell>
-                             <TableCell className="text-left align-middle border-l">
-                                {criterion.bloomsLevel && (
-                                  <Badge variant="secondary" className="whitespace-nowrap">
-                                    {criterion.bloomsLevel}
-                                  </Badge>
+                             <TableCell className="align-middle border-l p-3">
+                                {bloom && (
+                                  <div>
+                                      <Badge variant="secondary" className="whitespace-nowrap mb-1">
+                                          {bloom.name}
+                                      </Badge>
+                                      <p className="text-xs text-muted-foreground">{bloom.description}</p>
+                                  </div>
                                 )}
                             </TableCell>
                             <TableCell className="text-left align-middle border-l">
@@ -352,7 +346,7 @@ export default function ManageRubricPage() {
                                 </TableCell>
                             )}
                         </TableRow>
-                    ))
+                    )})
                     ) : (
                     <TableRow>
                         <TableCell colSpan={4 + evaluationLevels.length + (isRubricLocked ? 0 : 1)} className="text-center h-24">

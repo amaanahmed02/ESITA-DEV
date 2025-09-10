@@ -53,6 +53,16 @@ export const evaluationLevels = [
 export type EvaluationLevel = (typeof evaluationLevels)[number];
 export type EvaluationLevelId = EvaluationLevel['id'];
 
+export const bloomsLevels = [
+    { name: 'Remember', description: 'Recall facts, terms, and basic concepts. (e.g., list, define, identify)' },
+    { name: 'Understand', description: 'Explain ideas, interpret meaning. (e.g., summarize, describe, classify)' },
+    { name: 'Apply', description: 'Use knowledge in new situations. (e.g., implement, solve, use)' },
+    { name: 'Analyze', description: 'Break down information, examine relationships. (e.g., compare, differentiate, organize)' },
+    { name: 'Evaluate', description: 'Judge or justify decisions based on criteria. (e.g., critique, assess, recommend)' },
+    { name: 'Create', description: 'Put elements together to form something new or original. (e.g., design, develop, construct)' },
+] as const;
+
+
 export interface Criteria {
   id: string;
   text: string; // The main topic, e.g., "SITE ANALYSIS & CONTEXTUAL UNDERSTANDING"
@@ -92,7 +102,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
         text: 'Site Zoning (Application of site analysis)',
         subText: '',
         weightage: 20,
-        bloomsLevel: 'Create / Evaluate',
+        bloomsLevel: 'Create',
         levelDescriptions: {
             el1: "Zoning responds intuitively to site conditions, constraints, and opportunities, creating a design that feels tailored to the context.",
             el2: 'Zoning is generally effective, with a logical arrangement of spaces and good consideration of site influences.',
@@ -106,7 +116,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
         text: 'Circulation, Accessibility (Universal accessibility, Functionality) & Services',
         subText: '',
         weightage: 20,
-        bloomsLevel: 'Analyze / Apply',
+        bloomsLevel: 'Analyze',
         levelDescriptions: {
             el1: 'Circulation flows naturally with no bottlenecks, while accessibility and service routes are seamlessly embedded and intuitive.',
             el2: 'Circulation is smooth and logical overall, with services well-considered and only small adjustments needed.',
@@ -120,7 +130,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
         text: 'Massing & Spatial organisation of built units (Spatial proximity, Built-unbuilt relationship)',
         subText: '',
         weightage: 15,
-        bloomsLevel: 'Evaluate / Create',
+        bloomsLevel: 'Evaluate',
         levelDescriptions: {
             el1: 'Massing creates a harmonious built-unbuilt relationship and delivers a strong sense of order, hierarchy, and user experience.',
             el2: 'Massing and organization are sound, with a clear sense of proportion and placement; refinement could enhance impact.',
@@ -134,7 +144,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
         text: 'Compliance with standards, regulations and bye-laws',
         subText: '',
         weightage: 10,
-        bloomsLevel: 'Remember / Apply',
+        bloomsLevel: 'Remember',
         levelDescriptions: {
             el1: 'Design fully aligns with all applicable codes, standards, and bye-laws, reflecting accuracy and responsibility.',
             el2: 'Adheres to regulations with only minor lapses or technical corrections needed.',
@@ -148,7 +158,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
         text: 'Integration with Natural Features (Topography & Vegetation)',
         subText: '',
         weightage: 15,
-        bloomsLevel: 'Analyze / Evaluate',
+        bloomsLevel: 'Analyze',
         levelDescriptions: {
             el1: "Design works with the site's natural features rather than against them, turning topography and vegetation into assets for aesthetics, ecology, and function.",
             el2: 'Natural features are incorporated thoughtfully, though a few opportunities are left unexplored.',
@@ -162,7 +172,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
         text: 'Contour management, Water harvesting, Ecological sensitivity',
         subText: '',
         weightage: 10,
-        bloomsLevel: 'Create / Apply / Evaluate',
+        bloomsLevel: 'Create',
         levelDescriptions: {
             el1: 'Strategy demonstrates innovation, ensuring contours, water, and ecology are seamlessly integrated for sustainability and long-term resilience.',
             el2: 'Approaches contour and water management well, with ecological measures thoughtfully planned but improvable.',
@@ -176,7 +186,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
         text: 'PRESENTATION SKILLS',
         subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
         weightage: 10,
-        bloomsLevel: 'Understand / Create',
+        bloomsLevel: 'Understand',
         levelDescriptions: {
             el1: 'Presentation is professional, polished, and engaging. Information flows logically, visuals are compelling, technical drawings are precise, and communication is clear and confident.',
             el2: 'Presentation is strong, with good clarity, visuals, and documentation. Small refinements would make it sharper and more engaging.',
@@ -193,7 +203,7 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'Case Relevance',
         subText: '- Appropriateness of selected case(s) to studio theme.\n- Typology and scale match.\n- Cultural/contextual similarity.',
         weightage: 20,
-        bloomsLevel: 'Remember / Understand',
+        bloomsLevel: 'Remember',
         levelDescriptions: {
             el1: 'Case selection is exemplary, directly aligning with the studio theme and typology; demonstrates originality and strong contextual match.',
             el2: 'Case selected aligns well with studio needs, with only minor issues; shows thoughtful choice and creativity.',
@@ -207,7 +217,7 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'Analytical Depth',
         subText: '- Form and spatial analysis.\n- Material and construction systems.\n- Cultural and functional performance.',
         weightage: 45,
-        bloomsLevel: 'Analyze / Evaluate',
+        bloomsLevel: 'Analyze',
         levelDescriptions: {
             el1: 'Analysis is comprehensive and insightful, covering form, space, materials, construction, and performance in depth; demonstrates critical thinking.',
             el2: 'Analysis is strong with developed understanding; a few areas could benefit from deeper exploration.',
@@ -221,7 +231,7 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'Comparative Reflection',
         subText: "- Relevance to student's design.\n- Application of lessons learned.\n- Critical reflection.",
         weightage: 20,
-        bloomsLevel: 'Apply / Evaluate',
+        bloomsLevel: 'Apply',
         levelDescriptions: {
             el1: 'Connections between case study and personal design are exceptional; reflections are innovative, deeply critical, and clearly influence design thinking.',
             el2: 'Strong linkage drawn between case study insights and design; meaningful connections, with only minor areas to strengthen.',
@@ -235,7 +245,7 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'PRESENTATION SKILLS',
         subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
         weightage: 15,
-        bloomsLevel: 'Understand / Create / Apply',
+        bloomsLevel: 'Understand',
         levelDescriptions: {
             el1: 'Presentation is professional, polished, and highly engaging, information flows logically, visuals are compelling, drawings precise, and communication confident.',
             el2: 'Presentation is clear and effective, with strong visuals and documentation; only small refinements needed.',
@@ -253,7 +263,7 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     subText:
       '- Site orientation and shape\n- Natural features and landscaping\n- Spatial relationships of surrounding context',
     weightage: 15,
-    bloomsLevel: 'Analyze / Apply',
+    bloomsLevel: 'Analyze',
     levelDescriptions: {
       el1: 'Layout responds seamlessly to orientation, shape, and surroundings. Natural features are used creatively, producing a context-sensitive and well-balanced design.',
       el2: 'Layout reflects strong understanding of site context with logical organization; only minor refinements needed.',
@@ -268,7 +278,7 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     subText:
       '- Road network hierarchy\n- Site access & drop-off zones\n- Parking layout\n- Horizontal & vertical building circulation\n- Universal accessibility',
     weightage: 20,
-    bloomsLevel: 'Apply / Analyze',
+    bloomsLevel: 'Apply',
     levelDescriptions: {
       el1: 'Circulation flows intuitively, with clear hierarchy and seamless accessibility across all levels; supports comfort and wayfinding.',
       el2: 'Circulation and connectivity are logical with good accessibility; minor adjustments needed for efficiency.',
@@ -283,7 +293,7 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     subText:
       '- Water supply & stormwater drainage\n- Wastewater and solid waste management\n- Electrical systems, HVAC layout\n- Fire safety measures\n- Service entry/exit and back-of-house logic',
     weightage: 20,
-    bloomsLevel: 'Apply / Evaluate',
+    bloomsLevel: 'Apply',
     levelDescriptions: {
       el1: 'Services are efficiently integrated, sustainable, and enhance the overall design (water, waste, electrical, HVAC, fire safety all logically coordinated).',
       el2: 'Services are well-planned and integrated; improvements possible in sustainability or coordination.',
@@ -298,7 +308,7 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     subText:
       '- Restaurant & kitchen areas\n- Guest accommodations / residential quarters\n- Convention halls, exhibition halls\n- Office & storage spaces\n- Signage systems',
     weightage: 20,
-    bloomsLevel: 'Apply / Analyze',
+    bloomsLevel: 'Apply',
     levelDescriptions: {
       el1: 'Zoning is exemplary, creating functional, user-friendly, and well-related spaces that maximize usability.',
       el2: 'Zoning is effective, with functions logically arranged and mostly efficient.',
@@ -313,7 +323,7 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     subText:
       '- Structural grid layout (esp. for large spans)\n- Modularity and span considerations\n- Building footprint & height patterns',
     weightage: 15,
-    bloomsLevel: 'Analyze / Create',
+    bloomsLevel: 'Analyze',
     levelDescriptions: {
       el1: 'Structural system is creative, modular, and efficient, spatial planning enhances usability and provides strong experiential quality.',
       el2: 'Structural and spatial planning are solid, functional, and refined, requiring only minor adjustments.',
@@ -328,7 +338,7 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
     subText:
       '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
     weightage: 10,
-    bloomsLevel: 'Understand / Create / Apply',
+    bloomsLevel: 'Understand',
     levelDescriptions: {
       el1: 'Presentation is professional, polished, and engaging; visuals are compelling, drawings precise, communication clear and confident.',
       el2: 'Presentation is clear and well-structured, with effective visuals and communication; only small refinements needed.',
@@ -345,7 +355,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         text: 'Geographical & Physical Documentation',
         subText: "The process of surveying a site's location, orientation, boundaries, topography, vegetation, water bodies, circulation paths, built structures, and open spaces to develop a layered understanding of the site's physical character.",
         weightage: 20,
-        bloomsLevel: 'Remember / Understand',
+        bloomsLevel: 'Remember',
         levelDescriptions: {
             el1: "Comprehensive documentation of topography, vegetation, circulation, and boundaries with layered clarity.",
             el2: 'Detailed documentation with only minor gaps.',
@@ -359,7 +369,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         text: 'Climatic & Environmental Response',
         subText: 'Involves the study and analysis of sun paths, wind directions, rainfall, humidity, natural drainage, and vegetation to optimize design for natural ventilation, daylighting, shading, and thermal comfort.',
         weightage: 10,
-        bloomsLevel: 'Apply / Analyze',
+        bloomsLevel: 'Apply',
         levelDescriptions: {
             el1: 'Thorough analysis of sun, wind, rainfall, and natural systems, optimized for design.',
             el2: 'Strong analysis with minor areas needing improvement.',
@@ -373,7 +383,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         text: 'Cultural & Social Context',
         subText: 'Encompasses understanding user behavior, community patterns, local traditions, daily rhythms, and other culturally significant features that can influence design use and spatial hierarchy.',
         weightage: 10,
-        bloomsLevel: 'Understand / Apply',
+        bloomsLevel: 'Understand',
         levelDescriptions: {
             el1: 'Deep integration of cultural, social, and community factors into design.',
             el2: 'Strong awareness of cultural context with minor gaps in application.',
@@ -387,7 +397,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         text: 'Infrastructure & Services',
         subText: 'Involves analyzing access roads, parking, utilities, water and sewage systems, power lines, service entries, and proximity to essential facilities.',
         weightage: 10,
-        bloomsLevel: 'Apply / Analyze',
+        bloomsLevel: 'Analyze',
         levelDescriptions: {
             el1: 'Comprehensive and innovative analysis of site infrastructure and services.',
             el2: 'Effective analysis with only minor gaps.',
@@ -401,7 +411,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         text: 'Site Challenges & Constraints',
         subText: 'Recognizes legal, topographical, or environmental issues such as slope instability, flooding, poor soil conditions, or noise pollution, and how to strategize mitigation measures.',
         weightage: 20,
-        bloomsLevel: 'Analyze / Evaluate',
+        bloomsLevel: 'Evaluate',
         levelDescriptions: {
             el1: 'Comprehensive identification and innovative strategies for constraints.',
             el2: 'Strong identification of constraints with effective mitigation strategies.',
@@ -415,7 +425,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         text: 'Opportunities & Potentials',
         subText: 'Highlights beneficial site features like scenic views, natural buffers, potential for passive design, community integration, or future expansion possibilities.',
         weightage: 20,
-        bloomsLevel: 'Create / Apply',
+        bloomsLevel: 'Create',
         levelDescriptions: {
             el1: 'Exceptional recognition of site potentials with creative integration into design.',
             el2: 'Strong recognition of potentials with minor refinement needed.',
@@ -429,7 +439,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
         text: 'PRESENTATION SKILLS',
         subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
         weightage: 10,
-        bloomsLevel: 'Understand / Apply / Create',
+        bloomsLevel: 'Apply',
         levelDescriptions: {
             el1: 'Presentation is professional, clear, and engaging, visuals, drawings, and communication precise and confident.',
             el2: 'Presentation is strong overall with minor refinements needed.',
@@ -446,7 +456,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         text: 'Concept Strength & Integration',
         subText: '- Clarity of design intent\n- Contextual or thematic grounding\n- Expression through diagrams/narratives\n- Integration into spatial planning, form, zoning',
         weightage: 30,
-        bloomsLevel: 'Understand / Create',
+        bloomsLevel: 'Create',
         levelDescriptions: {
             el1: 'Concept is strong, original, and fully integrated with theme, context, and planning.',
             el2: 'Concept aligns well with design intent and theme, minor refinements needed.',
@@ -460,7 +470,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         text: 'Area Planning & Functional Logic',
         subText: '- Completeness and accuracy of space listing\n- Logical categorization (public/private/service)\n- Justification of space allocation\n- Spatial hierarchy and efficiency',
         weightage: 30,
-        bloomsLevel: 'Apply / Analyze',
+        bloomsLevel: 'Apply',
         levelDescriptions: {
             el1: 'Space planning is highly efficient and logical, seamlessly addressing function and user needs.',
             el2: 'Planning is effective with strong logic and minor refinements required.',
@@ -474,7 +484,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         text: 'Zoning & Site Organization',
         subText: '- Clarity of zoning on site\n- Alignment with site conditions (climate, access, views)\n- Internal & external circulation\n- Universal access and service strategy',
         weightage: 30,
-        bloomsLevel: 'Analyze / Evaluate',
+        bloomsLevel: 'Analyze',
         levelDescriptions: {
             el1: 'Zoning is clear, logical, and well aligned with site conditions and access; demonstrates advanced spatial hierarchy.',
             el2: 'Zoning is effective overall with small refinements needed for better coherence.',
@@ -488,7 +498,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
         text: 'PRESENTATION SKILLS',
         subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
         weightage: 10,
-        bloomsLevel: 'Understand / Apply / Create',
+        bloomsLevel: 'Understand',
         levelDescriptions: {
             el1: 'Presentation is professional, clear, and engaging; visuals, drawings, and communication are precise and confident.',
             el2: 'Presentation is strong overall; minor refinements needed in visuals or articulation.',
@@ -505,7 +515,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'SITE ANALYSIS & CONTEXTUAL UNDERSTANDING',
         subText: '-Environmental & Climatic Response: Understanding of climate, topography, vegetation, and hydrology, and their impact on design.\n-Cultural & Socioeconomic Context: Awareness of local traditions, lifestyles, and socio-economic factors influencing resort design.\n-Spatial & Visual Connectivity: Consideration of views, access points, and relationship with the surroundings.\n-Site Constraints & Opportunities: Identification of site challenges (e.g., legal restrictions, natural hazards) and potential advantages for design.',
         weightage: 20,
-        bloomsLevel: 'Remember / Understand',
+        bloomsLevel: 'Remember',
         levelDescriptions: {
             el1: 'Demonstrates deep understanding of climate, context, and site opportunities, integrating them seamlessly.',
             el2: 'Strong understanding of site factors; minor refinements in integration needed.',
@@ -519,7 +529,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'SUSTAINABILITY & ENVIRONMENTAL RESPONSIVENESS',
         subText: '-Passive Design Strategies: Use of natural light, ventilation, shading, and other passive techniques.\n-Water & Waste Management: Integration of rainwater harvesting, greywater recycling, and solid waste disposal methods.\n-Material Selection & Lifecycle Considerations: Use of eco-friendly, locally available, and low-carbon materials.\n-Energy Efficiency & Carbon Footprint: Implementation of renewable energy sources and energy-efficient systems.',
         weightage: 40,
-        bloomsLevel: 'Apply / Evaluate',
+        bloomsLevel: 'Apply',
         levelDescriptions: {
             el1: 'Integrates advanced strategies for passive design, energy efficiency, and environmental responsiveness.',
             el2: 'Sustainability measures are well integrated, with scope for deeper innovation.',
@@ -533,7 +543,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'FUNCTIONALITY & SPATIAL ORGANISATION',
         subText: '-Zoning & Space Planning: Logical arrangement of public, semi-public, and private spaces.\n-Circulation & Accessibility: Efficient movement patterns for guests, staff, and service areas, including accessibility provisions.\n-User Experience & Comfort: Consideration of privacy, interaction with nature, and guest convenience.\n-Operational Efficiency: Optimization of back-of-house functions like housekeeping, kitchens, and maintenance areas.',
         weightage: 15,
-        bloomsLevel: 'Apply / Analyze',
+        bloomsLevel: 'Apply',
         levelDescriptions: {
             el1: 'Functional layout is advanced, with efficient zoning, circulation, and user experience.',
             el2: 'Layout is logical and coherent, some refinements needed in hierarchy or flow.',
@@ -547,7 +557,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         text: 'PRESENTATION SKILLS',
         subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
         weightage: 10,
-        bloomsLevel: 'Understand / Apply / Create',
+        bloomsLevel: 'Understand',
         levelDescriptions: {
             el1: 'Presentation is professional, structured, and highly engaging; visuals, drawings, and communication are precise.',
             el2: 'Presentation is clear and effective; minor improvements needed.',
@@ -557,14 +567,4 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
             el6: 'Presentation incoherent, absent, or fails to communicate intent'
         }
     }
-];
-
-
-export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
-  { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
-  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
-  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: siteAnalysisRubric },
-  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: conceptualDesignRubric },
-  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: liveCaseStudyRubric },
-  { name: 'Design', description: 'Developing the final design submission.', criteria: designRubric },
 ];
