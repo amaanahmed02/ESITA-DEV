@@ -82,7 +82,7 @@ export default function StudentEvaluationPage() {
     setEvaluation(prev => ({...prev, totalScore: totalScore }));
   }, [totalScore]);
 
-  if (role !== 'Admin' && role !== 'Faculty') {
+  if (role && role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. Redirecting...</div>;
   }
 
@@ -136,7 +136,7 @@ export default function StudentEvaluationPage() {
         description: `Evaluation for ${student.name} has been saved successfully.`
     });
     
-    const project = mockProjects.find(p => p.activities.some(a => a.id === activityId));
+    const project = mockProjects.find(p => p.allActivities.some(a => a.id === activityId));
     const projectId = project ? project.id : null;
 
     if (projectId) {

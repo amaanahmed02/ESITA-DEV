@@ -40,10 +40,10 @@ const PerformanceChart: React.FC<PerformanceChartProps> = ({ data }) => {
                     }}
                 >
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" angle={-15} textAnchor="end" height={50} interval={0} fontSize={12} />
+                    <XAxis dataKey="name" angle={-25} textAnchor="end" height={70} interval={0} fontSize={12} />
                     <YAxis domain={[0, 100]} label={{ value: 'Performance (%)', angle: -90, position: 'insideLeft' }} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Legend />
+                    <Legend wrapperStyle={{paddingTop: '20px'}}/>
                     <Bar dataKey="performance" fill="hsl(var(--primary))" />
                 </BarChart>
             </ResponsiveContainer>
