@@ -290,7 +290,6 @@ export default function ProjectDetailPage() {
                         <CardTitle className="text-xl">
                           {(role === 'Admin' || role === 'Faculty') && `${index + 1}. `}
                           {activity.name}
-                          {activity.templateName && <Badge variant="outline" className="ml-2 text-xs">{activity.templateName}</Badge>}
                         </CardTitle>
                         <CardDescription className="mt-1 text-sm whitespace-pre-wrap line-clamp-3">{activity.description}</CardDescription>
                       </div>
