@@ -119,10 +119,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                        <SelectContent>
                            {bloomsLevels.map(option => (
                                <SelectItem key={option.name} value={option.name}>
-                                 <div className="flex flex-col">
-                                   <span>{option.name}</span>
-                                   <span className="text-xs text-muted-foreground">{option.description}</span>
-                                 </div>
+                                 {option.name}
                                 </SelectItem>
                            ))}
                        </SelectContent>
