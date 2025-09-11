@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn('antialiased', fontBody.variable, fontHeadline.variable)}>
+      <body className={cn('antialiased transition-colors duration-300', fontBody.variable, fontHeadline.variable)}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
