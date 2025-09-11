@@ -20,8 +20,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return (
       <div className="p-2 bg-card border rounded-md shadow-lg text-sm">
         <p className="font-bold mb-1">{label}</p>
-        <p className="text-blue-500">{`Weightage: ${payload[0].value}%`}</p>
-        <p className="text-green-500">{`Achieved: ${payload[1].value}%`}</p>
+        <p style={{ color: 'hsl(var(--secondary-foreground))' }}>{`Max Weightage: ${payload[0].value}%`}</p>
+        <p style={{ color: 'hsl(var(--primary))' }}>{`Achieved Score: ${payload[1].value}%`}</p>
       </div>
     );
   }
@@ -36,7 +36,7 @@ const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ dat
             return { bestIndex: -1, worstIndex: -1 };
         }
         
-        const scores = data.map(d => d.achieved > 0 ? (d.achieved / d.weightage) * 100 : 0);
+        const scores = data.map(d => d.weightage > 0 ? (d.achieved / d.weightage) * 100 : 0);
 
         let bestIndex = -1;
         let worstIndex = -1;
@@ -66,7 +66,7 @@ const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ dat
     const primaryColor = 'hsl(var(--primary))';
     const secondaryColor = 'hsl(var(--secondary))';
     const destructiveColor = 'hsl(var(--destructive))';
-    const bestColor = '#22c55e'; // Green 500
+    const bestColor = theme === 'dark' ? '#4ade80' : '#22c55e'; // Lighter green for dark mode
 
     return (
         <div style={{ width: '100%', height: 350 }}>
@@ -85,13 +85,13 @@ const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ dat
                       tick={{ fontSize: 11 }} 
                     />
                     <YAxis
-                      domain={[0, 100]}
+                      domain={[0, 'dataMax']}
                       tickFormatter={(value) => `${value}%`}
                     />
                     <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
                     <Legend verticalAlign="top" wrapperStyle={{paddingBottom: '20px'}}/>
                     <Bar dataKey="weightage" name="Max Weightage" fill={secondaryColor} barSize={20} />
-                    <Bar dataKey="achieved" name="Achieved Score" fill={primaryColor} barSize={20}>
+                    <Bar dataKey="achieved" name="Achieved Score" barSize={20}>
                         {data.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={
                                 index === bestIndex ? bestColor :
