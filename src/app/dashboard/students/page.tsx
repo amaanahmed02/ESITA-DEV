@@ -315,8 +315,8 @@ export default function StudentListPage() {
               />
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <Button onClick={handleImportClick} variant="outline" className="w-full sm:flex-1">
-                <Upload className="mr-2 h-4 w-4" /> Import Data
+              <Button onClick={handleImportClick} variant="outline" className="w-full sm:w-auto">
+                <Upload className="mr-2 h-4 w-4" /> Import
               </Button>
               <input
                 type="file"
@@ -325,7 +325,7 @@ export default function StudentListPage() {
                 accept=".csv,.xlsx"
                 className="hidden"
               />
-              <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:flex-1">
+              <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Student
               </Button>
             </div>
@@ -406,3 +406,5 @@ export default function StudentListPage() {
     </div>
   );
 }
+
+    

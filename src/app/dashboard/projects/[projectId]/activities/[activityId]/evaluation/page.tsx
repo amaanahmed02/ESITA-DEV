@@ -49,7 +49,7 @@ export default function ManageRubricPage() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto rounded-md border">
-            <Table>
+            <Table className="min-w-[1200px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[50px] align-middle text-center">Sl.No.</TableHead>
@@ -118,3 +118,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    

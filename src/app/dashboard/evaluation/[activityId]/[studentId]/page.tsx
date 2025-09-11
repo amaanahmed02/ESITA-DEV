@@ -152,12 +152,12 @@ export default function StudentEvaluationPage() {
     <div className="space-y-6">
       <Card className="shadow-xl">
         <CardHeader>
-          <div className="flex justify-between items-start">
-            <div>
+          <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+            <div className="flex-1">
               <CardTitle className="text-2xl font-headline text-primary">Evaluating: {activity.name}</CardTitle>
               <CardDescription>Click on a cell in each row to assign a rating. The score will be calculated automatically.</CardDescription>
             </div>
-            <div className="text-right p-3 rounded-lg border bg-muted min-w-[250px]">
+            <div className="text-left md:text-right p-3 rounded-lg border bg-muted w-full md:w-auto md:min-w-[250px]">
                 <div className="flex items-center gap-2 mb-2">
                     <UserCircle className="h-6 w-6 text-muted-foreground"/>
                     <div>
@@ -177,9 +177,9 @@ export default function StudentEvaluationPage() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto rounded-md border">
-            <div className="grid" style={{ gridTemplateColumns: 'minmax(300px, 1fr) repeat(6, minmax(250px, 1fr))' }}>
+            <div className="grid min-w-[1600px]" style={{ gridTemplateColumns: 'minmax(300px, 1fr) repeat(6, minmax(200px, 1fr))' }}>
               {/* Grid Header */}
-              <div className="p-3 font-bold border-b border-r">Criteria</div>
+              <div className="p-3 font-bold border-b border-r sticky left-0 bg-background/90 z-10">Criteria</div>
               {evaluationLevels.map(level => (
                 <div key={level.id} className="p-3 border-b border-l">
                   <p className="font-bold text-foreground">{level.name}</p>
@@ -192,7 +192,7 @@ export default function StudentEvaluationPage() {
                 const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
                 return (
                   <React.Fragment key={criterion.id}>
-                    <div className="p-3 border-r border-t">
+                    <div className="p-3 border-r border-t sticky left-0 bg-background/90 z-10">
                       <p className="font-semibold text-primary">{criterion.text}</p>
                       <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
                       {criterion.subText && (
@@ -261,3 +261,5 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
+
+    

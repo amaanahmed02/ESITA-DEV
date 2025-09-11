@@ -278,7 +278,7 @@ export default function ManageRubricPage() {
           </div>
 
           <div className="overflow-x-auto rounded-md border">
-            <Table>
+            <Table className="min-w-[1200px]">
                 <TableHeader>
                     <TableRow>
                         <TableHead className="w-[50px] align-middle text-left">Sl.No.</TableHead>
@@ -389,3 +389,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    
