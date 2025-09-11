@@ -7,6 +7,7 @@ import { LogOut, UserCircle, CalendarDays, Building, Menu } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/config/site';
 import Link from 'next/link';
+import { ThemeToggle } from './ThemeToggle';
 
 interface AppHeaderProps {
   userName: string;
@@ -59,6 +60,7 @@ export default function AppHeader({ userName, sessionInfo, userInfo, onMenuButto
             <UserCircle className="h-5 w-5 text-primary flex-shrink-0" />
             <span className="text-sm font-medium truncate">{userName}</span>
           </Link>
+          <ThemeToggle />
           <Button variant="ghost" size="sm" onClick={logout} aria-label="Logout" className="flex-shrink-0">
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline ml-1">Logout</span>
