@@ -92,8 +92,8 @@
 
 /* This is the new layer that will apply smooth transitions to all components */
 @layer components {
-  .btn, .card, .input, .textarea, .select-trigger, .sheet-content, .dialog-content {
-      @apply transition-colors duration-200;
+  .btn, .card, .input, .textarea, .select-trigger, .sheet-content, .dialog-content, .popover-content, .table, .tr, .td, .th, .badge, .alert, .avatar, .switch, .label {
+      @apply transition-colors duration-500;
   }
 }
 
