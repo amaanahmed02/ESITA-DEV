@@ -44,17 +44,17 @@
 
   .dark {
     --background: 220 20% 10%;
-    --foreground: 210 20% 95%;
+    --foreground: 210 20% 98%; /* Increased lightness for main text */
     --card: 220 20% 15%;
-    --card-foreground: 210 20% 95%;
+    --card-foreground: 210 20% 98%; /* Increased lightness */
     --popover: 220 20% 15%;
-    --popover-foreground: 210 20% 95%;
+    --popover-foreground: 210 20% 98%; /* Increased lightness */
     --primary: 210 60% 55%;
     --primary-foreground: 0 0% 100%;
     --secondary: 180 70% 25%;
-    --secondary-foreground: 180 50% 75%;
+    --secondary-foreground: 180 50% 85%; /* Increased lightness */
     --muted: 220 15% 25%;
-    --muted-foreground: 220 10% 65%;
+    --muted-foreground: 220 10% 75%; /* Increased lightness */
     --accent: 180 70% 45%;
     --accent-foreground: 0 0% 10%;
     --destructive: 0 60% 60%;
@@ -65,7 +65,7 @@
 
     /* Sidebar specific theme variables */
     --sidebar-background: 220 25% 12%;
-    --sidebar-foreground: 220 15% 85%;
+    --sidebar-foreground: 220 15% 90%; /* Increased lightness */
     --sidebar-primary: 210 60% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 180 70% 45%;
