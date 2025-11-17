@@ -74,7 +74,7 @@ export default function StudentProfilePage() {
         });
 
         // Avoid highlighting if all performances are the same
-        const allSame = criteriaScores.every(c => c.performance === criteriaScores[0].performance);
+        const allSame = criteriaScores.every(c => c.performance === (criteriaScores[0]?.performance || 0));
 
         return {
           name: activity.name,
@@ -117,7 +117,7 @@ export default function StudentProfilePage() {
         <CardHeader>
           <CardTitle className="flex items-center text-2xl font-headline">
             <ListChecks className="mr-3 h-6 w-6 text-primary" />
-            Achieved vs Possible
+            Detailed Performance Breakdown
           </CardTitle>
           <CardDescription>A detailed breakdown of performance across all evaluated activities.</CardDescription>
         </CardHeader>

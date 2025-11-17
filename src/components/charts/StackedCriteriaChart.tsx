@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useMemo } from 'react';
 import {
@@ -11,7 +10,7 @@ import {
   Legend,
   ResponsiveContainer,
   LabelList,
-  ReferenceArea,
+  ReferenceLine,
 } from 'recharts';
 import { useTheme } from 'next-themes';
 
@@ -98,9 +97,8 @@ const CustomBarShape = (props: any) => {
 
       {/* Render each criterion's "achieved" bar */}
       {criteria.map((crit, index) => {
-        // Calculate the position and height of this criterion's bar
         const barHeight = (crit.achieved / 100) * background.height;
-        const barY = background.y + ((100 - (crit.yOffset || 0) - crit.weightage) / 100) * background.height + ((crit.weightage - crit.achieved)/100) * background.height;
+        const barY = background.y + ((100 - (crit.yOffset || 0) - crit.achieved) / 100) * background.height;
         
         let color = COLORS.mid;
         if (crit.isHighest) color = COLORS.highest;
@@ -157,23 +155,20 @@ const StackedCriteriaChart: React.FC<StackedCriteriaChartProps> = ({ data }) => 
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted)/0.5)' }} />
           <Legend content={renderLegend} verticalAlign="top" wrapperStyle={{ top: -5 }}/>
           
-          {/* Render horizontal dividers for each criterion's weightage */}
-          {processedData.map((activity, activityIndex) => (
-            activity.criteria.map((criterion, criterionIndex) => (
-              criterion.yOffset !== undefined && criterion.yOffset > 0 ? (
-                <ReferenceArea
-                  key={`ref-area-${activityIndex}-${criterionIndex}`}
-                  x1={activity.name}
-                  x2={activity.name}
-                  y1={criterion.yOffset}
-                  y2={criterion.yOffset}
+          {processedData.flatMap((activity, activityIndex) =>
+            activity.criteria.map((criterion, criterionIndex) =>
+              criterion.yOffset !== undefined && criterion.yOffset > 0 && criterion.yOffset < 100 ? (
+                <ReferenceLine
+                  key={`ref-line-${activityIndex}-${criterionIndex}`}
+                  y={criterion.yOffset}
                   stroke="hsl(var(--muted-foreground))"
-                  strokeOpacity={0.5}
-                  strokeWidth={1}
+                  strokeOpacity={0.3}
+                  strokeDasharray="2 3"
+                  segment={[{ x: activity.name, y: criterion.yOffset }]}
                 />
               ) : null
-            ))
-          ))}
+            )
+          )}
           
           {/* Background Bar (Represents 100% possible) */}
           <Bar
@@ -219,7 +214,7 @@ const StackedCriteriaChart: React.FC<StackedCriteriaChartProps> = ({ data }) => 
                 
                 return criteria.map((crit, critIndex) => {
                      const barHeight = (crit.achieved / 100) * height;
-                     if (barHeight < 10) return null; // Don't render label if bar is too small
+                     if (barHeight < 12) return null; // Don't render label if bar is too small
 
                      const labelY = y + height * (1 - ((crit.yOffset || 0) + crit.achieved / 2) / 100);
                      
