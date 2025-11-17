@@ -117,7 +117,7 @@ const CustomBarShape = (props: any) => {
           <g key={`crit-${index}`}>
             {/* 2. Thin divider line between grey segments */}
             {crit.yOffset > 0 && (
-                 <line x1={x} y1={y + height * (1 - crit.yOffset / 100)} x2={x+width} y2={y + height * (1 - crit.yOffset / 100)} stroke="hsl(var(--border))" strokeWidth={1} />
+                 <line x1={x} y1={y + height * (1 - crit.yOffset / 100)} x2={x+width} y2={y + height * (1 - crit.yOffset / 100)} stroke={'hsl(var(--foreground))'} strokeWidth={0.5} />
             )}
 
             {/* 3. The colored "achieved" bar */}
@@ -178,7 +178,7 @@ const StackedCriteriaChart: React.FC<StackedCriteriaChartProps> = ({ data }) => 
             margin={{ top: 40, right: 20, left: 0, bottom: 5 }}
             barCategoryGap="20%"
         >
-          <CartesianGrid strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="transparent" />
           <XAxis dataKey="name" tick={{ fontSize: 12 }} dy={5}/>
           <YAxis 
             domain={[0, 100]} 
