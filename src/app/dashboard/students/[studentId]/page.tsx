@@ -64,6 +64,7 @@ export default function StudentProfilePage() {
             activityName: activity.name,
             projectName: project.title,
             totalScore: evaluation.totalScore,
+            overallComment: evaluation.overallComment,
             chartData: chartData,
           };
         }
@@ -71,7 +72,7 @@ export default function StudentProfilePage() {
       }).filter((item): item is NonNullable<typeof item> => item !== null)
     );
     
-    return data as { activityName: string, projectName: string, totalScore: number, chartData: { name: string; weightage: number; achieved: number }[] }[];
+    return data as { activityName: string, projectName: string, totalScore: number, overallComment?: string, chartData: { name: string; weightage: number; achieved: number }[] }[];
   }, [studentId]);
 
   if (role && role !== 'Admin' && role !== 'Faculty' && user?.id !== student?.userId) {
@@ -121,6 +122,15 @@ export default function StudentProfilePage() {
                     Your best-performing criterion is highlighted in <span className="text-green-600 font-semibold">green</span>, and your weakest is in <span className="text-red-600 font-semibold">red</span>.
                   </p>
                   <CriteriaPerformanceChart data={activityData.chartData} />
+
+                  {activityData.overallComment && (
+                    <div className="pt-4">
+                        <h4 className="font-semibold text-md mb-2">Overall Comments from Faculty:</h4>
+                        <p className="text-sm text-muted-foreground p-4 border rounded-md bg-muted/50 whitespace-pre-wrap">
+                            {activityData.overallComment}
+                        </p>
+                    </div>
+                  )}
                 </div>
               </div>
             ))
