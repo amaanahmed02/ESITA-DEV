@@ -9,8 +9,6 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  LabelList,
-  ReferenceLine,
 } from 'recharts';
 import { useTheme } from 'next-themes';
 
@@ -21,8 +19,7 @@ export interface CriterionData {
   achieved: number; // Actual score for this criterion
   isHighest: boolean;
   isLowest: boolean;
-  // Calculated internally
-  yOffset?: number; 
+  yOffset: number; // The starting y-position of this criterion's grey block
 }
 
 export interface ActivityChartData {
@@ -47,14 +44,11 @@ const COLORS = {
   }
 };
 
-
 // --- CUSTOM COMPONENTS ---
 
-// Custom Legend
 const renderLegend = () => {
-  const { theme } = useTheme();
   const legendItems = [
-    { value: 'Possible (max %)', color: theme === 'dark' ? COLORS.dark.possible : COLORS.possible },
+    { value: 'Possible (max %)', color: 'hsl(var(--muted))' },
     { value: 'Highest achieved', color: COLORS.highest },
     { value: 'Lowest achieved', color: COLORS.lowest },
     { value: 'Mid-level achieved', color: COLORS.mid },
@@ -72,65 +66,104 @@ const renderLegend = () => {
 };
 
 
-// Custom Tooltip (simplified as direct labels are primary)
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
+    const data = payload[0].payload as ActivityChartData;
     return (
-      <div className="p-2 bg-card border rounded-md shadow-lg text-sm">
-        <p className="font-bold mb-1">{label}</p>
-        <p>{`Total Achieved: ${payload[0].payload.totalAchieved.toFixed(1)}%`}</p>
+      <div className="p-3 bg-card border rounded-md shadow-lg text-sm">
+        <p className="font-bold mb-2 text-base">{label}</p>
+        <p className="font-semibold text-primary">{`Total Achieved: ${data.totalAchieved.toFixed(1)}%`}</p>
+        <div className="mt-2 space-y-1">
+            {data.criteria.map(crit => (
+                 <p key={crit.name} className="text-xs">{`${crit.name}: ${crit.achieved}% of ${crit.weightage}%`}</p>
+            ))}
+        </div>
       </div>
     );
   }
   return null;
 };
 
-// Main renderer for the colored "achieved" bars
-const CustomBarShape = (props: any) => {
-  const { payload, x, y, width, height, background } = props;
-  const { criteria } = payload as ActivityChartData;
 
+const CustomBarShape = (props: any) => {
+  const { x, y, width, height, payload } = props;
+  const { criteria, totalAchieved } = payload as ActivityChartData;
+
+  const { theme } = useTheme();
+  const possibleColor = theme === 'dark' ? COLORS.dark.possible : COLORS.possible;
+  const labelColor = theme === 'dark' ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))';
+  
   return (
     <g>
-      {/* This invisible bar is what recharts uses for positioning, tooltips etc. */}
-      <rect x={background.x} y={background.y} width={background.width} height={background.height} fill="rgba(0,0,0,0)" />
-
-      {/* Render each criterion's "achieved" bar */}
+      {/* 1. Main grey background bar */}
+      <rect x={x} y={y} width={width} height={height} fill={possibleColor} />
+      
       {criteria.map((crit, index) => {
-        const barHeight = (crit.achieved / 100) * background.height;
-        const barY = background.y + ((100 - (crit.yOffset || 0) - crit.achieved) / 100) * background.height;
+        // --- Calculate positions and sizes ---
+        // Position of the grey segment for this criterion
+        const greySegmentY = y + height * (1 - (crit.yOffset + crit.weightage) / 100);
+        const greySegmentHeight = height * (crit.weightage / 100);
+
+        // Position of the colored "achieved" bar inside the grey segment
+        const achievedBarY = y + height * (1 - (crit.yOffset + crit.achieved) / 100);
+        const achievedBarHeight = height * (crit.achieved / 100);
         
+        // Determine color
         let color = COLORS.mid;
         if (crit.isHighest) color = COLORS.highest;
         if (crit.isLowest) color = COLORS.lowest;
 
         return (
-          <rect
-            key={`crit-bar-${index}`}
-            x={x}
-            y={barY}
-            width={width}
-            height={barHeight}
-            fill={color}
-          />
+          <g key={`crit-${index}`}>
+            {/* 2. Thin divider line between grey segments */}
+            {crit.yOffset > 0 && (
+                 <line x1={x} y1={y + height * (1 - crit.yOffset / 100)} x2={x+width} y2={y + height * (1 - crit.yOffset / 100)} stroke="hsl(var(--border))" strokeWidth={1} />
+            )}
+
+            {/* 3. The colored "achieved" bar */}
+            <rect
+              x={x + width * 0.1} // Indent the colored bar
+              y={achievedBarY}
+              width={width * 0.8} // Make it narrower than the grey bar
+              height={achievedBarHeight}
+              fill={color}
+            />
+
+            {/* 4. Label for Max Weightage (%) */}
+            <text x={x + width / 2} y={greySegmentY + greySegmentHeight / 2} fill={labelColor} textAnchor="middle" dominantBaseline="middle" fontSize="10">
+              {`${crit.weightage}%`}
+            </text>
+
+             {/* 5. Label for Achieved Score (%) */}
+             {achievedBarHeight > 10 && ( // Only show if the bar is tall enough
+                <text x={x + width / 2} y={achievedBarY + achievedBarHeight / 2} fill="#fff" textAnchor="middle" dominantBaseline="middle" fontSize="10" fontWeight="bold">
+                    {`${crit.achieved.toFixed(0)}%`}
+                </text>
+             )}
+          </g>
         );
       })}
+      
+      {/* 6. Label for Total Achieved Score above the bar */}
+      <text x={x + width / 2} y={y - 8} fill="hsl(var(--foreground))" textAnchor="middle" fontWeight="bold" fontSize="12">
+          {`${totalAchieved.toFixed(1)}%`}
+      </text>
     </g>
   );
 };
 
+
 // --- MAIN CHART COMPONENT ---
 const StackedCriteriaChart: React.FC<StackedCriteriaChartProps> = ({ data }) => {
-  const { theme } = useTheme();
 
-  // Pre-process data to add y-offsets for stacking
   const processedData = useMemo(() => {
     return data.map(activity => {
       let cumulativeOffset = 0;
-      const processedCriteria = activity.criteria.map(crit => {
-        const currentOffset = cumulativeOffset;
+      const sortedCriteria = [...activity.criteria].sort((a,b) => b.weightage - a.weightage);
+      const processedCriteria = sortedCriteria.map(crit => {
+        const yOffset = cumulativeOffset;
         cumulativeOffset += crit.weightage;
-        return { ...crit, yOffset: currentOffset };
+        return { ...crit, yOffset };
       });
       return { ...activity, criteria: processedCriteria };
     });
@@ -141,99 +174,26 @@ const StackedCriteriaChart: React.FC<StackedCriteriaChartProps> = ({ data }) => 
       <ResponsiveContainer>
         <BarChart 
             data={processedData} 
-            margin={{ top: 30, right: 20, left: 0, bottom: 5 }}
-            barGap={20}
+            margin={{ top: 40, right: 20, left: 0, bottom: 5 }}
+            barCategoryGap="20%"
         >
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+          <XAxis dataKey="name" tick={{ fontSize: 12 }} dy={5}/>
           <YAxis 
             domain={[0, 100]} 
             axisLine={false} 
             tickLine={false}
             tickFormatter={(value) => `${value}%`}
+            label={{ value: 'Contribution (%)', angle: -90, position: 'insideLeft', offset: 10 }}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted)/0.5)' }} />
           <Legend content={renderLegend} verticalAlign="top" wrapperStyle={{ top: -5 }}/>
           
-          {processedData.flatMap((activity, activityIndex) =>
-            activity.criteria.map((criterion, criterionIndex) =>
-              criterion.yOffset !== undefined && criterion.yOffset > 0 && criterion.yOffset < 100 ? (
-                <ReferenceLine
-                  key={`ref-line-${activityIndex}-${criterionIndex}`}
-                  y={criterion.yOffset}
-                  stroke="hsl(var(--muted-foreground))"
-                  strokeOpacity={0.3}
-                  strokeDasharray="2 3"
-                  segment={[{ x: activity.name, y: criterion.yOffset }]}
-                />
-              ) : null
-            )
-          )}
-          
-          {/* Background Bar (Represents 100% possible) */}
           <Bar
-            dataKey="maxPossible"
-            stackId="a"
-            fill={theme === 'dark' ? COLORS.dark.possible : COLORS.possible}
+            dataKey="totalAchieved" // this key is just a placeholder
             isAnimationActive={false}
-          >
-            {/* Labels for Max Weightage inside the grey bars */}
-            <LabelList
-              dataKey="criteria"
-              position="inside"
-              content={(props: any) => {
-                const { value, x, y, width, height } = props;
-                if (!value) return null;
-                
-                return value.map((crit: CriterionData, index: number) => {
-                    const labelY = y + height * (1 - ((crit.yOffset || 0) + crit.weightage / 2) / 100);
-                     return (
-                        <text key={`max-label-${index}`} x={x + width / 2} y={labelY} fill="hsl(var(--muted-foreground))" textAnchor="middle" dominantBaseline="middle" fontSize="10">
-                            {`${crit.weightage}%`}
-                        </text>
-                    );
-                });
-              }}
-            />
-          </Bar>
-          
-          {/* Foreground Bars (Colored Achieved Scores) */}
-          <Bar
-            dataKey="totalAchieved" // this key is just a placeholder for the bar
-            stackId="b"
             shape={<CustomBarShape />}
-          >
-            {/* Labels for Achieved Score inside colored bars */}
-             <LabelList
-              dataKey="criteria"
-              content={(props: any) => {
-                const { index, x, y, width, height } = props;
-                if (index === undefined || !processedData[index]) return null;
-
-                const { criteria } = processedData[index];
-                
-                return criteria.map((crit, critIndex) => {
-                     const barHeight = (crit.achieved / 100) * height;
-                     if (barHeight < 12) return null; // Don't render label if bar is too small
-
-                     const labelY = y + height * (1 - ((crit.yOffset || 0) + crit.achieved / 2) / 100);
-                     
-                     return (
-                        <text key={`ach-label-${critIndex}`} x={x + width / 2} y={labelY} fill="#fff" textAnchor="middle" dominantBaseline="middle" fontSize="10" fontWeight="bold">
-                            {`${crit.achieved}%`}
-                        </text>
-                    );
-                });
-              }}
-            />
-            {/* Label for Total Achieved Score above the bar */}
-            <LabelList 
-                dataKey="totalAchieved"
-                position="top"
-                formatter={(value: number) => `${value.toFixed(1)}%`}
-                style={{ fontWeight: 'bold', fill: 'hsl(var(--foreground))' }}
-            />
-          </Bar>
+          />
           
         </BarChart>
       </ResponsiveContainer>

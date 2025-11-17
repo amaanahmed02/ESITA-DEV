@@ -57,11 +57,13 @@ export default function StudentProfilePage() {
           if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
             achieved = parseFloat(((critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage).toFixed(2));
           }
+          const performance = criterion.weightage > 0 ? (achieved / criterion.weightage) * 100 : 0;
+          
           return {
             name: criterion.text,
             weightage: criterion.weightage,
             achieved: achieved,
-            performance: criterion.weightage > 0 ? (achieved / criterion.weightage) * 100 : 0
+            performance: performance
           };
         });
 
@@ -73,13 +75,14 @@ export default function StudentProfilePage() {
             if(c.performance < lowestPerf) lowestPerf = c.performance;
         });
 
-        // Avoid highlighting if all performances are the same
-        const allSame = criteriaScores.every(c => c.performance === (criteriaScores[0]?.performance || 0));
+        // Avoid highlighting if all performances are the same or if there's only one criterion
+        const allSame = criteriaScores.length <= 1 || criteriaScores.every(c => c.performance === (criteriaScores[0]?.performance || 0));
 
         return {
           name: activity.name,
           totalAchieved: evaluation.totalScore,
-          maxPossible: 100,
+          maxPossible: 100, // Always 100%
+          overallComment: evaluation.overallComment,
           criteria: criteriaScores.map(c => ({
               ...c,
               isHighest: !allSame && c.performance === highestPerf,
@@ -87,7 +90,7 @@ export default function StudentProfilePage() {
           })),
         };
       }).filter(item => item !== null)
-    ) as { name: string, totalAchieved: number, maxPossible: number, criteria: any[] }[];
+    ) as { name: string, totalAchieved: number, maxPossible: number, overallComment?: string, criteria: any[] }[];
   }, [studentId]);
 
   if (role && role !== 'Admin' && role !== 'Faculty' && user?.id !== student?.userId) {
@@ -99,6 +102,8 @@ export default function StudentProfilePage() {
     return <div className="p-4 text-center">Student not found.</div>;
   }
   
+  const activitiesForChart = evaluatedActivitiesData.filter(d => d.criteria.length > 0);
+
   return (
     <div className="space-y-6">
       <Card className="shadow-lg">
@@ -119,11 +124,27 @@ export default function StudentProfilePage() {
             <ListChecks className="mr-3 h-6 w-6 text-primary" />
             Detailed Performance Breakdown
           </CardTitle>
-          <CardDescription>A detailed breakdown of performance across all evaluated activities.</CardDescription>
+          <CardDescription>A detailed breakdown of performance across all evaluated activities. Each bar is divided by criteria, showing achieved score within the maximum possible weightage.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
-          {evaluatedActivitiesData.length > 0 ? (
-            <StackedCriteriaChart data={evaluatedActivitiesData} />
+          {activitiesForChart.length > 0 ? (
+            <>
+              <StackedCriteriaChart data={activitiesForChart} />
+              <Separator />
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Overall Comments</h3>
+                {activitiesForChart.filter(a => a.overallComment).length > 0 ? (
+                  activitiesForChart.map(activity => activity.overallComment ? (
+                     <div key={activity.name} className="p-3 border rounded-md bg-muted/50">
+                        <h4 className="font-semibold text-primary">{activity.name}</h4>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{activity.overallComment}</p>
+                    </div>
+                  ) : null)
+                ) : (
+                  <p className="text-sm text-muted-foreground">No overall comments were provided for these activities.</p>
+                )}
+              </div>
+            </>
           ) : (
             <p className="text-muted-foreground text-center py-8">No evaluated activities with detailed criteria available yet.</p>
           )}
