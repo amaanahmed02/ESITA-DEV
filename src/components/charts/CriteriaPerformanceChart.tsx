@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { useMemo } from 'react';
@@ -107,3 +108,4 @@ const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ dat
 };
 
 export default CriteriaPerformanceChart;
+

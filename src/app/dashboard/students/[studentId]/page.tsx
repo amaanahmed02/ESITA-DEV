@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { useMemo, useEffect } from 'react';
@@ -14,9 +15,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import dynamic from 'next/dynamic';
 import { Separator } from '@/components/ui/separator';
 
-const CriteriaPerformanceChart = dynamic(() => import('@/components/charts/CriteriaPerformanceChart'), {
+const StackedCriteriaChart = dynamic(() => import('@/components/charts/StackedCriteriaChart'), {
   ssr: false,
-  loading: () => <Skeleton className="h-[350px] w-full" />,
+  loading: () => <Skeleton className="h-[450px] w-full" />,
 });
 
 const getInitials = (name: string) => {
@@ -43,36 +44,50 @@ export default function StudentProfilePage() {
   const evaluatedActivitiesData = useMemo(() => {
     if (!studentId) return [];
 
-    const data = mockProjects.flatMap(project =>
+    return mockProjects.flatMap(project =>
       project.activities.map(activity => {
         const evaluation = getStudentEvaluation(studentId, activity.id);
-        if (evaluation && evaluation.totalScore !== undefined && activity.criteria.length > 0) {
-          const chartData = activity.criteria.map(criterion => {
-            const critEval = evaluation.criteriaEvaluations.find(ce => ce.criteriaId === criterion.id);
-            let achievedScore = 0;
-            if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
-                achievedScore = (critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage;
-            }
-            return {
-              name: criterion.text,
-              weightage: criterion.weightage,
-              achieved: parseFloat(achievedScore.toFixed(2)),
-            };
-          });
-
-          return {
-            activityName: activity.name,
-            projectName: project.title,
-            totalScore: evaluation.totalScore,
-            overallComment: evaluation.overallComment,
-            chartData: chartData,
-          };
+        if (!evaluation || evaluation.totalScore === undefined || activity.criteria.length === 0) {
+          return null;
         }
-        return null;
-      }).filter((item): item is NonNullable<typeof item> => item !== null)
-    );
-    
-    return data as { activityName: string, projectName: string, totalScore: number, overallComment?: string, chartData: { name: string; weightage: number; achieved: number }[] }[];
+
+        const criteriaScores = activity.criteria.map(criterion => {
+          const critEval = evaluation.criteriaEvaluations.find(ce => ce.criteriaId === criterion.id);
+          let achieved = 0;
+          if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
+            achieved = parseFloat(((critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage).toFixed(2));
+          }
+          return {
+            name: criterion.text,
+            weightage: criterion.weightage,
+            achieved: achieved,
+            performance: criterion.weightage > 0 ? (achieved / criterion.weightage) * 100 : 0
+          };
+        });
+
+        // Determine highest and lowest performing criteria
+        let highestPerf = -1;
+        let lowestPerf = 101;
+        criteriaScores.forEach(c => {
+            if(c.performance > highestPerf) highestPerf = c.performance;
+            if(c.performance < lowestPerf) lowestPerf = c.performance;
+        });
+
+        // Avoid highlighting if all performances are the same
+        const allSame = criteriaScores.every(c => c.performance === criteriaScores[0].performance);
+
+        return {
+          name: activity.name,
+          totalAchieved: evaluation.totalScore,
+          maxPossible: 100,
+          criteria: criteriaScores.map(c => ({
+              ...c,
+              isHighest: !allSame && c.performance === highestPerf,
+              isLowest: !allSame && c.performance === lowestPerf,
+          })),
+        };
+      }).filter(item => item !== null)
+    ) as { name: string, totalAchieved: number, maxPossible: number, criteria: any[] }[];
   }, [studentId]);
 
   if (role && role !== 'Admin' && role !== 'Faculty' && user?.id !== student?.userId) {
@@ -102,38 +117,13 @@ export default function StudentProfilePage() {
         <CardHeader>
           <CardTitle className="flex items-center text-2xl font-headline">
             <ListChecks className="mr-3 h-6 w-6 text-primary" />
-            Detailed Performance Breakdown
+            Achieved vs Possible
           </CardTitle>
-          <CardDescription>Performance breakdown for each evaluated activity based on rubric criteria.</CardDescription>
+          <CardDescription>A detailed breakdown of performance across all evaluated activities.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
           {evaluatedActivitiesData.length > 0 ? (
-            evaluatedActivitiesData.map((activityData, index) => (
-              <div key={index}>
-                {index > 0 && <Separator className="mb-8" />}
-                <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center">
-                    <h3 className="text-xl font-semibold text-primary">{activityData.activityName}</h3>
-                     <p className="text-sm text-muted-foreground">Project: {activityData.projectName}</p>
-                    <p className="font-bold text-lg">Overall Score: {activityData.totalScore.toFixed(2)}%</p>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    The chart below shows the maximum weightage for each criterion (gray bar) versus the score you achieved (colored bar). 
-                    Your best-performing criterion is highlighted in <span className="text-green-600 font-semibold">green</span>, and your weakest is in <span className="text-red-600 font-semibold">red</span>.
-                  </p>
-                  <CriteriaPerformanceChart data={activityData.chartData} />
-
-                  {activityData.overallComment && (
-                    <div className="pt-4">
-                        <h4 className="font-semibold text-md mb-2">Overall Comments from Faculty:</h4>
-                        <p className="text-sm text-muted-foreground p-4 border rounded-md bg-muted/50 whitespace-pre-wrap">
-                            {activityData.overallComment}
-                        </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))
+            <StackedCriteriaChart data={evaluatedActivitiesData} />
           ) : (
             <p className="text-muted-foreground text-center py-8">No evaluated activities with detailed criteria available yet.</p>
           )}
