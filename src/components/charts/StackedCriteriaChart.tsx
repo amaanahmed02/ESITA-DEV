@@ -91,7 +91,7 @@ const CustomBarShape = (props: any) => {
 
   const { theme } = useTheme();
   const possibleColor = theme === 'dark' ? COLORS.dark.possible : COLORS.possible;
-  const labelColor = theme === 'dark' ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground))';
+  const labelColor = theme === 'dark' ? 'hsl(var(--card-foreground))' : 'hsl(var(--card-foreground))';
   
   return (
     <g>
@@ -130,12 +130,12 @@ const CustomBarShape = (props: any) => {
             />
 
             {/* 4. Label for Max Weightage (%) */}
-            <text x={x + width / 2} y={greySegmentY + greySegmentHeight / 2} fill={labelColor} textAnchor="middle" dominantBaseline="middle" fontSize="10">
+            <text x={x + width / 2} y={greySegmentY + 12} fill={labelColor} textAnchor="middle" dominantBaseline="middle" fontSize="10">
               {`${crit.weightage}%`}
             </text>
 
              {/* 5. Label for Achieved Score (%) */}
-             {achievedBarHeight > 10 && ( // Only show if the bar is tall enough
+             {achievedBarHeight > 12 && ( // Only show if the bar is tall enough
                 <text x={x + width / 2} y={achievedBarY + achievedBarHeight / 2} fill="#fff" textAnchor="middle" dominantBaseline="middle" fontSize="10" fontWeight="bold">
                     {`${crit.achieved.toFixed(0)}%`}
                 </text>
@@ -159,6 +159,7 @@ const StackedCriteriaChart: React.FC<StackedCriteriaChartProps> = ({ data }) => 
   const processedData = useMemo(() => {
     return data.map(activity => {
       let cumulativeOffset = 0;
+      // Sort criteria to ensure consistent stacking order, e.g., by weightage or name
       const sortedCriteria = [...activity.criteria].sort((a,b) => b.weightage - a.weightage);
       const processedCriteria = sortedCriteria.map(crit => {
         const yOffset = cumulativeOffset;
@@ -190,7 +191,7 @@ const StackedCriteriaChart: React.FC<StackedCriteriaChartProps> = ({ data }) => 
           <Legend content={renderLegend} verticalAlign="top" wrapperStyle={{ top: -5 }}/>
           
           <Bar
-            dataKey="totalAchieved" // this key is just a placeholder
+            dataKey="maxPossible" // this key represents the 100% grey bar
             isAnimationActive={false}
             shape={<CustomBarShape />}
           />

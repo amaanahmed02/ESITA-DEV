@@ -45,7 +45,7 @@ export default function StudentProfilePage() {
     if (!studentId) return [];
 
     return mockProjects.flatMap(project =>
-      project.activities.map(activity => {
+      project.allActivities.map(activity => {
         const evaluation = getStudentEvaluation(studentId, activity.id);
         if (!evaluation || evaluation.totalScore === undefined || activity.criteria.length === 0) {
           return null;
@@ -55,15 +55,18 @@ export default function StudentProfilePage() {
           const critEval = evaluation.criteriaEvaluations.find(ce => ce.criteriaId === criterion.id);
           let achieved = 0;
           if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
+            // 'achieved' is the actual percentage contribution to the final score
             achieved = parseFloat(((critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage).toFixed(2));
           }
+          // 'performance' is how well they did on that criterion (0-100 scale)
           const performance = criterion.weightage > 0 ? (achieved / criterion.weightage) * 100 : 0;
           
           return {
             name: criterion.text,
             weightage: criterion.weightage,
             achieved: achieved,
-            performance: performance
+            performance: performance,
+            yOffset: 0, // Placeholder, will be calculated later
           };
         });
 
