@@ -10,17 +10,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, FormEvent } from "react";
 import { Loader2, LogIn } from "lucide-react";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { UserRole } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<UserRole>("Student");
   const { login, isLoading } = useAuth();
-  const router = useRouter(); 
   const { toast } = useToast();
 
   const handleSubmit = async (e: FormEvent) => {
@@ -35,7 +31,8 @@ export default function LoginPage() {
       return;
     }
     try {
-      await login(email, password, role); 
+      // Role is no longer passed from the form
+      await login(email, password); 
     } catch (error) {
       toast({
         title: "Login Failed",
@@ -81,25 +78,7 @@ export default function LoginPage() {
                 aria-required="true"
               />
             </div>
-            <div className="space-y-2">
-              <Label>Login as:</Label>
-              <RadioGroup
-                defaultValue="Student"
-                onValueChange={(value) => setRole(value as UserRole)}
-                className="flex flex-wrap gap-4"
-                aria-label="Select role"
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Student" id="role-student" />
-                  <Label htmlFor="role-student">Student</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Admin" id="role-admin" />
-                  <Label htmlFor="role-admin">Admin/Faculty</Label>
-                </div>
-              </RadioGroup>
-            </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full !mt-8" disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
               Login
             </Button>

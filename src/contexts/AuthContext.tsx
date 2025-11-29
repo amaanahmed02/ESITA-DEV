@@ -10,9 +10,9 @@ interface AuthContextType {
   user: User | null;
   role: UserRole | null;
   isLoading: boolean;
-  login: (email: string, password: string, role: UserRole) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  signup: (userData: Omit<User, 'id' | 'email' | 'name'> & { name: string; email: string; password?: string }) => Promise<void>;
+  signup: (userData: Omit<User, 'id' | 'email' | 'name' | 'role'> & { name: string; email: string; password?: string }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,16 +38,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(false);
   }, []);
 
-  const login = async (email: string, password: string, selectedRole: UserRole) => {
+  const login = async (email: string, password: string) => {
     setIsLoading(true);
     
-    let studentRecord = mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
+    // Check if the user is a registered student to determine role
+    const studentRecord = mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
+    const selectedRole: UserRole = studentRecord ? 'Student' : 'Admin';
 
     const appUser: User = {
       id: studentRecord?.userId || `user-${Date.now()}`,
       name: studentRecord?.name || email.split('@')[0],
       email: email,
-      role: selectedRole,
+      role: selectedRole, // Role is determined automatically
       institution: 'Mock University',
       department: 'Mock Department',
       academicYear: '2023-2024',
@@ -75,17 +77,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(false);
   };
 
-  const signup = async (userData: Omit<User, 'id' | 'email' | 'name'> & { name: string; email: string; password?: string }) => {
+  const signup = async (userData: Omit<User, 'id' | 'email' | 'name' | 'role'> & { name: string; email: string; password?: string }) => {
     setIsLoading(true);
     
     const appUser: User = {
       id: `user-${Date.now()}`,
-      ...userData
+      ...userData,
+      role: 'Student', // Default all new signups to 'Student'
     };
     
-    if (appUser.role === 'Student') {
-        addMockStudent(appUser);
-    }
+    // Add them to the mock student list so they can log in as a student
+    addMockStudent(appUser);
       
     localStorage.setItem('mock-user-profile', JSON.stringify(appUser));
     setUser(appUser);

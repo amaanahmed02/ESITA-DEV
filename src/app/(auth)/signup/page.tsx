@@ -9,14 +9,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
 import React, { useState, FormEvent } from "react";
 import { Loader2, UserPlus } from "lucide-react";
-import type { User, UserRole } from "@/types";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { User } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // Matches the UserData type expected by AuthContext's signup
-type SignupFormData = Omit<User, 'id' | 'email' | 'name'> & { name: string; email: string; password?: string; confirmPassword?: string };
+type SignupFormData = Omit<User, 'id' | 'email' | 'name' | 'role'> & { name: string; email: string; password?: string; confirmPassword?: string };
 
 
 export default function SignupPage() {
@@ -25,7 +24,6 @@ export default function SignupPage() {
     email: "",
     password: "",
     confirmPassword: "",
-    role: "Student",
     institution: "",
     department: "",
     academicYear: "",
@@ -38,10 +36,6 @@ export default function SignupPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.id]: e.target.value });
-  };
-  
-  const handleRoleChange = (value: string) => {
-     setFormData({ ...formData, role: value as UserRole });
   };
   
   const handleSelectChange = (id: keyof SignupFormData) => (value: string) => {
@@ -78,7 +72,7 @@ export default function SignupPage() {
         )}>
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-headline text-primary">Create Account</CardTitle>
-          <CardDescription>Join AcademiaPro to manage your academic projects.</CardDescription>
+          <CardDescription>Join AcademiaPro to manage your academic projects. All new accounts are created as 'Student' users.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -104,24 +98,6 @@ export default function SignupPage() {
               </div>
             </div>
             
-            <div className="space-y-2">
-              <Label>Register as:</Label>
-              <RadioGroup
-                value={formData.role}
-                onValueChange={handleRoleChange}
-                className="flex flex-wrap gap-4"
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Student" id="role-student" />
-                  <Label htmlFor="role-student">Student</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Admin" id="role-admin" />
-                  <Label htmlFor="role-admin">Admin/Faculty</Label>
-                </div>
-              </RadioGroup>
-            </div>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <Label htmlFor="institution">Institution</Label>
