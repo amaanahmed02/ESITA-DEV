@@ -6,10 +6,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getProjectById, getActivityById } from '@/data/mock';
 import type { Activity } from '@/types';
 import { evaluationLevels, bloomsLevels } from '@/types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Circle } from 'lucide-react';
+import { Circle, FileDown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 export default function ManageRubricPage() {
   const params = useParams();
@@ -17,6 +21,7 @@ export default function ManageRubricPage() {
   const activityId = params.activityId as string;
   const { role } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
   const [activity, setActivity] = useState<Activity | undefined>(undefined);
   const [projectTitle, setProjectTitle] = useState<string>('');
@@ -35,6 +40,83 @@ export default function ManageRubricPage() {
       setActivity(act);
     }
   }, [projectId, activityId]);
+
+  const handleExportPdf = () => {
+    if (!activity) {
+      toast({
+        title: 'Error',
+        description: 'Could not export rubric because activity data is not available.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const doc = new jsPDF({ orientation: 'landscape' });
+    
+    doc.setFontSize(18);
+    doc.text(`Rubric for: ${activity.name}`, 14, 22);
+    doc.setFontSize(11);
+    doc.setTextColor(100);
+    doc.text(`Project: ${projectTitle}`, 14, 30);
+    
+    const head = [
+      [
+        { content: 'Sl.No.', styles: { halign: 'center' } },
+        'Criteria',
+        'Bloom\'s Level',
+        { content: 'Weightage', styles: { halign: 'center' } },
+        ...evaluationLevels.map(l => l.name)
+      ]
+    ];
+    
+    const body = activity.criteria.map((criterion, index) => {
+      const bloom = bloomsLevels.find(b => b.name === criterion.bloomsLevel);
+      return [
+        { content: index + 1, styles: { halign: 'center' } },
+        `${criterion.text}\n\n${(criterion.subText || '').replace(/- /g, '• ')}`,
+        bloom ? `${bloom.name}\n(${bloom.description})` : '',
+        { content: `${criterion.weightage}%`, styles: { halign: 'center' } },
+        ...evaluationLevels.map(level => criterion.levelDescriptions[level.id] || ''),
+      ];
+    });
+
+    autoTable(doc, {
+      head: head,
+      body: body,
+      startY: 40,
+      styles: {
+        fontSize: 8,
+        cellPadding: 2,
+        valign: 'top',
+      },
+      headStyles: {
+        fillColor: [41, 128, 185], // A shade of blue
+        textColor: 255,
+        fontStyle: 'bold',
+      },
+       columnStyles: {
+        0: { cellWidth: 15 },
+        1: { cellWidth: 50 },
+        2: { cellWidth: 35 },
+        3: { cellWidth: 20 },
+      },
+      didDrawPage: (data) => {
+        // Footer
+        doc.setFontSize(10);
+        doc.setTextColor(150);
+        const pageCount = doc.getNumberOfPages();
+        doc.text(`Page ${data.pageNumber} of ${pageCount}`, data.settings.margin.left, doc.internal.pageSize.height - 10);
+      }
+    });
+
+    doc.save(`Rubric_${activity.name.replace(/\s+/g, '_')}.pdf`);
+
+    toast({
+      title: 'PDF Exported',
+      description: 'The rubric has been successfully downloaded.',
+    });
+  };
+
 
   if (!activity) {
     return <div className="p-4 text-center">Activity not found or loading...</div>;
@@ -114,9 +196,13 @@ export default function ManageRubricPage() {
             </Table>
           </div>
         </CardContent>
+        <CardFooter className="flex justify-end border-t pt-6">
+          <Button onClick={handleExportPdf}>
+            <FileDown className="mr-2 h-4 w-4" />
+            Export as PDF
+          </Button>
+        </CardFooter>
       </Card>
     </div>
   );
 }
-
-    
