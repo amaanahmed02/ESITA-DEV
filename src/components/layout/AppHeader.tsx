@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/config/site';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
+import { cn } from '@/lib/utils';
 
 interface AppHeaderProps {
   userName: string;
@@ -57,8 +58,8 @@ export default function AppHeader({ userName, sessionInfo, userInfo, onMenuButto
         {/* Right side: User menu and logout button */}
         <div className="flex items-center gap-2 md:gap-4 ml-auto">
           <Link href="/dashboard" className="group flex items-center gap-1.5 sm:gap-2 min-w-0 hover:bg-accent p-2 rounded-md transition-colors">
-            <UserCircle className="h-5 w-5 text-primary flex-shrink-0 transition-colors group-hover:text-accent-foreground" />
-            <span className="text-sm font-medium truncate transition-colors group-hover:text-accent-foreground">{userName}</span>
+            <UserCircle className={cn("h-5 w-5 text-primary flex-shrink-0 transition-colors group-hover:animate-dip-to-dark-then-white")} />
+            <span className={cn("text-sm font-medium truncate transition-colors group-hover:animate-dip-to-dark-then-white")}>{userName}</span>
           </Link>
           <ThemeToggle />
           <Button variant="ghost" size="sm" onClick={logout} aria-label="Logout" className="flex-shrink-0">

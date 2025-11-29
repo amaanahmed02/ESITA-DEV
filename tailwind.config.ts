@@ -88,10 +88,16 @@ export default {
             height: '0',
           },
         },
+        'dip-to-dark-then-white': {
+          '0%': { color: 'hsl(var(--primary))' },
+          '50%': { color: 'hsl(var(--foreground))' },
+          '100%': { color: 'hsl(var(--accent-foreground))' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'dip-to-dark-then-white': 'dip-to-dark-then-white 0.5s ease-in-out forwards',
       },
     },
   },
