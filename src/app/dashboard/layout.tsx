@@ -136,12 +136,6 @@ export default function DashboardLayout({
                     Back
                 </Button>
               )}
-              <Button asChild variant="outline" size="sm">
-                <Link href="/dashboard">
-                  <Home className="mr-2 h-4 w-4" />
-                  Home
-                </Link>
-              </Button>
           </div>
           {/* The children will be rendered on top of the CSS background pattern */}
           {children}
