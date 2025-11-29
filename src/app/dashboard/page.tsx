@@ -57,18 +57,6 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      <Card className="shadow-lg">
-        <CardHeader>
-            <CardTitle className="text-xl font-headline">Quick Actions</CardTitle>
-        </CardHeader>
-        <CardContent>
-            <p className="text-muted-foreground">
-                Use the sidebar navigation to access different sections of AcademiaPro.
-            </p>
-            {/* Placeholder for quick action buttons or stats if needed later */}
-        </CardContent>
-      </Card>
-
     </div>
   );
 }
