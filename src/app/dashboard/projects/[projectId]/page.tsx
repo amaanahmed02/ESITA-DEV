@@ -210,9 +210,10 @@ export default function ProjectDetailPage() {
   const studentActivityStatuses = useMemo(() => {
     if (!project) return [];
     if (role === 'Student' && user) {
-      return project.activities.map(activity => {
         const studentRecord = mockStudents.find(s => s.userId === user.id);
-        const status = studentRecord ? getStudentActivityStatus(studentRecord.id, activity.id) : { studentId: '', activityId: activity.id, status: 'Pending' };
+        if (!studentRecord) return project.activities;
+      return project.activities.map(activity => {
+        const status = getStudentActivityStatus(studentRecord.id, activity.id);
         return {
           ...activity,
           studentStatus: status?.status || 'Pending',
@@ -321,10 +322,10 @@ export default function ProjectDetailPage() {
                       </Button>
                     </CardFooter>
                   )}
-                   {role === 'Student' && (
+                   {role === 'Student' && user && (
                      <CardFooter className="flex justify-end">
                         <Button variant="outline" size="sm" asChild>
-                          <Link href={`/dashboard/students/${user?.id}?activityId=${activity.id}`}>
+                          <Link href={`/dashboard/students/${user.id}?activityId=${activity.id}`}>
                             <Eye className="mr-2 h-4 w-4" /> View Details & Feedback
                           </Link>
                         </Button>
