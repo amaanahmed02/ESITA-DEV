@@ -246,7 +246,7 @@ export default function ProjectDetailPage() {
         </CardHeader>
       </Card>
 
-      <Card>
+      <Card className="shadow-xl">
         <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <CardTitle className="text-2xl font-headline">Activities</CardTitle>

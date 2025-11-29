@@ -24,7 +24,7 @@ export default function DashboardPage() {
         Welcome back, {user.name}!
       </h1>
       
-      <Card className="shadow-lg">
+      <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="flex items-center text-2xl font-headline">
             <UserIcon className="mr-3 h-7 w-7 text-primary" />

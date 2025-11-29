@@ -69,7 +69,7 @@ export default function MyEvaluationsPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-lg">
+      <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="text-2xl font-headline flex items-center">
             <ListChecks className="mr-3 h-6 w-6 text-primary" /> My Evaluations
@@ -85,7 +85,7 @@ export default function MyEvaluationsPage() {
           const avgEval = details.averageEvaluationLevelId ? getEvaluationLevelById(details.averageEvaluationLevelId) : null;
 
           return (
-            <Card key={evaluation.id} className="shadow-md">
+            <Card key={evaluation.id} className="shadow-lg">
               <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>
@@ -134,7 +134,7 @@ export default function MyEvaluationsPage() {
           );
         })
       ) : (
-        <Card>
+        <Card className="shadow-lg">
           <CardContent className="py-10 text-center">
             <FileText className="mx-auto h-12 w-12 text-muted-foreground" />
             <p className="mt-4 text-lg text-muted-foreground">

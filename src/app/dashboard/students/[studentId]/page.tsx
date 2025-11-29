@@ -109,7 +109,7 @@ export default function StudentProfilePage() {
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-lg">
+      <Card className="shadow-xl">
         <CardHeader className="flex flex-col sm:flex-row items-center space-x-0 sm:space-x-4 space-y-4 sm:space-y-0">
           <Avatar className="h-24 w-24">
             <AvatarFallback className="text-3xl bg-primary text-primary-foreground">{getInitials(student.name)}</AvatarFallback>
@@ -121,7 +121,7 @@ export default function StudentProfilePage() {
         </CardHeader>
       </Card>
       
-      <Card>
+      <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="flex items-center text-2xl font-headline">
             <ListChecks className="mr-3 h-6 w-6 text-primary" />

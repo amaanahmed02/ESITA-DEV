@@ -97,7 +97,7 @@ export default function EvaluationPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-lg">
+      <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="text-2xl font-headline flex items-center">
             <UserCheck className="mr-3 h-6 w-6 text-primary" /> Student Evaluation
