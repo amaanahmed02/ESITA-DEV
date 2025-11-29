@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import jsPDF from "jspdf";
+import autoTable from 'jspdf-autotable';
 
 export default function EvaluationPage() {
   const router = useRouter();
@@ -89,10 +91,57 @@ export default function EvaluationPage() {
   };
 
   const handleExport = (format: 'Excel' | 'PDF') => {
-      toast({
-          title: "Export Started",
-          description: `Generating ${format} report... (This is a placeholder action)`
-      });
+      if (format === 'PDF') {
+        if (!selectedProject || !selectedActivity || studentProgressData.length === 0) {
+            toast({
+                title: "Cannot Export PDF",
+                description: "There is no data to export. Please select a project and activity with student data.",
+                variant: "destructive"
+            });
+            return;
+        }
+
+        const doc = new jsPDF();
+
+        // Add a title to the document
+        doc.setFontSize(18);
+        doc.text(`Student Evaluation Report`, 14, 22);
+        doc.setFontSize(11);
+        doc.setTextColor(100);
+        doc.text(`Project: ${selectedProject.title}`, 14, 30);
+        doc.text(`Activity: ${selectedActivity.name}`, 14, 36);
+
+        // Define columns and map data to rows
+        const tableColumns = ["Sl. No.", "Roll No.", "Student Name", "Score", "Status"];
+        const tableRows = studentProgressData.map((student, index) => [
+            index + 1,
+            student.rollNo,
+            student.name,
+            student.score !== undefined ? `${student.score}%` : 'N/A',
+            student.status,
+        ]);
+
+        // Add the table to the PDF
+        autoTable(doc, {
+            head: [tableColumns],
+            body: tableRows,
+            startY: 40,
+        });
+
+        // Save the PDF
+        doc.save(`evaluation_${selectedProject.title.replace(/\s+/g, '_')}_${selectedActivity.name.replace(/\s+/g, '_')}.pdf`);
+        
+        toast({
+            title: "PDF Exported",
+            description: "The evaluation report has been downloaded."
+        });
+
+      } else {
+          toast({
+              title: "Export Started",
+              description: `Generating ${format} report... (This is a placeholder action)`
+          });
+      }
   }
 
   return (
