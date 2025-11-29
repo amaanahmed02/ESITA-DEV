@@ -14,6 +14,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
 
 export default function EvaluationPage() {
   const router = useRouter();
@@ -91,16 +92,16 @@ export default function EvaluationPage() {
   };
 
   const handleExport = (format: 'Excel' | 'PDF') => {
-      if (format === 'PDF') {
-        if (!selectedProject || !selectedActivity || studentProgressData.length === 0) {
-            toast({
-                title: "Cannot Export PDF",
-                description: "There is no data to export. Please select a project and activity with student data.",
-                variant: "destructive"
-            });
-            return;
-        }
+      if (!selectedProject || !selectedActivity || studentProgressData.length === 0) {
+        toast({
+            title: "Cannot Export",
+            description: "There is no data to export. Please select a project and activity with student data.",
+            variant: "destructive"
+        });
+        return;
+      }
 
+      if (format === 'PDF') {
         const doc = new jsPDF();
 
         // Add a title to the document
@@ -136,11 +137,34 @@ export default function EvaluationPage() {
             description: "The evaluation report has been downloaded."
         });
 
-      } else {
-          toast({
-              title: "Export Started",
-              description: `Generating ${format} report... (This is a placeholder action)`
-          });
+      } else if (format === 'Excel') {
+        const dataToExport = studentProgressData.map((student, index) => ({
+            'Sl. No.': index + 1,
+            'Roll No.': student.rollNo,
+            'Student Name': student.name,
+            'Score (%)': student.score !== undefined ? student.score : 'N/A',
+            'Status': student.status,
+        }));
+
+        const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Evaluations");
+
+        // Set column widths
+        worksheet['!cols'] = [
+            { wch: 8 }, // Sl. No.
+            { wch: 15 }, // Roll No.
+            { wch: 30 }, // Student Name
+            { wch: 10 }, // Score
+            { wch: 15 }, // Status
+        ];
+
+        XLSX.writeFile(workbook, `evaluation_${selectedProject.title.replace(/\s+/g, '_')}_${selectedActivity.name.replace(/\s+/g, '_')}.xlsx`);
+
+        toast({
+            title: "Excel Exported",
+            description: "The evaluation report has been downloaded."
+        });
       }
   }
 
