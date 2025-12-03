@@ -54,34 +54,31 @@ export let mockStudents: Student[] = [
   { id: 's005', rollNo: 'CS005', name: 'Edward Scissorhands' },
 ];
 
-export const addMockStudent = (user: User) => {
-  const existingStudent = mockStudents.find(s => s.userId === user.id || s.email === user.email);
-  if (existingStudent) {
-    // Update existing student record with details from the user object
-    existingStudent.name = user.name || existingStudent.name;
-    existingStudent.email = user.email;
-    existingStudent.userId = user.id;
-    existingStudent.institution = user.institution;
-    existingStudent.department = user.department;
-    existingStudent.academicYear = user.academicYear;
-    existingStudent.semester = user.semester;
-    existingStudent.semesterType = user.semesterType;
-    return;
-  }
+export const addMockStudent = (studentData: Omit<Student, 'id'>) => {
+    const newStudent: Student = {
+        id: `s${Date.now()}`,
+        ...studentData
+    };
+    mockStudents.push(newStudent);
+};
+
+export const addMockStudents = (newStudents: Omit<Student, 'id'>[]): number => {
+  const existingRollNos = new Set(mockStudents.map(s => s.rollNo.toLowerCase()));
+  let addedCount = 0;
   
-  const newStudent: Student = {
-    id: `s${Date.now()}`,
-    rollNo: `GEN${Date.now().toString().slice(-4)}`,
-    name: user.name || 'New Student',
-    userId: user.id,
-    email: user.email,
-    institution: user.institution,
-    department: user.department,
-    academicYear: user.academicYear,
-    semester: user.semester,
-    semesterType: user.semesterType,
-  };
-  mockStudents.push(newStudent);
+  newStudents.forEach(newStudent => {
+    if (!existingRollNos.has(newStudent.rollNo.toLowerCase())) {
+      const studentToAdd: Student = {
+        id: `s${Date.now()}${Math.random()}`,
+        ...newStudent
+      };
+      mockStudents.push(studentToAdd);
+      existingRollNos.add(studentToAdd.rollNo.toLowerCase());
+      addedCount++;
+    }
+  });
+
+  return addedCount;
 };
 
 export const getStudentByEmail = (email: string): Student | undefined => {

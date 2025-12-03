@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PlusCircle, Search, Upload, Trash2, ExternalLink, Edit3, Users } from 'lucide-react';
 import Link from 'next/link';
-import { mockStudents, removeMockStudent } from '@/data/mock';
+import { mockStudents, removeMockStudent, addMockStudents, addMockStudent } from '@/data/mock';
 import type { Student } from '@/types';
 import {
   Dialog,
@@ -26,7 +26,7 @@ import { useRouter } from 'next/navigation';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 
-const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id' | 'userId' | 'email'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState('');
   const [rollNo, setRollNo] = useState('');
   const { toast } = useToast();
@@ -142,30 +142,32 @@ export default function StudentListPage() {
     }
   }, [role, router]);
 
+  useEffect(() => {
+    // Keep the local state in sync with the global mock data
+    setStudents(mockStudents);
+  }, []);
+
   if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
   }
 
-  const handleAddStudent = (newStudentData: Omit<Student, 'id'>) => {
-    const newStudent: Student = {
-      id: `s${Date.now()}`, // Simple unique ID
-      ...newStudentData,
-    };
-    setStudents(prev => [newStudent, ...prev]);
+  const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'userId' | 'email'>) => {
+    addMockStudent(newStudentData);
+    setStudents([...mockStudents]);
   };
   
   const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'userId' | 'email'>) => {
-    setStudents(prev =>
-        prev.map(s =>
-            s.id === studentId ? { ...s, ...updatedData } : s
-        )
-    );
+    const studentIndex = mockStudents.findIndex(s => s.id === studentId);
+    if (studentIndex > -1) {
+        mockStudents[studentIndex] = { ...mockStudents[studentIndex], ...updatedData };
+    }
+    setStudents([...mockStudents]);
     setStudentToEdit(null);
   };
 
   const handleRemoveStudent = (studentId: string) => {
     removeMockStudent(studentId);
-    setStudents(prev => prev.filter(s => s.id !== studentId));
+    setStudents([...mockStudents]);
     setStudentToRemove(null); // Close confirmation dialog
     toast({ title: "Success", description: "Student removed successfully." });
   };
@@ -201,7 +203,6 @@ export default function StudentListPage() {
 
         const headers = Object.keys(data[0]);
 
-        // Find the actual header names, case-insensitive and ignoring spaces for rollNo
         const nameHeader = headers.find(h => h.toLowerCase().trim() === 'name');
         const rollNoHeader = headers.find(h => h.toLowerCase().trim().replace(/\s+/g, '') === 'rollno');
 
@@ -217,8 +218,7 @@ export default function StudentListPage() {
           return;
         }
 
-        const newStudents: Student[] = data.map((row: any) => ({
-          id: `s${Date.now()}${Math.random().toString(36).substring(7)}`,
+        const newStudents: Omit<Student, 'id'>[] = data.map((row: any) => ({
           name: row[nameHeader]?.toString().trim() || '',
           rollNo: row[rollNoHeader]?.toString().trim() || '',
         })).filter(student => student.name && student.rollNo);
@@ -228,24 +228,19 @@ export default function StudentListPage() {
             return;
         }
 
-        const existingRollNos = new Set(students.map(s => s.rollNo.toLowerCase()));
-        const uniqueNewStudents = newStudents.filter(
-          s => !existingRollNos.has(s.rollNo.toLowerCase())
-        );
+        const addedCount = addMockStudents(newStudents);
         
-        if (uniqueNewStudents.length === 0) {
+        if (addedCount === 0) {
             toast({ title: "No New Students Added", description: "All students from the file already exist." });
             return;
         }
-
-        setStudents(prev => [...prev, ...uniqueNewStudents]);
+        
+        setStudents([...mockStudents]); // Refresh local state from global mock data
         toast({
           title: "Import Successful",
-          description: `${uniqueNewStudents.length} new student(s) have been added.`,
+          description: `${addedCount} new student(s) have been added.`,
         });
     };
-
-    const reader = new FileReader();
 
     if (file.name.endsWith('.csv')) {
       Papa.parse(file, {
@@ -263,11 +258,15 @@ export default function StudentListPage() {
         },
       });
     } else { // .xlsx
+      const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const data = e.target?.result;
           const workbook = XLSX.read(data, { type: 'array' });
           const sheetName = workbook.SheetNames[0];
+          if (!sheetName) {
+            throw new Error("No sheets found in the workbook.");
+          }
           const worksheet = workbook.Sheets[sheetName];
           const json = XLSX.utils.sheet_to_json(worksheet);
           processData(json);
@@ -406,5 +405,3 @@ export default function StudentListPage() {
     </div>
   );
 }
-
-    
