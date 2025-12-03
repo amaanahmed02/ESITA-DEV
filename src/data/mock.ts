@@ -35,7 +35,7 @@ export const exampleStudentUser: User = {
 };
 
 export let mockStudents: Student[] = [
-  { id: 's001', rollNo: 'CS001', name: 'Alice Wonderland', userId: 'student-001', email: 'student@example.com' },
+  { id: 's001', rollNo: 'CS001', name: 'Alice Wonderland', userId: 'student-001', email: 'student@example.com', institution: 'Wonderland University', department: 'Logic & Riddles' },
   { id: 's002', rollNo: 'CS002', name: 'Bob The Builder' },
   { id: 's003', rollNo: 'CS003', name: 'Charlie Brown' },
   { id: 's004', rollNo: 'CS004', name: 'Diana Prince' },
@@ -43,25 +43,38 @@ export let mockStudents: Student[] = [
 ];
 
 export const addMockStudent = (user: User) => {
-  if (mockStudents.some(s => s.userId === user.id || s.email === user.email)) {
-    // If a student record linked to the user already exists, do nothing.
-    // Find an existing student record by email if userId is not present
-     const existingStudent = mockStudents.find(s => s.email === user.email);
-     if (existingStudent && !existingStudent.userId) {
-        // If we found a student by email that doesn't have a userId, link them.
-        existingStudent.userId = user.id;
-     }
+  const existingStudent = mockStudents.find(s => s.userId === user.id || s.email === user.email);
+  if (existingStudent) {
+    // Update existing student record with details from the user object
+    existingStudent.name = user.name || existingStudent.name;
+    existingStudent.email = user.email;
+    existingStudent.userId = user.id;
+    existingStudent.institution = user.institution;
+    existingStudent.department = user.department;
+    existingStudent.academicYear = user.academicYear;
+    existingStudent.semester = user.semester;
+    existingStudent.semesterType = user.semesterType;
     return;
   }
+  
   const newStudent: Student = {
     id: `s${Date.now()}`,
     rollNo: `GEN${Date.now().toString().slice(-4)}`,
     name: user.name || 'New Student',
     userId: user.id,
     email: user.email,
+    institution: user.institution,
+    department: user.department,
+    academicYear: user.academicYear,
+    semester: user.semester,
+    semesterType: user.semesterType,
   };
   mockStudents.push(newStudent);
 };
+
+export const getStudentByEmail = (email: string): Student | undefined => {
+    return mockStudents.find(s => s.email?.toLowerCase() === email);
+}
 
 export const removeMockStudent = (studentId: string) => {
   const index = mockStudents.findIndex(s => s.id === studentId);

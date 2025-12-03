@@ -4,7 +4,7 @@
 import type { User, UserRole } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { addMockStudent, mockStudents } from '@/data/mock';
+import { addMockStudent, mockStudents, getStudentByEmail } from '@/data/mock';
 
 interface AuthContextType {
   user: User | null;
@@ -12,7 +12,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  signup: (userData: Omit<User, 'id' | 'email' | 'name' | 'role'> & { name: string; email: string; password?: string }) => Promise<void>;
+  signup: (userData: Omit<User, 'id' | 'role'>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -42,24 +42,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
     
     // Check if the user is a registered student to determine role
-    const studentRecord = mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
+    const studentRecord = getStudentByEmail(email.toLowerCase());
     const selectedRole: UserRole = studentRecord ? 'Student' : 'Admin';
 
+    // If the user is found, use their stored data, otherwise create a default Admin profile
     const appUser: User = {
       id: studentRecord?.userId || `user-${Date.now()}`,
       name: studentRecord?.name || email.split('@')[0],
       email: email,
-      role: selectedRole, // Role is determined automatically
-      institution: 'Mock University',
-      department: 'Mock Department',
-      academicYear: '2023-2024',
-      semester: '1',
-      semesterType: 'Odd',
+      role: selectedRole,
+      institution: studentRecord?.institution || 'Mock University',
+      department: studentRecord?.department || 'Mock Department',
+      academicYear: studentRecord?.academicYear || '2023-2024',
+      semester: studentRecord?.semester || '1',
+      semesterType: studentRecord?.semesterType || 'Odd',
     };
-
-    if (appUser.role === 'Student') {
-        addMockStudent(appUser);
-    }
 
     localStorage.setItem('mock-user-profile', JSON.stringify(appUser));
     setUser(appUser);
@@ -77,7 +74,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(false);
   };
 
-  const signup = async (userData: Omit<User, 'id' | 'email' | 'name' | 'role'> & { name: string; email: string; password?: string }) => {
+  const signup = async (userData: Omit<User, 'id' | 'role'>) => {
     setIsLoading(true);
     
     const appUser: User = {
@@ -103,6 +100,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     login,
     logout,
     signup
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [user, role, isLoading]);
 
 

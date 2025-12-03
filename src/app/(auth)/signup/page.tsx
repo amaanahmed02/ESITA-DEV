@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // Matches the UserData type expected by AuthContext's signup
-type SignupFormData = Omit<User, 'id' | 'email' | 'name' | 'role'> & { name: string; email: string; password?: string; confirmPassword?: string };
+type SignupFormData = Omit<User, 'id' | 'role'> & { password?: string; confirmPassword?: string };
 
 
 export default function SignupPage() {
@@ -57,7 +57,7 @@ export default function SignupPage() {
 
     try {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { confirmPassword, ...userDataToSend } = formData;
+      const { password, confirmPassword, ...userDataToSend } = formData;
       await signup(userDataToSend);
     } catch (error) {
        toast({ title: "Signup Failed", description: (error as Error).message || "An unexpected error occurred.", variant: "destructive" });
@@ -79,11 +79,11 @@ export default function SignupPage() {
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" value={formData.name} onChange={handleChange} required />
+                <Input id="name" value={formData.name || ''} onChange={handleChange} required />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={formData.email} onChange={handleChange} required />
+                <Input id="email" type="email" value={formData.email || ''} onChange={handleChange} required />
               </div>
             </div>
 
