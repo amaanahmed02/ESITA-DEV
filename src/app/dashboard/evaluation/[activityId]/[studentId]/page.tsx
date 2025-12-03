@@ -10,10 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Save, UserCircle, Calculator, Check, Circle } from 'lucide-react';
+import { Save, UserCircle, Calculator, Check, Circle, FileDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const MAX_SCORE_PER_CRITERIA = Math.max(...evaluationLevels.map(l => l.score));
 
@@ -145,6 +147,71 @@ export default function StudentEvaluationPage() {
       router.push(`/dashboard/evaluation?activityId=${activityId}`);
     }
   };
+
+  const handleExportPdf = () => {
+    if (!activity || !student || !evaluation) {
+      toast({ title: "Error", description: "Data not loaded, cannot export PDF.", variant: "destructive" });
+      return;
+    }
+
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text("Student Evaluation Report", 14, 22);
+    doc.setFontSize(11);
+    doc.setTextColor(100);
+
+    doc.text(`Student: ${student.name}`, 14, 32);
+    doc.text(`Roll No: ${student.rollNo}`, 14, 38);
+    doc.text(`Activity: ${activity.name}`, 14, 44);
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Total Score: ${evaluation.totalScore?.toFixed(2) ?? 'N/A'}%`, 14, 54);
+    doc.setFont('helvetica', 'normal');
+
+    const tableColumn = ["Criterion", "Selected Level", "Score Contribution"];
+    const tableRows: (string | number)[][] = [];
+
+    activity.criteria.forEach(criterion => {
+        const critEval = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id);
+        const evalLevel = critEval ? evaluationLevels.find(l => l.id === critEval.evaluationLevelId) : null;
+        
+        let achievedScore = "Not evaluated";
+        if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
+            const weightedScore = (critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage;
+            achievedScore = `${weightedScore.toFixed(2)} / ${criterion.weightage}%`;
+        }
+
+        tableRows.push([
+            criterion.text,
+            evalLevel ? evalLevel.name : "N/A",
+            achievedScore
+        ]);
+    });
+
+    autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 60,
+    });
+    
+    const finalY = (doc as any).lastAutoTable.finalY || 10;
+    
+    if (evaluation.overallComment) {
+      doc.setFontSize(12);
+      doc.text("Overall Comments:", 14, finalY + 15);
+      doc.setFontSize(10);
+      const splitComments = doc.splitTextToSize(evaluation.overallComment, 180);
+      doc.text(splitComments, 14, finalY + 22);
+    }
+
+    doc.save(`Evaluation_${student.name.replace(/\s+/g, '_')}_${activity.name.replace(/\s+/g, '_')}.pdf`);
+    
+    toast({
+        title: "PDF Exported",
+        description: `Report for ${student.name} has been downloaded.`,
+    });
+  };
   
   const allCriteriaSelected = activity.criteria.length === evaluation.criteriaEvaluations?.length;
 
@@ -252,7 +319,10 @@ export default function StudentEvaluationPage() {
           </div>
 
         </CardContent>
-        <CardFooter className="flex justify-end">
+        <CardFooter className="flex flex-col sm:flex-row justify-end gap-2 border-t pt-6">
+            <Button variant="outline" onClick={handleExportPdf}>
+                <FileDown className="mr-2 h-4 w-4" /> Export as PDF
+            </Button>
             <Button onClick={handleSave}>
                 <Save className="mr-2 h-4 w-4" /> Save Evaluation
             </Button>
