@@ -53,7 +53,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         variant: "destructive"
       });
       setIsLoading(false);
-      return;
+      throw new Error("User already exists.");
     }
 
     const newUser: User = {
@@ -75,7 +75,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const login = async (email: string, password: string) => {
-    setIsLoading(true);
     
     // Admin login check remains
     if (email === 'admin@example.com' && password === 'admin') {
@@ -94,7 +93,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser(adminUser);
         setRole(adminUser.role);
         router.push('/dashboard');
-        setIsLoading(false);
         return;
     }
 
@@ -111,7 +109,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         throw new Error("Invalid email or password.");
     }
     
-    setIsLoading(false);
   };
 
   const logout = async () => {

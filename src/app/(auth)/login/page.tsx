@@ -15,7 +15,8 @@ import Link from "next/link";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { login, isLoading } = useAuth();
+  const { login } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const handleSubmit = async (e: FormEvent) => {
@@ -29,6 +30,7 @@ export default function LoginPage() {
       });
       return;
     }
+    setIsLoading(true);
     try {
       await login(email, password); 
     } catch (error) {
@@ -37,6 +39,8 @@ export default function LoginPage() {
         description: (error as Error).message || "An unexpected error occurred. Please check your credentials.",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
