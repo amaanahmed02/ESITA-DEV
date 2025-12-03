@@ -80,15 +80,16 @@ export default function LoginPage() {
                 aria-required="true"
               />
             </div>
-            <div className="flex items-center justify-end text-sm">
-                <Button variant="link" asChild className="p-0 h-auto">
-                    <Link href="/forgot-password">Forgot Password?</Link>
-                </Button>
-            </div>
+            
             <Button type="submit" className="w-full !mt-6" disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
               Login
             </Button>
+            <div className="flex items-center justify-center text-sm pt-2">
+                <Button variant="link" asChild className="p-0 h-auto">
+                    <Link href="/forgot-password">Forgot Password?</Link>
+                </Button>
+            </div>
           </form>
         </CardContent>
          <CardFooter className="flex flex-col items-center justify-center text-sm">
