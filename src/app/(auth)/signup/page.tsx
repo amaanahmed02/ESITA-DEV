@@ -18,6 +18,7 @@ import { Loader2, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -25,6 +26,9 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const [institution, setInstitution] = useState('');
   const [department, setDepartment] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
+  const [semesterType, setSemesterType] = useState<'Odd' | 'Even' | ''>('');
+  const [semester, setSemester] = useState('');
   
   const { signup, isLoading } = useAuth();
   const { toast } = useToast();
@@ -32,7 +36,7 @@ export default function SignupPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (!name || !email || !password || !institution || !department) {
+    if (!name || !email || !password || !institution || !department || !academicYear || !semesterType || !semester) {
       toast({
         title: 'Signup Error',
         description: 'Please fill out all fields.',
@@ -40,15 +44,33 @@ export default function SignupPage() {
       });
       return;
     }
+    
+    const semesterNum = parseInt(semester, 10);
+    if (isNaN(semesterNum) || semesterNum <= 0) {
+        toast({ title: 'Validation Error', description: 'Semester must be a positive number.', variant: 'destructive' });
+        return;
+    }
+
+    if (semesterType === 'Odd' && semesterNum % 2 === 0) {
+        toast({ title: 'Validation Error', description: 'For an odd session, the semester must be an odd number (1, 3, 5, etc.).', variant: 'destructive' });
+        return;
+    }
+    
+    if (semesterType === 'Even' && semesterNum % 2 !== 0) {
+        toast({ title: 'Validation Error', description: 'For an even session, the semester must be an even number (2, 4, 6, etc.).', variant: 'destructive' });
+        return;
+    }
+
     try {
-      // The signup function in the context now expects the password,
-      // but it won't be stored directly on the user object in localStorage for this mock setup.
       await signup({ 
           name, 
           email, 
           institution, 
           department,
-          password
+          password,
+          academicYear,
+          semesterType,
+          semester,
       });
     } catch (error) {
       toast({
@@ -65,7 +87,7 @@ export default function SignupPage() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card
         className={cn(
-          'w-full max-w-lg shadow-xl transition-all duration-300 ease-in-out',
+          'w-full max-w-2xl shadow-xl transition-all duration-300 ease-in-out',
           isLoading ? 'scale-[1.02] opacity-80' : 'scale-100 opacity-100'
         )}
       >
@@ -106,7 +128,7 @@ export default function SignupPage() {
                 required
               />
             </div>
-             <div className="space-y-2">
+            <div className="space-y-2">
               <Label htmlFor="institution">Institution</Label>
               <Input
                 id="institution"
@@ -115,12 +137,43 @@ export default function SignupPage() {
                 required
               />
             </div>
-            <div className="md:col-span-2 space-y-2">
+            <div className="space-y-2">
               <Label htmlFor="department">Department</Label>
               <Input
                 id="department"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
+                required
+              />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="academicYear">Academic Year</Label>
+              <Input
+                id="academicYear"
+                value={academicYear}
+                onChange={(e) => setAcademicYear(e.target.value)}
+                placeholder="e.g., 2024-2025"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="session">Session</Label>
+              <Select onValueChange={(value: 'Odd' | 'Even') => setSemesterType(value)} value={semesterType} required>
+                <SelectTrigger id="session"><SelectValue placeholder="Select session type..." /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Odd">Odd</SelectItem>
+                  <SelectItem value="Even">Even</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="semester">Semester</Label>
+              <Input
+                id="semester"
+                type="number"
+                value={semester}
+                onChange={(e) => setSemester(e.target.value)}
+                placeholder="e.g., 5"
                 required
               />
             </div>

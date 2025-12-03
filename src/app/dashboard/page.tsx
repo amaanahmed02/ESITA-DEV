@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Briefcase, Building, CalendarCheck, GraduationCap, Mail, User as UserIcon } from "lucide-react";
+import { Briefcase, Building, CalendarCheck, GraduationCap, Mail, User as UserIcon, CalendarDays, BarChartHorizontal } from "lucide-react";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -51,7 +51,8 @@ export default function DashboardPage() {
             <InfoItem icon={Mail} label="Email" value={user.email || 'Not specified'} />
             <InfoItem icon={Building} label="Institution" value={user.institution || 'Not specified'} />
             <InfoItem icon={Briefcase} label="Department" value={user.department || 'Not specified'} />
-            <InfoItem icon={CalendarCheck} label="Academic Year" value={user.academicYear || 'Not specified'} />
+            <InfoItem icon={CalendarDays} label="Academic Year" value={user.academicYear || 'Not specified'} />
+            <InfoItem icon={CalendarCheck} label="Session" value={user.semesterType || 'Not specified'} />
             <InfoItem icon={GraduationCap} label="Semester" value={user.semester || 'Not specified'} />
           </div>
         </CardContent>
