@@ -8,12 +8,16 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getStudentById, getStudentEvaluation, mockProjects } from '@/data/mock';
 import type { Student } from '@/types';
 import { evaluationLevels } from '@/types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { ListChecks } from 'lucide-react';
+import { ListChecks, FileDown } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import dynamic from 'next/dynamic';
 import { Separator } from '@/components/ui/separator';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const StackedCriteriaChart = dynamic(() => import('@/components/charts/StackedCriteriaChart'), {
   ssr: false,
@@ -32,6 +36,7 @@ export default function StudentProfilePage() {
   const studentId = params.studentId as string;
   const { user, role } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
   const student: Student | undefined = getStudentById(studentId);
 
@@ -96,6 +101,89 @@ export default function StudentProfilePage() {
     ) as { name: string, totalAchieved: number, maxPossible: number, overallComment?: string, criteria: any[] }[];
   }, [studentId]);
 
+  const handleExportPdf = () => {
+    if (!student || evaluatedActivitiesData.length === 0) {
+      toast({
+        title: "Cannot Export PDF",
+        description: "No evaluation data is available for this student.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const doc = new jsPDF();
+    
+    // Title
+    doc.setFontSize(20);
+    doc.text("Student Performance Report", 14, 22);
+    
+    // Student Info
+    doc.setFontSize(12);
+    doc.text(`Student: ${student.name}`, 14, 32);
+    doc.text(`Roll No: ${student.rollNo}`, 14, 38);
+
+    let yPos = 50;
+
+    evaluatedActivitiesData.forEach((activity) => {
+        // Check for page overflow before adding new content
+        if (yPos > 250) {
+            doc.addPage();
+            yPos = 20;
+        }
+
+        // Activity Title and Score
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.text(activity.name, 14, yPos);
+        yPos += 7;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        doc.text(`Total Score: ${activity.totalAchieved.toFixed(2)}%`, 14, yPos);
+        yPos += 5;
+
+        // Activity Criteria Table
+        const tableColumn = ["Criterion", "Weightage (%)", "Achieved Score (%)"];
+        const tableRows: (string | number)[][] = activity.criteria.map(crit => [
+            crit.name,
+            `${crit.weightage.toFixed(2)}%`,
+            `${crit.achieved.toFixed(2)}%`
+        ]);
+
+        autoTable(doc, {
+            head: [tableColumn],
+            body: tableRows,
+            startY: yPos,
+            theme: 'grid',
+            headStyles: { fillColor: [22, 163, 74] }
+        });
+        
+        yPos = (doc as any).lastAutoTable.finalY + 15;
+
+        // Overall Comment
+        if (activity.overallComment) {
+             if (yPos > 260) {
+                doc.addPage();
+                yPos = 20;
+            }
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text("Overall Comments:", 14, yPos);
+            yPos += 7;
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            const splitComments = doc.splitTextToSize(activity.overallComment, 180);
+            doc.text(splitComments, 14, yPos);
+            yPos += splitComments.length * 5 + 10;
+        }
+    });
+
+    doc.save(`PerformanceReport_${student.name.replace(/\s+/g, '_')}.pdf`);
+    toast({
+        title: "PDF Exported",
+        description: `Performance report for ${student.name} has been downloaded.`,
+    });
+  };
+
   if (role && role !== 'Admin' && role !== 'Faculty' && user?.id !== student?.userId) {
       if (typeof window !== 'undefined') router.replace('/dashboard');
       return <div className="p-4">Access Denied. You can only view your own profile.</div>;
@@ -152,6 +240,11 @@ export default function StudentProfilePage() {
             <p className="text-muted-foreground text-center py-8">No evaluated activities with detailed criteria available yet.</p>
           )}
         </CardContent>
+         <CardFooter className="flex justify-end border-t pt-6">
+            <Button onClick={handleExportPdf}>
+                <FileDown className="mr-2 h-4 w-4" /> Export as PDF
+            </Button>
+        </CardFooter>
       </Card>
     </div>
   );
