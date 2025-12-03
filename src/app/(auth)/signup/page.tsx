@@ -84,7 +84,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen items-center justify-center p-4">
       <Card
         className={cn(
           'w-full max-w-2xl shadow-xl transition-all duration-300 ease-in-out',

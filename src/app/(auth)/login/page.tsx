@@ -45,7 +45,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen items-center justify-center p-4">
       <Card className={cn(
           "w-full max-w-md shadow-xl transition-all duration-300 ease-in-out",
           isLoading ? "scale-[1.02] opacity-80" : "scale-100 opacity-100"
