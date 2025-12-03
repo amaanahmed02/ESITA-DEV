@@ -52,7 +52,7 @@ export default function LoginPage() {
         )}>
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-headline text-primary">AcademiaPro Login</CardTitle>
-          <CardDescription>Faculty & Admin Access</CardDescription>
+          <CardDescription>Faculty Access</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
