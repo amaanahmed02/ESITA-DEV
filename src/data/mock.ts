@@ -12,6 +12,18 @@ export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {
   { name: 'Design', description: 'Developing the final design submission.', criteria: designRubric },
 ];
 
+export let mockUsers: (User & { password?: string })[] = [];
+
+export const addMockUser = (user: User, password?: string) => {
+    if (!mockUsers.some(u => u.email === user.email)) {
+        mockUsers.push({ ...user, password });
+    }
+};
+
+export const getUserByEmail = (email: string): (User & { password?: string }) | undefined => {
+    return mockUsers.find(u => u.email?.toLowerCase() === email.toLowerCase());
+};
+
 export const exampleAdminUser: User = {
   id: 'admin-001',
   name: 'Dr. Admin Doe',
@@ -73,7 +85,7 @@ export const addMockStudent = (user: User) => {
 };
 
 export const getStudentByEmail = (email: string): Student | undefined => {
-    return mockStudents.find(s => s.email?.toLowerCase() === email);
+    return mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
 }
 
 export const removeMockStudent = (studentId: string) => {

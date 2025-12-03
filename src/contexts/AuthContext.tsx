@@ -4,7 +4,8 @@
 import type { User, UserRole, Student } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { addMockStudent, getStudentByEmail } from '@/data/mock';
+import { addMockStudent, getStudentByEmail, mockUsers, addMockUser, getUserByEmail } from '@/data/mock';
+import { useToast } from '@/hooks/use-toast';
 
 interface AuthContextType {
   user: User | null;
@@ -22,6 +23,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [role, setRole] = useState<UserRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     const storedUserJson = localStorage.getItem('mock-user-profile');
@@ -43,25 +45,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // In a real app, password would be handled securely. Here we just exclude it from the stored user object.
     const { password, ...newUserProfile } = userData;
 
+    // Check if user already exists
+    if (getUserByEmail(newUserProfile.email || '')) {
+      toast({
+        title: "Signup Failed",
+        description: "A user with this email already exists.",
+        variant: "destructive"
+      });
+      setIsLoading(false);
+      return;
+    }
+
     const newUser: User = {
         id: `user-${Date.now()}`,
         role: 'Faculty', // All signups are for Faculty
         ...newUserProfile
     };
     
-    // In a real app, you'd save this to a database.
-    // For now, we just log them in directly.
-    localStorage.setItem('mock-user-profile', JSON.stringify(newUser));
-    setUser(newUser);
-    setRole(newUser.role);
-    router.push('/dashboard');
+    // In a real app, you'd save this to a database with a hashed password.
+    addMockUser(newUser, password);
+
+    toast({
+        title: "Account Created",
+        description: "Your account has been created successfully. Please log in."
+    });
+    
+    router.push('/login');
     setIsLoading(false);
   };
 
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     
-    // Admin login check
+    // Admin login check remains
     if (email === 'admin@example.com' && password === 'admin') {
          const adminUser: User = {
           id: 'user-admin-001',
@@ -72,6 +88,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           department: 'Architecture & Design',
           academicYear: '2024-2025',
           semester: '5',
+          semesterType: 'Odd',
         };
         localStorage.setItem('mock-user-profile', JSON.stringify(adminUser));
         setUser(adminUser);
@@ -81,22 +98,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return;
     }
 
-    // Default to Faculty login for any other credentials in this mock setup
-    const appUser: User = {
-      id: `user-fac-${Date.now()}`,
-      name: email.split('@')[0],
-      email: email,
-      role: 'Faculty',
-      institution: 'Tech University',
-      department: 'Architecture',
-      academicYear: '2024-2025',
-      semester: '5',
-    };
+    const foundUser = getUserByEmail(email);
 
-    localStorage.setItem('mock-user-profile', JSON.stringify(appUser));
-    setUser(appUser);
-    setRole(appUser.role);
-    router.push('/dashboard');
+    // In a real app, we'd check a hashed password. Here we check the mock password.
+    if (foundUser && foundUser.password === password) {
+        const { password: userPassword, ...userProfile } = foundUser;
+        localStorage.setItem('mock-user-profile', JSON.stringify(userProfile));
+        setUser(userProfile);
+        setRole(userProfile.role);
+        router.push('/dashboard');
+    } else {
+        throw new Error("Invalid email or password.");
+    }
+    
     setIsLoading(false);
   };
 
