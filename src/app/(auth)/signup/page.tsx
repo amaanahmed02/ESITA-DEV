@@ -93,7 +93,7 @@ export default function SignupPage() {
       >
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-headline text-primary">
-            Create Faculty Account
+            Create Account
           </CardTitle>
           <CardDescription>Join AcademiaPro</CardDescription>
         </CardHeader>
