@@ -6,11 +6,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
 import React, { useState, FormEvent } from "react";
 import { Loader2, LogIn } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -53,7 +53,7 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Email (Username)</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -82,7 +82,12 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-         <CardFooter/>
+         <CardFooter className="flex flex-col items-center justify-center text-sm">
+            <p>Don't have an account?</p>
+            <Button variant="link" asChild>
+                <Link href="/signup">Sign up</Link>
+            </Button>
+         </CardFooter>
       </Card>
     </div>
   );
