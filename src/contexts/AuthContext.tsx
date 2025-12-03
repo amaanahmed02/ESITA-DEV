@@ -76,38 +76,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = async (email: string, password: string) => {
     
-    // Admin login check remains
-    if (email === 'admin@example.com' && password === 'admin') {
-         const adminUser: User = {
-          id: 'user-admin-001',
-          name: 'Dr. Admin',
-          email: 'admin@example.com',
-          role: 'Admin',
-          institution: 'Global Tech University',
-          department: 'Architecture & Design',
-          academicYear: '2024-2025',
-          semester: '5',
-          semesterType: 'Odd',
-        };
-        localStorage.setItem('mock-user-profile', JSON.stringify(adminUser));
-        setUser(adminUser);
-        setRole(adminUser.role);
-        router.push('/dashboard');
-        return;
-    }
-
-    const foundUser = getUserByEmail(email);
-
-    // In a real app, we'd check a hashed password. Here we check the mock password.
-    if (foundUser && foundUser.password === password) {
-        const { password: userPassword, ...userProfile } = foundUser;
-        localStorage.setItem('mock-user-profile', JSON.stringify(userProfile));
-        setUser(userProfile);
-        setRole(userProfile.role);
-        router.push('/dashboard');
-    } else {
-        throw new Error("Invalid email or password.");
-    }
+    // For testing: Log in with any credential as an Admin.
+    const adminUser: User = {
+      id: 'user-admin-001',
+      name: 'Dr. Admin',
+      email: email, // Use the provided email
+      role: 'Admin',
+      institution: 'Global Tech University',
+      department: 'Architecture & Design',
+      academicYear: '2024-2025',
+      semester: '5',
+      semesterType: 'Odd',
+    };
+    localStorage.setItem('mock-user-profile', JSON.stringify(adminUser));
+    setUser(adminUser);
+    setRole(adminUser.role);
+    router.push('/dashboard');
+    return;
     
   };
 
