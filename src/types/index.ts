@@ -17,6 +17,7 @@ export interface User {
 
 export interface Student {
   id: string;
+  facultyId: string; // ID of the faculty user who created this student
   rollNo: string;
   name: string;
   userId?: string; // Link to User if student is also a user

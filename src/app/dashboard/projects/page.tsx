@@ -1,12 +1,12 @@
 
 "use client";
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
 import { FolderKanban, PlusCircle, Search, Eye, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { mockProjects, addMockProject } from '@/data/mock';
+import { mockProjects, addMockProject, removeMockProject } from '@/data/mock';
 import type { Project } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -23,7 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'adminId' | 'activities'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const { toast } = useToast();
@@ -126,24 +126,29 @@ const RemoveProjectDialog = ({ open, setOpen, projects, onRemoveProject }: {
 
 export default function ProjectsPage() {
   const { user, role } = useAuth();
-  const [projects, setProjects] = useState<Project[]>(mockProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddProjectDialogOpen, setIsAddProjectDialogOpen] = useState(false);
   const [isRemoveProjectDialogOpen, setIsRemoveProjectDialogOpen] = useState(false);
   const { toast } = useToast();
 
-  const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities'>) => {
+  useEffect(() => {
+    if (user) {
+        setProjects(mockProjects.filter(p => p.adminId === user.id));
+    }
+  }, [user]);
+
+
+  const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities'>) => {
     if (!user) return;
     addMockProject(newProjectData, user.id);
-    setProjects([...mockProjects]);
+    setProjects(mockProjects.filter(p => p.adminId === user.id));
   };
   
   const handleRemoveProject = (projectId: string) => {
-    const projectIndex = mockProjects.findIndex(p => p.id === projectId);
-    if(projectIndex !== -1) {
-        mockProjects.splice(projectIndex, 1);
-    }
-    setProjects([...mockProjects]);
+     if (!user) return;
+    removeMockProject(projectId, user.id);
+    setProjects(mockProjects.filter(p => p.adminId === user.id));
     toast({ title: "Success", description: "Project removed successfully." });
   };
 

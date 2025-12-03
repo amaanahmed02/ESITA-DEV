@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockStudents, mockProjects, getStudentActivityStatus } from '@/data/mock';
+import { getMockStudents, mockProjects, getStudentActivityStatus } from '@/data/mock';
 import { ClipboardCheck, CheckCircle, Clock, Edit, FileDown, Filter, UserCheck, Folder, Activity as ActivityIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -24,8 +24,18 @@ export default function EvaluationPage() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [filter, setFilter] = useState('All');
-  const { role } = useAuth();
+  const { user, role } = useAuth();
   
+  const [userProjects, setUserProjects] = useState(mockProjects.filter(p => p.adminId === user?.id));
+  const [userStudents, setUserStudents] = useState(getMockStudents(user?.id));
+
+  useEffect(() => {
+    if (user) {
+      setUserProjects(mockProjects.filter(p => p.adminId === user.id));
+      setUserStudents(getMockStudents(user.id));
+    }
+  }, [user]);
+
   useEffect(() => {
     if (role && role !== 'Admin' && role !== 'Faculty') {
       router.replace('/dashboard');
@@ -39,7 +49,7 @@ export default function EvaluationPage() {
     setSelectedProjectId(projectId);
 
     if (projectId && activityId) {
-        const project = mockProjects.find(p => p.id === projectId);
+        const project = userProjects.find(p => p.id === projectId);
         if (project?.activities.some(a => a.id === activityId)) {
             setSelectedActivityId(activityId);
         } else {
@@ -48,7 +58,7 @@ export default function EvaluationPage() {
     } else {
         setSelectedActivityId(null);
     }
-  }, [searchParams]);
+  }, [searchParams, userProjects]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. Only Admins or Faculty can view this page.</div>;
@@ -56,14 +66,14 @@ export default function EvaluationPage() {
   
   const activitiesForSelectedProject = useMemo(() => {
     if (!selectedProjectId) return [];
-    const project = mockProjects.find(p => p.id === selectedProjectId);
+    const project = userProjects.find(p => p.id === selectedProjectId);
     return project?.activities || [];
-  }, [selectedProjectId]);
+  }, [selectedProjectId, userProjects]);
 
   const studentProgressData = useMemo(() => {
     if (!selectedActivityId) return [];
 
-    let studentsWithStatus = mockStudents.map(student => {
+    let studentsWithStatus = userStudents.map(student => {
       const statusRecord = getStudentActivityStatus(student.id, selectedActivityId);
       return {
         ...student,
@@ -77,9 +87,9 @@ export default function EvaluationPage() {
     }
 
     return studentsWithStatus;
-  }, [selectedActivityId, filter]);
+  }, [selectedActivityId, filter, userStudents]);
 
-  const selectedProject = mockProjects.find(p => p.id === selectedProjectId);
+  const selectedProject = userProjects.find(p => p.id === selectedProjectId);
   const selectedActivity = activitiesForSelectedProject.find(a => a.id === selectedActivityId);
   
   const handleProjectSelection = (projectId: string) => {
@@ -188,7 +198,7 @@ export default function EvaluationPage() {
                   <SelectValue placeholder="Choose a project..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockProjects.map(project => (
+                  {userProjects.map(project => (
                     <SelectItem key={project.id} value={project.id}>
                       {project.title}
                     </SelectItem>

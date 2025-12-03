@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PlusCircle, Search, Upload, Trash2, ExternalLink, Edit3, Users } from 'lucide-react';
 import Link from 'next/link';
-import { mockStudents, removeMockStudent, addMockStudents, addMockStudent } from '@/data/mock';
+import { getMockStudents, removeMockStudent, addMockStudents, addMockStudent } from '@/data/mock';
 import type { Student } from '@/types';
 import {
   Dialog,
@@ -26,7 +26,7 @@ import { useRouter } from 'next/navigation';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 
-const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id' | 'userId' | 'email'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id' | 'facultyId'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState('');
   const [rollNo, setRollNo] = useState('');
   const { toast } = useToast();
@@ -74,7 +74,7 @@ const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStude
 AddStudentForm.displayName = 'AddStudentForm';
 
 
-const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'userId' | 'email'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState(student.name);
   const [rollNo, setRollNo] = useState(student.rollNo);
   const { toast } = useToast();
@@ -126,14 +126,14 @@ EditStudentForm.displayName = 'EditStudentForm';
 
 
 export default function StudentListPage() {
-  const [students, setStudents] = useState<Student[]>(mockStudents);
+  const [students, setStudents] = useState<Student[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
   const [studentToRemove, setStudentToRemove] = useState<Student | null>(null);
   const [studentToEdit, setStudentToEdit] = useState<Student | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
-  const { role } = useAuth();
+  const { user, role } = useAuth();
   const router = useRouter();
   
   useEffect(() => {
@@ -143,31 +143,33 @@ export default function StudentListPage() {
   }, [role, router]);
 
   useEffect(() => {
-    // Keep the local state in sync with the global mock data
-    setStudents(mockStudents);
-  }, []);
+    if (user) {
+        setStudents(getMockStudents(user.id));
+    }
+  }, [user]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
   }
+  if (!user) return null;
 
-  const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'userId' | 'email'>) => {
-    addMockStudent(newStudentData);
-    setStudents([...mockStudents]);
+  const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'facultyId'>) => {
+    addMockStudent(newStudentData, user.id);
+    setStudents(getMockStudents(user.id));
   };
   
-  const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'userId' | 'email'>) => {
-    const studentIndex = mockStudents.findIndex(s => s.id === studentId);
-    if (studentIndex > -1) {
-        mockStudents[studentIndex] = { ...mockStudents[studentIndex], ...updatedData };
+  const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId'>) => {
+    const student = getMockStudents(user.id).find(s => s.id === studentId);
+    if(student){
+        Object.assign(student, updatedData);
     }
-    setStudents([...mockStudents]);
+    setStudents(getMockStudents(user.id));
     setStudentToEdit(null);
   };
 
   const handleRemoveStudent = (studentId: string) => {
-    removeMockStudent(studentId);
-    setStudents([...mockStudents]);
+    removeMockStudent(studentId, user.id);
+    setStudents(getMockStudents(user.id));
     setStudentToRemove(null); // Close confirmation dialog
     toast({ title: "Success", description: "Student removed successfully." });
   };
@@ -218,7 +220,7 @@ export default function StudentListPage() {
           return;
         }
 
-        const newStudents: Omit<Student, 'id'>[] = data.map((row: any) => ({
+        const newStudents: Omit<Student, 'id' | 'facultyId'>[] = data.map((row: any) => ({
           name: row[nameHeader]?.toString().trim() || '',
           rollNo: row[rollNoHeader]?.toString().trim() || '',
         })).filter(student => student.name && student.rollNo);
@@ -228,17 +230,17 @@ export default function StudentListPage() {
             return;
         }
 
-        const addedCount = addMockStudents(newStudents);
+        const addedCount = addMockStudents(newStudents, user.id);
         
         if (addedCount === 0) {
-            toast({ title: "No New Students Added", description: "All students from the file already exist." });
+            toast({ title: "No New Students Added", description: "All students from the file already exist in your list." });
             return;
         }
         
-        setStudents([...mockStudents]); // Refresh local state from global mock data
+        setStudents(getMockStudents(user.id)); 
         toast({
           title: "Import Successful",
-          description: `${addedCount} new student(s) have been added.`,
+          description: `${addedCount} new student(s) have been added to your list.`,
         });
     };
 
@@ -300,7 +302,7 @@ export default function StudentListPage() {
           <CardTitle className="text-2xl font-headline flex items-center">
             <Users className="mr-3 h-6 w-6 text-primary" /> Student List Management
           </CardTitle>
-          <CardDescription>Manage student records, import data, and view profiles.</CardDescription>
+          <CardDescription>Manage your student records, import data, and view profiles.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">

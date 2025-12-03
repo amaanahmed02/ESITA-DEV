@@ -24,52 +24,32 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
     return mockUsers.find(u => u.email?.toLowerCase() === email.toLowerCase());
 };
 
-export const exampleAdminUser: User = {
-  id: 'admin-001',
-  name: 'Dr. Admin Doe',
-  email: 'admin@example.com',
-  role: 'Admin',
-  institution: 'Tech University',
-  department: 'Computer Science',
-  academicYear: '2023-2024',
-  semester: '1',
-};
+export let mockStudents: Student[] = [];
 
-export const exampleStudentUser: User = {
-  id: 'student-001',
-  name: 'John Student',
-  email: 'student@example.com',
-  role: 'Student',
-  institution: 'Tech University',
-  department: 'Computer Science',
-  academicYear: '2023-2024',
-  semester: '1',
-};
+export const getMockStudents = (facultyId?: string): Student[] => {
+    if (!facultyId) return [];
+    return mockStudents.filter(s => s.facultyId === facultyId);
+}
 
-export let mockStudents: Student[] = [
-  { id: 's001', rollNo: 'CS001', name: 'Alice Wonderland', userId: 'student-001', email: 'student@example.com', institution: 'Wonderland University', department: 'Logic & Riddles' },
-  { id: 's002', rollNo: 'CS002', name: 'Bob The Builder' },
-  { id: 's003', rollNo: 'CS003', name: 'Charlie Brown' },
-  { id: 's004', rollNo: 'CS004', name: 'Diana Prince' },
-  { id: 's005', rollNo: 'CS005', name: 'Edward Scissorhands' },
-];
-
-export const addMockStudent = (studentData: Omit<Student, 'id'>) => {
+export const addMockStudent = (studentData: Omit<Student, 'id' | 'facultyId'>, facultyId: string) => {
     const newStudent: Student = {
         id: `s${Date.now()}`,
+        facultyId: facultyId,
         ...studentData
     };
     mockStudents.push(newStudent);
 };
 
-export const addMockStudents = (newStudents: Omit<Student, 'id'>[]): number => {
-  const existingRollNos = new Set(mockStudents.map(s => s.rollNo.toLowerCase()));
+export const addMockStudents = (newStudents: Omit<Student, 'id' | 'facultyId'>[], facultyId: string): number => {
+  const userStudents = mockStudents.filter(s => s.facultyId === facultyId);
+  const existingRollNos = new Set(userStudents.map(s => s.rollNo.toLowerCase()));
   let addedCount = 0;
   
   newStudents.forEach(newStudent => {
     if (!existingRollNos.has(newStudent.rollNo.toLowerCase())) {
       const studentToAdd: Student = {
         id: `s${Date.now()}${Math.random()}`,
+        facultyId: facultyId,
         ...newStudent
       };
       mockStudents.push(studentToAdd);
@@ -85,8 +65,8 @@ export const getStudentByEmail = (email: string): Student | undefined => {
     return mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
 }
 
-export const removeMockStudent = (studentId: string) => {
-  const index = mockStudents.findIndex(s => s.id === studentId);
+export const removeMockStudent = (studentId: string, facultyId: string) => {
+  const index = mockStudents.findIndex(s => s.id === studentId && s.facultyId === facultyId);
   if (index > -1) {
     mockStudents.splice(index, 1);
   }
@@ -129,12 +109,22 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
     mockProjects.unshift(newProject);
 };
 
-// Initialize with a default project
-if (mockProjects.length === 0) {
+export const removeMockProject = (projectId: string, adminId: string) => {
+    const projectIndex = mockProjects.findIndex(p => p.id === projectId && p.adminId === adminId);
+    if(projectIndex !== -1) {
+        mockProjects.splice(projectIndex, 1);
+    }
+};
+
+// Initialize with a default project for a default admin if none exist.
+const defaultAdminId = 'user-admin-001';
+const hasDefaultProject = mockProjects.some(p => p.adminId === defaultAdminId);
+
+if (!hasDefaultProject) {
     addMockProject({
         title: 'SUSTAINABLE RESORT RETREAT',
         description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
-    }, 'admin-001');
+    }, defaultAdminId);
 }
 
 
