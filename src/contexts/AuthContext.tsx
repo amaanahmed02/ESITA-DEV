@@ -12,7 +12,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  signup: (userData: Omit<User, 'id' | 'role'>) => Promise<void>;
+  signup: (userData: Omit<User, 'id' | 'role'> & {password: string}) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -37,13 +37,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(false);
   }, []);
   
-  const signup = async (userData: Omit<User, 'id' | 'role'>) => {
+  const signup = async (userData: Omit<User, 'id' | 'role'> & {password: string}) => {
     setIsLoading(true);
+    
+    // In a real app, password would be handled securely. Here we just exclude it from the stored user object.
+    const { password, ...newUserProfile } = userData;
 
     const newUser: User = {
         id: `user-${Date.now()}`,
         role: 'Faculty', // All signups are for Faculty
-        ...userData
+        ...newUserProfile
     };
     
     // In a real app, you'd save this to a database.
@@ -77,32 +80,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setIsLoading(false);
         return;
     }
-    
-    const existingStudent = getStudentByEmail(email.toLowerCase());
 
-    if(existingStudent) {
-        const studentUser: User = {
-            id: existingStudent.userId || `user-s-${existingStudent.id}`,
-            name: existingStudent.name,
-            email: existingStudent.email || email,
-            role: 'Student',
-            institution: existingStudent.institution,
-            department: existingStudent.department,
-            academicYear: existingStudent.academicYear,
-            semester: existingStudent.semester
-        };
-        if(!existingStudent.userId) existingStudent.userId = studentUser.id;
-        if(!existingStudent.email) existingStudent.email = studentUser.email;
-
-        localStorage.setItem('mock-user-profile', JSON.stringify(studentUser));
-        setUser(studentUser);
-        setRole(studentUser.role);
-        router.push('/dashboard');
-        setIsLoading(false);
-        return;
-    }
-
-    // Default to Faculty login
+    // Default to Faculty login for any other credentials in this mock setup
     const appUser: User = {
       id: `user-fac-${Date.now()}`,
       name: email.split('@')[0],

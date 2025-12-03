@@ -41,12 +41,14 @@ export default function SignupPage() {
       return;
     }
     try {
+      // The signup function in the context now expects the password,
+      // but it won't be stored directly on the user object in localStorage for this mock setup.
       await signup({ 
           name, 
           email, 
           institution, 
-          department, 
-          // password is not part of the User object in this mock setup
+          department,
+          password
       });
     } catch (error) {
       toast({
