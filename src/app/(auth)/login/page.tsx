@@ -6,7 +6,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, FormEvent } from "react";
 import { Loader2, LogIn } from "lucide-react";
@@ -31,12 +30,11 @@ export default function LoginPage() {
       return;
     }
     try {
-      // Role is no longer passed from the form
       await login(email, password); 
     } catch (error) {
       toast({
         title: "Login Failed",
-        description: (error as Error).message || "An unexpected error occurred. Please check your credentials or ensure the server is running.",
+        description: (error as Error).message || "An unexpected error occurred. Please check your credentials.",
         variant: "destructive",
       });
     }
@@ -50,7 +48,7 @@ export default function LoginPage() {
         )}>
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-headline text-primary">AcademiaPro Login</CardTitle>
-          <CardDescription>Access your academic project management dashboard.</CardDescription>
+          <CardDescription>Faculty & Admin Access</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -59,7 +57,7 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="user@example.com"
+                placeholder="faculty@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -84,17 +82,7 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col items-center space-y-2">
-          <Link href="/forgot-password" className="text-sm text-primary hover:underline">
-            Forgot password?
-          </Link>
-          <p className="text-sm">
-            Not a user yet?{" "}
-            <Link href="/signup" className="font-semibold text-primary hover:underline">
-              Sign up
-            </Link>
-          </p>
-        </CardFooter>
+         <CardFooter/>
       </Card>
     </div>
   );

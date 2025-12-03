@@ -3,21 +3,18 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { LogOut, UserCircle, CalendarDays, Building, Menu } from 'lucide-react';
+import { LogOut, UserCircle, Menu } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { siteConfig } from '@/config/site';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
-import { cn } from '@/lib/utils';
 
 interface AppHeaderProps {
   userName: string;
-  sessionInfo: string; // e.g., "2023-2024 - Semester 1"
-  userInfo: string; // e.g., "Computer Science, Tech University"
   onMenuButtonClick?: () => void;
 }
 
-export default function AppHeader({ userName, sessionInfo, userInfo, onMenuButtonClick }: AppHeaderProps) {
+export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProps) {
   const { logout } = useAuth();
 
   return (
@@ -41,18 +38,9 @@ export default function AppHeader({ userName, sessionInfo, userInfo, onMenuButto
           </Link>
         </div>
 
-        {/* Center section for user info on larger screens */}
+        {/* Center section - can be used for global search or other features later */}
         <div className="hidden md:flex flex-1 justify-center items-center px-4">
-            <div className="flex items-center divide-x divide-border text-sm text-muted-foreground">
-                <div className="flex items-center pr-3" title="Session & Academic Year">
-                    <CalendarDays className="mr-1.5 h-4 w-4 flex-shrink-0" />
-                    <span className="truncate">{sessionInfo}</span>
-                </div>
-                <div className="flex items-center pl-3" title="Department & Institution">
-                    <Building className="mr-1.5 h-4 w-4 flex-shrink-0" />
-                    <span className="truncate">{userInfo}</span>
-                </div>
-            </div>
+            {/* Future elements can go here */}
         </div>
 
         {/* Right side: User menu and logout button */}

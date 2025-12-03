@@ -15,11 +15,19 @@ export interface User {
   semesterType?: 'Odd' | 'Even';
 }
 
-export interface Student extends Omit<User, 'id' | 'role'> {
+export interface Student {
   id: string;
   rollNo: string;
+  name: string;
   userId?: string; // Link to User if student is also a user
+  email?: string;
+  institution?: string;
+  department?: string;
+  academicYear?: string;
+  semester?: string;
+  semesterType?: 'Odd' | 'Even';
 }
+
 
 export interface Project {
   id:string;
