@@ -24,7 +24,9 @@ export default function SignupPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [institution, setInstitution] = useState('');
   const [department, setDepartment] = useState('');
   const [academicYear, setAcademicYear] = useState('');
@@ -37,10 +39,19 @@ export default function SignupPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (!name || !email || !password || !institution || !department || !academicYear || !semesterType || !semester) {
+    if (!name || !email || !password || !confirmPassword || !institution || !department || !academicYear || !semesterType || !semester) {
       toast({
         title: 'Signup Error',
         description: 'Please fill out all fields.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast({
+        title: 'Signup Error',
+        description: 'Passwords do not match.',
         variant: 'destructive',
       });
       return;
@@ -85,6 +96,7 @@ export default function SignupPage() {
   };
   
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
+  const toggleConfirmPasswordVisibility = () => setShowConfirmPassword(!showConfirmPassword);
 
 
   return (
@@ -145,6 +157,29 @@ export default function SignupPage() {
               </div>
             </div>
             <div className="space-y-2">
+              <Label htmlFor="confirmPassword">Confirm Password</Label>
+              <div className="relative">
+                <Input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  className="pr-10"
+                />
+                 <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent"
+                    onClick={toggleConfirmPasswordVisibility}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                >
+                    {showConfirmPassword ? <EyeOff /> : <Eye />}
+                </Button>
+              </div>
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="institution">Institution</Label>
               <Input
                 id="institution"
@@ -182,16 +217,18 @@ export default function SignupPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="semester">Semester</Label>
-              <Input
-                id="semester"
-                type="number"
-                value={semester}
-                onChange={(e) => setSemester(e.target.value)}
-                placeholder="e.g., 5"
-                required
-              />
+            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="semester">Semester</Label>
+                <Input
+                  id="semester"
+                  type="number"
+                  value={semester}
+                  onChange={(e) => setSemester(e.target.value)}
+                  placeholder="e.g., 5"
+                  required
+                />
+              </div>
             </div>
             <Button
               type="submit"
