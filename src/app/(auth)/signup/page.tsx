@@ -13,7 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
-import React, { useState, FormEvent } from 'react';
+import React, { useState, FormEvent, useMemo } from 'react';
 import { Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -36,6 +36,21 @@ export default function SignupPage() {
   const { signup, isLoading } = useAuth();
   const { toast } = useToast();
 
+  const semesterOptions = useMemo(() => {
+    if (semesterType === 'Odd') {
+      return ['1', '3', '5', '7', '9'];
+    }
+    if (semesterType === 'Even') {
+      return ['2', '4', '6', '8', '10'];
+    }
+    return [];
+  }, [semesterType]);
+
+  const handleSemesterTypeChange = (value: 'Odd' | 'Even' | '') => {
+    setSemesterType(value as 'Odd' | 'Even');
+    setSemester(''); // Reset semester when type changes
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
@@ -55,22 +70,6 @@ export default function SignupPage() {
         variant: 'destructive',
       });
       return;
-    }
-    
-    const semesterNum = parseInt(semester, 10);
-    if (isNaN(semesterNum) || semesterNum <= 0) {
-        toast({ title: 'Validation Error', description: 'Semester must be a positive number.', variant: 'destructive' });
-        return;
-    }
-
-    if (semesterType === 'Odd' && semesterNum % 2 === 0) {
-        toast({ title: 'Validation Error', description: 'For an odd session, the semester must be an odd number (1, 3, 5, etc.).', variant: 'destructive' });
-        return;
-    }
-    
-    if (semesterType === 'Even' && semesterNum % 2 !== 0) {
-        toast({ title: 'Validation Error', description: 'For an even session, the semester must be an even number (2, 4, 6, etc.).', variant: 'destructive' });
-        return;
     }
 
     try {
@@ -209,7 +208,7 @@ export default function SignupPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="session">Session</Label>
-              <Select onValueChange={(value: 'Odd' | 'Even') => setSemesterType(value)} value={semesterType} required>
+              <Select onValueChange={(value: 'Odd' | 'Even') => handleSemesterTypeChange(value)} value={semesterType} required>
                 <SelectTrigger id="session"><SelectValue placeholder="Select session type..." /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Odd">Odd</SelectItem>
@@ -220,14 +219,16 @@ export default function SignupPage() {
             <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="semester">Semester</Label>
-                <Input
-                  id="semester"
-                  type="number"
-                  value={semester}
-                  onChange={(e) => setSemester(e.target.value)}
-                  placeholder="e.g., 5"
-                  required
-                />
+                 <Select onValueChange={setSemester} value={semester} disabled={!semesterType} required>
+                    <SelectTrigger id="semester">
+                        <SelectValue placeholder={semesterType ? "Select semester..." : "Select session first..."} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {semesterOptions.map(option => (
+                            <SelectItem key={option} value={option}>{option}</SelectItem>
+                        ))}
+                    </SelectContent>
+                 </Select>
               </div>
             </div>
             <Button
