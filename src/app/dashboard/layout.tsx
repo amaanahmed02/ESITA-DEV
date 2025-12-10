@@ -77,7 +77,7 @@ export default function DashboardLayout({
                     key={item.title}
                     variant="ghost"
                     className={cn(
-                      "w-full justify-start h-11 text-base px-4 rounded-full",
+                      "w-full justify-start h-11 text-base px-4",
                       isActive
                         ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent/90'
                         : 'hover:bg-sidebar-accent/10'
