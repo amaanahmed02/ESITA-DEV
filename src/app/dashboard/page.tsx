@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -68,7 +67,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex-shrink-0">
                  <Image 
-                    src="/dashboard.png"
+                    src="/images/dashboard.png"
                     alt="Dashboard preview image"
                     data-ai-hint="dashboard preview"
                     width={200}
