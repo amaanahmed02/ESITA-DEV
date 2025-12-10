@@ -57,9 +57,16 @@ const navItems = [
 ];
 
 const getPageTitle = (pathname: string): string | null => {
-  const parts = pathname.split('/').filter(Boolean);
+  const parts = pathname.split('/').filter(Boolean); // e.g., ['dashboard', 'projects', 'p16...', 'activities', 'a16...', 'rubric']
+
+  // Handle base-level pages first
+  const mainNavItem = navItems.find(item => item.href === pathname);
+  if (mainNavItem) {
+    return mainNavItem.title;
+  }
 
   // Dynamic route for evaluating a specific student for a specific activity
+  // /dashboard/evaluation/[activityId]/[studentId]
   if (parts[1] === 'evaluation' && parts.length === 4) {
     const activityId = parts[2];
     const studentId = parts[3];
@@ -68,23 +75,27 @@ const getPageTitle = (pathname: string): string | null => {
     if (activity && student) {
       return `Evaluating ${student.name} for ${activity.name}`;
     }
+    return 'Student Evaluation';
   }
 
   // Dynamic route for managing an activity's rubric
-  if (parts[1] === 'projects' && parts[3] === 'activities' && parts[5] === 'rubric') {
+  // /dashboard/projects/[projectId]/activities/[activityId]/rubric
+  if (parts[1] === 'projects' && parts[3] === 'activities' && parts.length === 6 && parts[5] === 'rubric') {
     const activityId = parts[4];
     const activity = getActivityById(activityId);
     return activity ? `Manage Rubric: ${activity.name}` : 'Manage Rubric';
   }
 
   // Dynamic route for viewing an activity's rubric/evaluation page
-  if (parts[1] === 'projects' && parts[3] === 'activities' && parts[5] === 'evaluation') {
+  // /dashboard/projects/[projectId]/activities/[activityId]/evaluation
+  if (parts[1] === 'projects' && parts[3] === 'activities' && parts.length === 6 && parts[5] === 'evaluation') {
     const activityId = parts[4];
     const activity = getActivityById(activityId);
     return activity ? `View Rubric: ${activity.name}` : 'View Rubric';
   }
-
+  
   // Dynamic route for a specific project
+  // /dashboard/projects/[projectId]
   if (parts[1] === 'projects' && parts.length === 3) {
     const projectId = parts[2];
     const project = getProjectById(projectId);
@@ -92,15 +103,16 @@ const getPageTitle = (pathname: string): string | null => {
   }
 
   // Dynamic route for a specific student's profile
+  // /dashboard/students/[studentId]
   if (parts[1] === 'students' && parts.length === 3) {
     const studentId = parts[2];
     const student = getStudentById(studentId);
     return student ? `Profile: ${student.name}` : 'Student Profile';
   }
 
-  // Handle main navigation items for top-level pages
-  const navItem = navItems.find(item => item.href === pathname);
-  return navItem ? navItem.title : null;
+  // Fallback for other pages under a main nav item
+  const parentNavItem = navItems.find(item => item.href !== '/dashboard' && pathname.startsWith(item.href));
+  return parentNavItem ? parentNavItem.title : null;
 };
 
 
