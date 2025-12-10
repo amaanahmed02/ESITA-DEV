@@ -240,20 +240,22 @@ export default function DashboardLayout({
           onMenuButtonClick={() => setIsMobileSheetOpen(true)}
         />
         <main className="relative flex-1 overflow-y-auto p-4 md:p-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-              <div className="flex items-center gap-2">
-                {showBackButton && (
-                  <Button variant="outline" size="sm" onClick={() => router.back()}>
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back
-                  </Button>
-                )}
-                 {isDashboard && <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>}
-              </div>
-              <GlobalFilters />
-          </div>
-          <div className="bg-destructive text-destructive-foreground rounded-lg p-4 md:p-6">
-            {children}
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                <div className="flex items-center gap-2">
+                  {showBackButton && (
+                    <Button variant="outline" size="sm" onClick={() => router.back()}>
+                      <ArrowLeft className="mr-2 h-4 w-4" />
+                      Back
+                    </Button>
+                  )}
+                   {isDashboard && <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>}
+                </div>
+                <GlobalFilters />
+            </div>
+            <div className="bg-destructive text-destructive-foreground rounded-lg p-4 md:p-6">
+              {children}
+            </div>
           </div>
           <Toaster />
         </main>
