@@ -7,8 +7,8 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Home, Users, FolderKanban, ClipboardCheck } from 'lucide-react';
-import { siteConfig } from '@/config/site';
+import { Home, Users, FolderKanban, ClipboardCheck, LogOut, CircleUser } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
 const navItems = [
   { title: 'Dashboard', href: '/dashboard', icon: Home },
@@ -19,36 +19,46 @@ const navItems = [
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const { logout } = useAuth();
 
   return (
-    <aside className="sticky top-0 h-screen w-64 flex-col border-r bg-sidebar text-sidebar-foreground shadow-md hidden md:flex">
-      <div className="p-4">
-        <Link href="/dashboard" className="flex items-center space-x-2">
-          <span className="text-xl font-bold font-headline text-sidebar-primary">{siteConfig.name}</span>
+    <aside className="sticky top-0 h-screen w-64 flex-col border-r bg-sidebar text-sidebar-foreground shadow-sm hidden md:flex">
+      <div className="p-6 flex items-center gap-3">
+         <div className="bg-primary p-2 rounded-full">
+            <CircleUser className="h-6 w-6 text-primary-foreground" />
+          </div>
+        <Link href="/dashboard" className="flex items-center">
+          <span className="text-2xl font-bold font-headline text-primary">ESITA</span>
         </Link>
       </div>
-      <ScrollArea className="flex-1 px-2">
-        <nav className="flex flex-col space-y-1">
+      <ScrollArea className="flex-1 px-4">
+        <nav className="flex flex-col space-y-2">
           {navItems.map((item) => (
             <Button
               key={item.title}
               variant={pathname.startsWith(item.href) && item.href !== '/dashboard' || pathname === item.href ? 'secondary' : 'ghost'}
               className={cn(
-                "w-full justify-start",
+                "w-full justify-start h-11 text-base",
                 (pathname.startsWith(item.href) && item.href !== '/dashboard' || pathname === item.href)
                   ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent/90'
-                  : 'hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
+                  : 'hover:bg-sidebar-accent/10'
               )}
               asChild
             >
               <Link href={item.href}>
-                <item.icon className="mr-2 h-4 w-4" />
+                <item.icon className="mr-3 h-5 w-5" />
                 {item.title}
               </Link>
             </Button>
           ))}
         </nav>
       </ScrollArea>
+       <div className="mt-auto p-4 border-t border-sidebar-border">
+          <Button variant="ghost" className="w-full justify-start text-base" onClick={logout}>
+              <LogOut className="mr-3 h-5 w-5" />
+              Logout
+          </Button>
+      </div>
     </aside>
   );
 }

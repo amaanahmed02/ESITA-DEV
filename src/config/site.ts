@@ -1,6 +1,6 @@
 
 export const siteConfig = {
-  name: "AcademiaPro",
+  name: "ESITA",
   description: "An academic project management application for faculty.",
   mainNav: [
   ],

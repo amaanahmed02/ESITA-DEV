@@ -1,10 +1,42 @@
 
 "use client";
 
+import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Briefcase, Building, CalendarCheck, GraduationCap, Mail, User as UserIcon, CalendarDays, BarChartHorizontal } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import Image from 'next/image';
+import { Clock, CheckCircle, Circle, Activity } from 'lucide-react';
+
+interface ActivityCardProps {
+  icon: React.ElementType;
+  title: string;
+  status: 'Upcoming' | 'In progress' | 'Completed';
+}
+
+const statusMap = {
+    "Upcoming": { icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/10" },
+    "In progress": { icon: Activity, color: "text-blue-500", bg: "bg-blue-500/10" },
+    "Completed": { icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/10" },
+}
+
+const ActivityCard: React.FC<ActivityCardProps> = ({ icon: Icon, title, status }) => {
+    const statusInfo = statusMap[status];
+    return (
+        <Card className="hover:shadow-lg transition-shadow duration-200">
+            <CardContent className="p-6">
+                <div className="flex flex-col items-center text-center gap-4">
+                    <div className={`p-3 rounded-full ${statusInfo.bg}`}>
+                        <Icon className={`h-8 w-8 ${statusInfo.color}`} />
+                    </div>
+                    <h3 className="text-lg font-semibold">{title}</h3>
+                    <p className="text-sm text-muted-foreground">{status}</p>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
+
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -13,65 +45,67 @@ export default function DashboardPage() {
     return null; // Or a loading state, though layout handles redirect
   }
 
-  const getInitials = (name: string | null) => {
-    if (!name) return "?";
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  }
-
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold font-headline text-primary">
-        Welcome back, {user.name}!
-      </h1>
-      
-      <Card className="shadow-xl">
-        <CardHeader>
-          <CardTitle className="flex items-center text-2xl font-headline">
-            <UserIcon className="mr-3 h-7 w-7 text-primary" />
-            Your Profile
-          </CardTitle>
-          <CardDescription>
-            Overview of your account details and current academic session.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="flex items-center space-x-4">
-            <Avatar className="h-20 w-20">
-              <AvatarFallback className="text-2xl bg-primary text-primary-foreground">
-                {getInitials(user.name)}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h2 className="text-xl font-semibold">{user.name}</h2>
-              <p className="text-muted-foreground">{user.role}</p>
+    <div className="space-y-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <h1 className="text-3xl font-bold text-foreground">
+                Welcome back, {user.name}!
+            </h1>
+            <div className="flex items-center gap-2">
+                <Select defaultValue={user.academicYear}>
+                    <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="2024-2025">2024-2025</SelectItem>
+                        <SelectItem value="2025-2026">2025-2026</SelectItem>
+                    </SelectContent>
+                </Select>
+                 <Select defaultValue={user.semesterType}>
+                    <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Odd">Odd Sem</SelectItem>
+                        <SelectItem value="Even">Even Sem</SelectItem>
+                    </SelectContent>
+                </Select>
+                 <Select defaultValue={user.semester}>
+                    <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="5">Semester 5</SelectItem>
+                        <SelectItem value="6">Semester 6</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
-          </div>
-
-          <div className="space-y-3 rounded-md border p-4 bg-card">
-            <InfoItem icon={Mail} label="Email" value={user.email || 'Not specified'} />
-            <InfoItem icon={Building} label="Institution" value={user.institution || 'Not specified'} />
-            <InfoItem icon={Briefcase} label="Department" value={user.department || 'Not specified'} />
-            <InfoItem icon={CalendarDays} label="Academic Year" value={user.academicYear || 'Not specified'} />
-            <InfoItem icon={CalendarCheck} label="Session" value={user.semesterType || 'Not specified'} />
-            <InfoItem icon={GraduationCap} label="Semester" value={user.semester || 'Not specified'} />
-          </div>
+        </div>
+      
+      <Card className="shadow-lg bg-accent">
+        <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center gap-8">
+            <div className="flex-1 space-y-2">
+                <h2 className="text-2xl font-bold text-accent-foreground">ESITA - Enhanced Studio Index for Tracking Assessments</h2>
+                <p className="text-accent-foreground/80 text-base">
+                    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+                </p>
+            </div>
+            <div className="flex-shrink-0">
+                 <Image 
+                    src="/placeholder_illustration.svg" 
+                    alt="Teacher with a whiteboard"
+                    width={250}
+                    height={200}
+                    className="hidden md:block"
+                 />
+            </div>
         </CardContent>
       </Card>
+
+       <div>
+          <h2 className="text-2xl font-bold text-foreground mb-4">Your recent activities</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <ActivityCard icon={Clock} title="Preliminary design" status="Upcoming" />
+                <ActivityCard icon={Activity} title="Zoning" status="In progress" />
+                <ActivityCard icon={CheckCircle} title="Site analysis" status="Completed" />
+                <ActivityCard icon={CheckCircle} title="Data collection" status="Completed" />
+          </div>
+       </div>
 
     </div>
   );
 }
-
-interface InfoItemProps {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-}
-
-const InfoItem: React.FC<InfoItemProps> = ({ icon: Icon, label, value }) => (
-  <div className="flex items-center text-sm">
-    <Icon className="mr-2 h-4 w-4 text-primary" />
-    <span className="font-medium w-32">{label}:</span>
-    <span className="text-muted-foreground">{value}</span>
-  </div>
-);

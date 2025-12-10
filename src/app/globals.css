@@ -4,36 +4,36 @@
 
 @layer base {
   :root {
-    --background: 30 20% 95%; /* #F4F1EF */
+    --background: 150 25% 97%; /* Light Mint White */
     --foreground: 220 25% 25%;
     --card: 0 0% 100%;
     --card-foreground: 220 25% 20%;
     --popover: 0 0% 100%;
     --popover-foreground: 220 25% 20%;
-    --primary: 23 100% 40%; /* #CC4E00 */
-    --primary-foreground: 210 40% 98%;
+    --primary: 160 30% 35%; /* Darker Muted Teal */
+    --primary-foreground: 160 20% 95%;
     --secondary: 220 15% 95%;
     --secondary-foreground: 220 25% 35%;
-    --muted: 220 15% 90%;
+    --muted: 150 20% 90%; /* Light Mint Muted */
     --muted-foreground: 220 15% 50%;
-    --accent: 23 100% 40%; /* #CC4E00 */
-    --accent-foreground: 210 40% 98%;
+    --accent: 150 40% 88%; /* Seafoam Green */
+    --accent-foreground: 160 30% 30%;
     --destructive: 0 70% 55%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 20% 88%;
     --input: 220 20% 92%;
-    --ring: 23 100% 40%; /* #CC4E00 */
-    --radius: 0.5rem;
+    --ring: 160 30% 45%;
+    --radius: 0.8rem;
 
     /* Sidebar specific theme variables */
-    --sidebar-background: 222 40% 14%;
-    --sidebar-foreground: 210 15% 90%;
-    --sidebar-primary: 23 100% 60%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 23 100% 50%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 40% 25%;
-    --sidebar-ring: 23 100% 50%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 25% 25%;
+    --sidebar-primary: 160 30% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 8%; /* Black for active item */
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 220 20% 90%;
+    --sidebar-ring: 160 30% 45%;
 
     --chart-1: 222 70% 60%;
     --chart-2: 180 60% 50%;
@@ -49,29 +49,29 @@
     --card-foreground: 210 20% 95%;
     --popover: 222 40% 16%;
     --popover-foreground: 210 20% 95%;
-    --primary: 23 100% 50%; /* #CC4E00 */
+    --primary: 160 40% 60%;
     --primary-foreground: 210 40% 98%;
     --secondary: 222 40% 25%;
     --secondary-foreground: 210 20% 85%;
     --muted: 222 40% 22%;
     --muted-foreground: 210 15% 70%;
-    --accent: 23 100% 50%; /* #CC4E00 */
-    --accent-foreground: 210 40% 98%;
+    --accent: 150 30% 25%;
+    --accent-foreground: 150 20% 90%;
     --destructive: 0 60% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 222 40% 28%;
     --input: 222 40% 20%;
-    --ring: 23 100% 50%; /* #CC4E00 */
+    --ring: 160 40% 60%;
 
     /* Sidebar specific theme variables */
-    --sidebar-background: 222 40% 14%;
+    --sidebar-background: 222 30% 18%;
     --sidebar-foreground: 210 15% 90%;
-    --sidebar-primary: 23 100% 60%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 23 100% 50%;
-    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-primary: 160 40% 70%;
+    --sidebar-primary-foreground: 222 30% 10%;
+    --sidebar-accent: 210 20% 95%; /* White for active item */
+    --sidebar-accent-foreground: 222 40% 10%;
     --sidebar-border: 222 40% 25%;
-    --sidebar-ring: 23 100% 50%;
+    --sidebar-ring: 160 40% 60%;
 
     --chart-1: 222 70% 65%;
     --chart-2: 180 60% 55%;
@@ -87,10 +87,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* This is the new layer that will apply smooth transitions to all components */
 @layer components {
   .btn, .card, .input, .textarea, .select-trigger, .sheet-content, .dialog-content, .popover-content, .table, .tr, .td, .th, .badge, .alert, .avatar, .switch, .label {
       @apply transition-colors duration-500;
@@ -100,20 +101,6 @@
 
 @layer utilities {
   .architectural-bg {
-    /* New gradient background with the old pattern on top */
     background-color: hsl(var(--background));
-    background-image: 
-      radial-gradient(ellipse 80% 80% at 50% -20%, hsl(var(--primary) / 0.1), transparent),
-      linear-gradient(hsl(var(--foreground) / 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--foreground) / 0.04) 1px, transparent 1px);
-    background-size: 100% 100%, 30px 30px, 30px 30px;
-    background-position: center, -1px -1px, -1px -1px;
-  }
-
-  .dark .architectural-bg {
-    background-image: 
-      radial-gradient(ellipse 80% 80% at 50% -20%, hsl(var(--primary) / 0.15), transparent),
-      linear-gradient(hsl(var(--foreground) / 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--foreground) / 0.08) 1px, transparent 1px);
   }
 }
