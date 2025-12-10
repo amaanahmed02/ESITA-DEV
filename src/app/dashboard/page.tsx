@@ -1,40 +1,46 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
-import { Clock, CheckCircle, Activity as ActivityIcon } from 'lucide-react';
-import { mockProjects } from '@/data/mock';
+import { Clock, CheckCircle, Activity as ActivityIcon, Users, FolderKanban, ClipboardCheck, Home } from 'lucide-react';
+import { getHistoryItems, type HistoryItem } from '@/lib/history';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 interface ActivityCardProps {
   icon: React.ElementType;
   title: string;
-  status: 'Upcoming' | 'In Progress' | 'Completed' | 'Pending';
+  type: HistoryItem['type'];
+  href: string;
 }
 
-const statusMap = {
-    "Upcoming": { icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/10" },
-    "In Progress": { icon: ActivityIcon, color: "text-blue-500", bg: "bg-blue-500/10" },
-    "Pending": { icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/10" },
-    "Completed": { icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/10" },
-}
+const typeMap: Record<HistoryItem['type'], { icon: React.ElementType, color: string, bg: string }> = {
+    "Dashboard": { icon: Home, color: "text-blue-500", bg: "bg-blue-500/10" },
+    "Student List": { icon: Users, color: "text-green-500", bg: "bg-green-500/10" },
+    "Projects": { icon: FolderKanban, color: "text-purple-500", bg: "bg-purple-500/10" },
+    "Evaluation": { icon: ClipboardCheck, color: "text-yellow-500", bg: "bg-yellow-500/10" },
+};
 
-const ActivityCard: React.FC<ActivityCardProps> = ({ icon: Icon, title, status }) => {
-    const statusInfo = statusMap[status] || statusMap['Pending'];
+const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
+    const typeInfo = typeMap[type] || typeMap['Dashboard'];
+    const Icon = typeInfo.icon;
     return (
-        <Card className="hover:shadow-lg transition-shadow duration-200">
-            <CardContent className="p-6">
-                <div className="flex flex-col items-center text-center gap-4">
-                    <div className={`p-3 rounded-full ${statusInfo.bg}`}>
-                        <Icon className={`h-8 w-8 ${statusInfo.color}`} />
+        <Card className="hover:shadow-lg transition-shadow duration-200 h-full">
+             <Link href={href} className="block h-full">
+                <CardContent className="p-6 h-full">
+                    <div className="flex flex-col items-center text-center gap-4 h-full justify-center">
+                        <div className={`p-3 rounded-full ${typeInfo.bg}`}>
+                            <Icon className={`h-8 w-8 ${typeInfo.color}`} />
+                        </div>
+                        <h3 className="text-base font-semibold line-clamp-2 flex-grow-0">{title}</h3>
+                        <p className="text-sm text-muted-foreground">{type}</p>
                     </div>
-                    <h3 className="text-lg font-semibold">{title}</h3>
-                    <p className="text-sm text-muted-foreground">{status}</p>
-                </div>
-            </CardContent>
+                </CardContent>
+            </Link>
         </Card>
     );
 };
@@ -42,15 +48,15 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ icon: Icon, title, status }
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const [recentActivities, setRecentActivities] = useState<HistoryItem[]>([]);
+
+  useEffect(() => {
+    setRecentActivities(getHistoryItems());
+  }, []);
 
   if (!user) {
     return null; // Or a loading state, though layout handles redirect
   }
-  
-  const userProjects = mockProjects.filter(p => p.adminId === user.id);
-  const recentActivities = userProjects.flatMap(p => p.allActivities).slice(0, 4);
-  const activityStatuses: ('Completed' | 'In Progress' | 'Upcoming' | 'Pending')[] = ['Completed', 'Completed', 'In Progress', 'Upcoming'];
-
 
   return (
     <div className="space-y-8">
@@ -105,15 +111,23 @@ export default function DashboardPage() {
 
        <div>
           <h2 className="text-2xl font-bold text-foreground mb-4">Your recent activities</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                {recentActivities.map((activity, index) => {
-                    const status = activityStatuses[index % activityStatuses.length];
-                    const StatusIcon = statusMap[status].icon;
-                    return (
-                        <ActivityCard key={activity.id} icon={StatusIcon} title={activity.name} status={status} />
-                    );
-                })}
-          </div>
+           {recentActivities.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                    {recentActivities.map((activity, index) => {
+                        const typeInfo = typeMap[activity.type] || typeMap['Dashboard'];
+                        return (
+                            <ActivityCard key={`${activity.href}-${index}`} icon={typeInfo.icon} title={activity.title} type={activity.type} href={activity.href} />
+                        );
+                    })}
+              </div>
+           ) : (
+             <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
+              <ActivityIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+              <p className="mt-4 text-lg text-muted-foreground">
+                Your recent activities will appear here as you navigate the app.
+              </p>
+            </div>
+           )}
        </div>
 
     </div>
