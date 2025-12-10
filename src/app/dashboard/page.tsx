@@ -58,35 +58,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <h1 className="text-3xl font-bold">
-                Welcome back, {user.name}!
-            </h1>
-            <div className="flex items-center gap-4">
-                <Select defaultValue={user.academicYear}>
-                    <SelectTrigger className="w-auto min-w-[120px] bg-destructive border-destructive-foreground/50 text-destructive-foreground"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="2024-2025">2024-2025</SelectItem>
-                        <SelectItem value="2025-2026">2025-2026</SelectItem>
-                    </SelectContent>
-                </Select>
-                <Select defaultValue={user.semesterType}>
-                    <SelectTrigger className="w-auto min-w-[120px] bg-destructive border-destructive-foreground/50 text-destructive-foreground"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="Odd">Odd Sem</SelectItem>
-                        <SelectItem value="Even">Even Sem</SelectItem>
-                    </SelectContent>
-                </Select>
-                <Select defaultValue={user.semester}>
-                    <SelectTrigger className="w-auto min-w-[120px] bg-destructive border-destructive-foreground/50 text-destructive-foreground"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="5">Semester 5</SelectItem>
-                        <SelectItem value="6">Semester 6</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-        </div>
-      
       <Card className="shadow-lg bg-accent">
         <CardContent className="p-6 flex flex-col md:flex-row items-center gap-8">
             <div className="flex-1 space-y-2">
