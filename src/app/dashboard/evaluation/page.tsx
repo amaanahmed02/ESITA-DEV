@@ -227,11 +227,12 @@ export default function EvaluationPage() {
             </div>
              <div className="flex-shrink-0">
                  <Image 
-                    src="/placeholder_illustration.svg" 
+                    src="https://picsum.photos/seed/evaluation/200/160"
                     alt="Teacher evaluating student's work"
+                    data-ai-hint="evaluation assess"
                     width={200}
                     height={160}
-                    className="hidden md:block"
+                    className="hidden md:block rounded-md"
                  />
             </div>
           </div>

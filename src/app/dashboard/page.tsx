@@ -68,11 +68,12 @@ export default function DashboardPage() {
             </div>
             <div className="flex-shrink-0">
                 <Image 
-                    src="/placeholder_illustration.svg" 
+                    src="https://picsum.photos/seed/teacher/250/200" 
                     alt="Teacher with a whiteboard"
+                    data-ai-hint="teacher whiteboard"
                     width={250}
                     height={200}
-                    className="hidden md:block"
+                    className="hidden md:block rounded-md"
                 />
             </div>
         </CardContent>

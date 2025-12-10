@@ -171,11 +171,12 @@ export default function ProjectsPage() {
         <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center gap-8">
             <div className="flex-shrink-0">
                  <Image 
-                    src="/placeholder_illustration.svg" 
+                    src="https://picsum.photos/seed/project-management/200/160"
                     alt="Illustration showing people planning on a board"
+                    data-ai-hint="project management planning"
                     width={200}
                     height={160}
-                    className="hidden md:block"
+                    className="hidden md:block rounded-md"
                  />
             </div>
             <div className="flex-1 space-y-4">
