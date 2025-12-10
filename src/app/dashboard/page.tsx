@@ -57,8 +57,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="bg-destructive text-destructive-foreground rounded-lg p-6 md:p-8">
-      <div className="space-y-8">
+    <div className="bg-destructive text-destructive-foreground rounded-lg p-4 md:p-6">
+      <div className="space-y-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <h1 className="text-3xl font-bold">
                   Welcome back, {user.name}!
@@ -89,7 +89,7 @@ export default function DashboardPage() {
           </div>
         
         <Card className="shadow-lg bg-accent">
-          <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center gap-8">
+          <CardContent className="p-6 flex flex-col md:flex-row items-center gap-8">
               <div className="flex-1 space-y-2">
                   <h2 className="text-2xl font-bold text-accent-foreground">ESITA - Enhanced Studio Index for Tracking Assessments</h2>
                   <p className="text-accent-foreground/80 text-base">
