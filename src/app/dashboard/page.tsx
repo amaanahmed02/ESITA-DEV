@@ -68,7 +68,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex-shrink-0">
                  <Image 
-                    src="https://picsum.photos/seed/teacher/200/200"
+                    src="https://picsum.photos/seed/instructor/200/200"
                     alt="Instructor pointing at a whiteboard"
                     data-ai-hint="instructor presentation"
                     width={200}
