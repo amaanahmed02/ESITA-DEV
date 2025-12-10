@@ -25,6 +25,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id' | 'facultyId'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState('');
@@ -297,83 +298,109 @@ export default function StudentListPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-xl">
-        <CardHeader>
-          <CardTitle className="text-2xl font-headline flex items-center">
-            <Users className="mr-3 h-6 w-6 text-primary" /> Student List Management
-          </CardTitle>
-          <CardDescription>Manage your student records, import data, and view profiles.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
-            <div className="relative w-full sm:max-w-xs">
+        <div className="flex justify-end items-center gap-2">
+            <Select defaultValue={user.academicYear}>
+                <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="2024-2025">2024-2025</SelectItem>
+                    <SelectItem value="2025-2026">2025-2026</SelectItem>
+                </SelectContent>
+            </Select>
+            <Select defaultValue={user.semesterType}>
+                <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Odd">Odd Sem</SelectItem>
+                    <SelectItem value="Even">Even Sem</SelectItem>
+                </SelectContent>
+            </Select>
+            <Select defaultValue={user.semester}>
+                <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="5">Semester 5</SelectItem>
+                    <SelectItem value="6">Semester 6</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+
+      <Card className="shadow-xl bg-accent/50">
+        <CardContent className="p-6">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className='flex-1'>
+                <h2 className="text-2xl font-bold text-accent-foreground">Student List Management</h2>
+                <p className="text-accent-foreground/80">Manage your student records, import data, and view profiles.</p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto mt-4 md:mt-0">
+                <Button onClick={handleImportClick} variant="outline" className="w-full sm:w-auto bg-card">
+                  <Upload className="mr-2 h-4 w-4" /> Import
+                </Button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileSelect}
+                  accept=".csv,.xlsx"
+                  className="hidden"
+                />
+                <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:w-auto">
+                  <PlusCircle className="mr-2 h-4 w-4" /> Add Student
+                </Button>
+              </div>
+          </div>
+          <div className="relative w-full max-w-md mt-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 placeholder="Search by Roll No. or Name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 bg-card"
               />
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <Button onClick={handleImportClick} variant="outline" className="w-full sm:w-auto">
-                <Upload className="mr-2 h-4 w-4" /> Import
-              </Button>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileSelect}
-                accept=".csv,.xlsx"
-                className="hidden"
-              />
-              <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:w-auto">
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Student
-              </Button>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
-                  <TableHead>Roll No.</TableHead>
-                  <TableHead>Student Name</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredStudents.length > 0 ? (
-                  filteredStudents.map((student, index) => (
-                    <TableRow key={student.id}>
-                      <TableCell className="text-center">{index + 1}</TableCell>
-                      <TableCell>{student.rollNo}</TableCell>
-                      <TableCell className="font-medium">{student.name}</TableCell>
-                      <TableCell className="text-right space-x-1 sm:space-x-2">
-                        <Button variant="ghost" size="icon" asChild title="View Profile">
-                           <Link href={`/dashboard/students/${student.id}`}>
-                            <ExternalLink className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                         <Button variant="ghost" size="icon" title="Edit Student" onClick={() => setStudentToEdit(student)}>
-                            <Edit3 className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => setStudentToRemove(student)} title="Remove Student">
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardContent className="p-0">
+            <div className="overflow-x-auto rounded-md">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
+                    <TableHead>Roll No.</TableHead>
+                    <TableHead>Student Name</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredStudents.length > 0 ? (
+                    filteredStudents.map((student, index) => (
+                      <TableRow key={student.id}>
+                        <TableCell className="text-center">{index + 1}</TableCell>
+                        <TableCell>{student.rollNo}</TableCell>
+                        <TableCell className="font-medium">{student.name}</TableCell>
+                        <TableCell className="text-right space-x-1 sm:space-x-2">
+                          <Button variant="ghost" size="icon" asChild title="View Profile">
+                             <Link href={`/dashboard/students/${student.id}`}>
+                              <ExternalLink className="h-4 w-4" />
+                            </Link>
+                          </Button>
+                           <Button variant="ghost" size="icon" title="Edit Student" onClick={() => setStudentToEdit(student)}>
+                              <Edit3 className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => setStudentToRemove(student)} title="Remove Student">
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center h-24">
+                        No students found.
                       </TableCell>
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={4} className="text-center h-24">
-                      No students found.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
         </CardContent>
       </Card>
 
@@ -406,4 +433,5 @@ export default function StudentListPage() {
       )}
     </div>
   );
-}
+
+    
