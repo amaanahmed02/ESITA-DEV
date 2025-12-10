@@ -68,7 +68,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex-shrink-0">
                  <Image 
-                    src="/images/dashboard.png"
+                    src="/images/Dashboard.png"
                     alt="Dashboard preview image"
                     data-ai-hint="dashboard preview"
                     width={200}
