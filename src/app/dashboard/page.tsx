@@ -6,23 +6,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuth } from "@/contexts/AuthContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
-import { Clock, CheckCircle, Activity as ActivityIcon, Users, FolderKanban, ClipboardCheck, Home } from 'lucide-react';
+import { Activity as ActivityIcon, Folder, Users, BadgeCheck, CircleUser } from 'lucide-react';
 import { getHistoryItems, type HistoryItem } from '@/lib/history';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 
 interface ActivityCardProps {
-  icon: React.ElementType;
   title: string;
   type: HistoryItem['type'];
   href: string;
 }
 
 const typeMap: Record<HistoryItem['type'], { icon: React.ElementType, color: string, bg: string }> = {
-    "Dashboard": { icon: Home, color: "text-blue-500", bg: "bg-blue-500/10" },
+    "Dashboard": { icon: CircleUser, color: "text-blue-500", bg: "bg-blue-500/10" },
     "Student List": { icon: Users, color: "text-green-500", bg: "bg-green-500/10" },
-    "Projects": { icon: FolderKanban, color: "text-purple-500", bg: "bg-purple-500/10" },
-    "Evaluation": { icon: ClipboardCheck, color: "text-yellow-500", bg: "bg-yellow-500/10" },
+    "Projects": { icon: Folder, color: "text-purple-500", bg: "bg-purple-500/10" },
+    "Evaluation": { icon: BadgeCheck, color: "text-yellow-500", bg: "bg-yellow-500/10" },
 };
 
 const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
@@ -113,12 +111,9 @@ export default function DashboardPage() {
           <h2 className="text-2xl font-bold text-foreground mb-4">Your recent activities</h2>
            {recentActivities.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                    {recentActivities.map((activity, index) => {
-                        const typeInfo = typeMap[activity.type] || typeMap['Dashboard'];
-                        return (
-                            <ActivityCard key={`${activity.href}-${index}`} icon={typeInfo.icon} title={activity.title} type={activity.type} href={activity.href} />
-                        );
-                    })}
+                    {recentActivities.map((activity, index) => (
+                      <ActivityCard key={`${activity.href}-${index}`} title={activity.title} type={activity.type} href={activity.href} />
+                    ))}
               </div>
            ) : (
              <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">

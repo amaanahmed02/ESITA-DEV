@@ -7,14 +7,14 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Home, Users, FolderKanban, ClipboardCheck, LogOut, CircleUser } from 'lucide-react';
+import { Folder, ClipboardList, BadgeCheck, LogOut, CircleUser } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 const navItems = [
-  { title: 'Dashboard', href: '/dashboard', icon: Home },
-  { title: 'Student List', href: '/dashboard/students', icon: Users },
-  { title: 'Projects', href: '/dashboard/projects', icon: FolderKanban },
-  { title: 'Evaluation', href: '/dashboard/evaluation', icon: ClipboardCheck },
+  { title: 'Dashboard', href: '/dashboard', icon: CircleUser },
+  { title: 'Student List', href: '/dashboard/students', icon: ClipboardList },
+  { title: 'Projects', href: '/dashboard/projects', icon: Folder },
+  { title: 'Evaluation', href: '/dashboard/evaluation', icon: BadgeCheck },
 ];
 
 export default function AppSidebar() {

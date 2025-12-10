@@ -19,10 +19,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
-  Home,
-  Users,
-  FolderKanban,
-  ClipboardCheck,
+  Folder,
+  ClipboardList,
+  BadgeCheck,
   Menu as MenuIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -33,31 +32,33 @@ const navItems = [
   {
     title: 'Dashboard',
     href: '/dashboard',
-    icon: Home,
+    icon: CircleUser,
     keywords: ['dashboard'],
   },
   {
     title: 'Student List',
     href: '/dashboard/students',
-    icon: Users,
+    icon: ClipboardList,
     keywords: ['student'],
   },
   {
     title: 'Projects',
     href: '/dashboard/projects',
-    icon: FolderKanban,
+    icon: Folder,
     keywords: ['project'],
   },
   {
     title: 'Evaluation',
     href: '/dashboard/evaluation',
-    icon: ClipboardCheck,
+    icon: BadgeCheck,
     keywords: ['evaluation', 'report'],
   },
 ];
 
 const getPageTitle = (pathname: string): string | null => {
   const parts = pathname.split('/').filter(Boolean); // e.g., ['dashboard', 'projects', 'p16...', 'activities', 'a16...', 'rubric']
+
+  if (pathname === '/dashboard') return null;
 
   // Handle base-level pages first
   const mainNavItem = navItems.find(item => item.href === pathname);
@@ -133,14 +134,12 @@ export default function DashboardLayout({
   }, [user, isLoading, router]);
   
   useEffect(() => {
-    // *** STRICTLY DO NOT ADD THE MAIN DASHBOARD PAGE TO THE HISTORY ***
     if (pathname === '/dashboard') {
         return;
     }
       
     const title = getPageTitle(pathname);
-    // Find the associated nav item type by checking which parent route it belongs to
-    const navItem = navItems.find((item) => pathname.startsWith(item.href) && item.href !== '/dashboard') || navItems[0];
+    const navItem = navItems.find((item) => pathname.startsWith(item.href) && item.href !== '/dashboard') || navItems.find(item => item.title === 'Projects');
     
     if (title && navItem) {
         addHistoryItem({
