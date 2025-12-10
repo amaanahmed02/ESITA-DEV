@@ -62,23 +62,23 @@ export default function DashboardPage() {
             <h1 className="text-3xl font-bold text-foreground">
                 Welcome back, {user.name}!
             </h1>
-            <div className="flex items-center gap-4 bg-accent/20 p-2 rounded-lg">
+            <div className="flex items-center gap-4">
                 <Select defaultValue={user.academicYear}>
-                    <SelectTrigger className="w-auto min-w-[120px] bg-transparent border-accent focus:ring-primary/50"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                         <SelectItem value="2024-2025">2024-2025</SelectItem>
                         <SelectItem value="2025-2026">2025-2026</SelectItem>
                     </SelectContent>
                 </Select>
                  <Select defaultValue={user.semesterType}>
-                    <SelectTrigger className="w-auto min-w-[120px] bg-transparent border-accent focus:ring-primary/50"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                         <SelectItem value="Odd">Odd Sem</SelectItem>
                         <SelectItem value="Even">Even Sem</SelectItem>
                     </SelectContent>
                 </Select>
                  <Select defaultValue={user.semester}>
-                    <SelectTrigger className="w-auto min-w-[120px] bg-transparent border-accent focus:ring-primary/50"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-auto min-w-[120px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                         <SelectItem value="5">Semester 5</SelectItem>
                         <SelectItem value="6">Semester 6</SelectItem>
