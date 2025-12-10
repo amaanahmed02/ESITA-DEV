@@ -299,35 +299,35 @@ export default function StudentListPage() {
     <div className="space-y-6">
       <Card className="shadow-xl bg-accent/50">
         <CardContent className="p-8">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className='flex-1'>
+            <div className='flex-1 mb-4'>
                 <h2 className="text-2xl font-bold text-accent-foreground">Student List Management</h2>
                 <p className="text-accent-foreground/80">Manage your student records, import data, and view profiles.</p>
             </div>
-             <div className="flex gap-2 w-full sm:w-auto">
-                <Button onClick={handleImportClick} variant="outline" size="sm" className="w-full sm:w-auto bg-card flex-1">
-                  <Upload className="mr-2 h-4 w-4" /> Import
-                </Button>
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileSelect}
-                  accept=".csv,.xlsx"
-                  className="hidden"
-                />
-                <Button onClick={() => setIsAddStudentDialogOpen(true)} size="sm" className="w-full sm:w-auto flex-1" style={{ backgroundColor: '#ff751f', color: 'white' }}>
-                  <PlusCircle className="mr-2 h-4 w-4" /> Add Student
-                </Button>
-              </div>
-          </div>
-          <div className="relative w-full max-w-lg mt-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                placeholder="Search by Roll No. or Name..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-card"
-              />
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+                <div className="relative w-full sm:max-w-lg">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by Roll No. or Name..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10 bg-card"
+                    />
+                </div>
+                 <div className="flex gap-2 w-full sm:w-auto">
+                    <Button onClick={handleImportClick} variant="outline" size="sm" className="w-full sm:w-auto bg-card flex-1">
+                        <Upload className="mr-2 h-4 w-4" /> Import
+                    </Button>
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileSelect}
+                        accept=".csv,.xlsx"
+                        className="hidden"
+                    />
+                    <Button onClick={() => setIsAddStudentDialogOpen(true)} size="sm" className="w-full sm:w-auto flex-1" style={{ backgroundColor: '#ff751f', color: 'white' }}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Student
+                    </Button>
+                </div>
             </div>
         </CardContent>
       </Card>
@@ -410,6 +410,7 @@ export default function StudentListPage() {
   );
 
     
+
 
 
 
