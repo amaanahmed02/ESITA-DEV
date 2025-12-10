@@ -66,16 +66,6 @@ export default function DashboardPage() {
                     This platform streamlines continuous evaluation in undergraduate architecture design studios by providing a structured, transparent, and rubric-based assessment system. It enables instructors to manage projects, track student progress, and conduct fair, consistent evaluations across all studio activities.
                 </p>
             </div>
-            <div className="flex-shrink-0">
-                <Image 
-                    src="https://picsum.photos/seed/ocean/250/200" 
-                    alt="Misty ocean scene"
-                    data-ai-hint="misty ocean"
-                    width={250}
-                    height={200}
-                    className="hidden md:block rounded-md"
-                />
-            </div>
         </CardContent>
       </Card>
 
