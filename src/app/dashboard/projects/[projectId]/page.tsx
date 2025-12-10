@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -19,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface AddActivityFormProps {
   projectId: string;
-  onAddActivity: (activity: Omit<Activity, 'id' | 'criteria'>, criteria?: Omit<Criteria, 'id' | 'levelDescriptions' | 'subText'>[]) => void;
+  onAddActivity: (activity: Omit<Activity, 'id' | 'criteria' | 'templateName'>) => void;
   open: boolean;
   setOpen: (open: boolean) => void;
 }
@@ -132,7 +131,6 @@ export default function ProjectDetailPage() {
 
   const [project, setProject] = useState<Project | null>(null);
   
-  // This effect will re-fetch and re-render when the underlying mock data changes
   useEffect(() => {
     const foundProject = getProjectById(projectId);
     setProject(foundProject ? JSON.parse(JSON.stringify(foundProject)) : null);
@@ -143,7 +141,7 @@ export default function ProjectDetailPage() {
   const [activityToRemove, setActivityToRemove] = useState<Activity | null>(null);
   const [activityToEdit, setActivityToEdit] = useState<Activity | null>(null);
 
-  const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria'>) => {
+  const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria' | 'templateName'>) => {
     if (!project) return;
     const newActivity: Activity = {
       id: `a${Date.now()}`,
@@ -163,7 +161,7 @@ export default function ProjectDetailPage() {
     const updatedActivity = { ...activityToUpdate, ...updatedData };
     
     updateProjectActivity(projectId, updatedActivity, 'update');
-    setProject(JSON.parse(JSON.stringify(getProjectById(projectId)))); // Re-fetch and re-render
+    setProject(JSON.parse(JSON.stringify(getProjectById(projectId))));
     toast({ title: "Success", description: "Activity updated successfully." });
     setActivityToEdit(null);
   };
@@ -175,7 +173,7 @@ export default function ProjectDetailPage() {
     if (!activityToRemove) return;
 
     updateProjectActivity(projectId, activityToRemove, 'remove');
-    setProject(JSON.parse(JSON.stringify(getProjectById(projectId)))); // Re-fetch and re-render
+    setProject(JSON.parse(JSON.stringify(getProjectById(projectId))));
     setActivityToRemove(null);
     toast({ title: "Success", description: "Activity removed." });
   };
@@ -183,22 +181,19 @@ export default function ProjectDetailPage() {
   const handleUseTemplate = (template: typeof predefinedActivityTemplates[number]) => {
      if (!project) return;
      
-     // Find the original project from the main mock data source to check for the activity
      const originalProject = mockProjects.find(p => p.id === projectId);
      const activityId = `${projectId}-activity-${template.name.replace(/\s+/g, '-')}`;
      const existingActivity = originalProject?.allActivities.find(a => a.id === activityId);
 
      if(existingActivity) {
-        // Restore the activity instead of creating a new one
         updateProjectActivity(projectId, existingActivity, 'restore');
      } else {
-        // This case should ideally not happen if addMockProject creates all activities
         const newActivity: Activity = {
             id: activityId,
             name: template.name,
             description: template.description,
             templateName: template.name,
-            criteria: template.criteria ? template.criteria.map((c, i) => ({ ...c, id: `c-${Date.now()}-${i}`, levelDescriptions: {} })) : [],
+            criteria: template.criteria ? template.criteria.map((c, i) => ({ ...c, id: `c-${Date.now()}-${i}`, levelDescriptions: c.levelDescriptions || {} })) : [],
         };
         updateProjectActivity(projectId, newActivity, 'add');
      }
@@ -220,7 +215,7 @@ export default function ProjectDetailPage() {
         };
       });
     }
-    return project.activities; // For admin/faculty, return activities as is
+    return project.activities;
   }, [project, role, user]);
 
   const usedTemplateNames = useMemo(() => {
@@ -240,10 +235,10 @@ export default function ProjectDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-xl">
+      <Card className="shadow-lg bg-accent/80">
         <CardHeader>
-          <CardTitle className="text-3xl font-headline text-primary">{project.title}</CardTitle>
-          <CardDescription className="text-md whitespace-pre-wrap line-clamp-3">{project.description}</CardDescription>
+          <CardTitle className="text-2xl font-bold text-accent-foreground">{project.title}</CardTitle>
+          <CardDescription className="text-sm text-accent-foreground/90">{project.description}</CardDescription>
         </CardHeader>
       </Card>
 
@@ -254,28 +249,26 @@ export default function ProjectDetailPage() {
             <CardDescription>Manage or view activities for this project.</CardDescription>
           </div>
           {(role === 'Admin' || role === 'Faculty') && (
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <Button onClick={() => setIsAddActivityDialogOpen(true)} className="w-full sm:w-auto">
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Activity
-              </Button>
-            </div>
+            <Button onClick={() => setIsAddActivityDialogOpen(true)} className="w-full sm:w-auto">
+                <PlusCircle /> Add Activity
+            </Button>
           )}
         </CardHeader>
         <CardContent>
           {(role === 'Admin' || role === 'Faculty') && (
-            <Card className="mb-6 p-4 bg-muted/30">
+            <Card className="mb-6 p-4 bg-muted/30 border border-dashed">
               <h3 className="text-sm font-medium mb-2">Use Activity Template</h3>
-              <p className="text-xs text-muted-foreground mb-2">Click a template to add it as a new activity with a pre-defined rubric.</p>
+              <p className="text-xs text-muted-foreground mb-3">Click a template to add it as a new activity with a pre-defined rubric.</p>
               <div className="flex flex-wrap gap-2">
                 {predefinedActivityTemplates
                     .filter(template => !usedTemplateNames.has(template.name))
                     .map(template => (
-                    <Button key={template.name} variant="secondary" size="sm" onClick={() => handleUseTemplate(template)}>
+                    <Button key={template.name} variant="outline" size="sm" onClick={() => handleUseTemplate(template)}>
                        {template.name}
                     </Button>
                 ))}
                 {predefinedActivityTemplates.filter(template => !usedTemplateNames.has(template.name)).length === 0 && (
-                    <p className="text-xs text-muted-foreground">All available templates have been used for this project.</p>
+                    <p className="text-xs text-muted-foreground italic">All available templates have been used for this project.</p>
                 )}
               </div>
             </Card>
@@ -289,7 +282,7 @@ export default function ProjectDetailPage() {
                     <div className="flex justify-between items-start">
                       <div>
                         <CardTitle className="text-xl">
-                          {(role === 'Admin' || role === 'Faculty') && `${index + 1}. `}
+                          {`${index + 1}. `}
                           {activity.name}
                         </CardTitle>
                         <CardDescription className="mt-1 text-sm whitespace-pre-wrap line-clamp-3">{activity.description}</CardDescription>
@@ -303,22 +296,22 @@ export default function ProjectDetailPage() {
                     </div>
                   </CardHeader>
                   {(role === 'Admin' || role === 'Faculty') && (
-                    <CardFooter className="flex flex-wrap justify-end gap-2">
+                    <CardFooter className="flex flex-wrap justify-end gap-2 bg-muted/50 py-3 px-4 border-t">
                       <Button variant="outline" size="sm" asChild>
                         <Link href={`/dashboard/projects/${projectId}/activities/${activity.id}/evaluation`}>
-                          <BookOpen className="mr-2 h-4 w-4" /> View Rubric
+                          <BookOpen /> View Rubric
                         </Link>
                       </Button>
                       <Button variant="default" size="sm" asChild>
                         <Link href={`/dashboard/projects/${projectId}/activities/${activity.id}/rubric`}>
-                          <Edit3 className="mr-2 h-4 w-4" /> Manage Rubric
+                          <Edit3 /> Manage Rubric
                         </Link>
                       </Button>
                        <Button variant="outline" size="sm" onClick={() => setActivityToEdit(activity)}>
-                        <Edit3 className="mr-2 h-4 w-4" /> Edit Activity
+                        <Edit3 /> Edit Activity
                       </Button>
                       <Button variant="destructive" size="sm" onClick={() => setActivityToRemove(activity)}>
-                        <Trash2 className="mr-2 h-4 w-4" /> Remove
+                        <Trash2 /> Remove
                       </Button>
                     </CardFooter>
                   )}
@@ -326,7 +319,7 @@ export default function ProjectDetailPage() {
                      <CardFooter className="flex justify-end">
                         <Button variant="outline" size="sm" asChild>
                           <Link href={`/dashboard/students/${user.id}?activityId=${activity.id}`}>
-                            <Eye className="mr-2 h-4 w-4" /> View Details & Feedback
+                            <Eye /> View Details & Feedback
                           </Link>
                         </Button>
                      </CardFooter>
@@ -335,9 +328,11 @@ export default function ProjectDetailPage() {
               ))}
             </div>
           ) : (
-            <p className="text-center text-muted-foreground py-8">
-              {role === 'Admin' || role === 'Faculty' ? 'No activities added to this project yet. Click "Add Activity" to begin.' : 'No activities available for this project yet.'}
-            </p>
+            <div className="text-center text-muted-foreground py-8 rounded-lg border-2 border-dashed border-muted">
+              <p>
+                {role === 'Admin' || role === 'Faculty' ? 'No activities added to this project yet. Click "Add Activity" or use a template to begin.' : 'No activities available for this project yet.'}
+              </p>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -363,7 +358,7 @@ export default function ProjectDetailPage() {
             <DialogHeader>
               <DialogTitle>Confirm Removal</DialogTitle>
               <DialogDescription>
-                Are you sure you want to remove the activity "{activityToRemove.name}"? This action cannot be undone.
+                Are you sure you want to remove the activity "{activityToRemove.name}"? This will hide it from the project, but you can restore it later.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

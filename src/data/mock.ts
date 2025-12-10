@@ -1,5 +1,3 @@
-
-
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria } from '@/types';
 import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric } from '@/types';
 
@@ -72,9 +70,7 @@ export const removeMockStudent = (studentId: string, facultyId: string) => {
   }
 };
 
-export let mockProjects: Project[] = [
-  // Initial project is now added via addMockProject to ensure consistency
-];
+export let mockProjects: Project[] = [];
 
 export let mockActivityStatuses: ActivityStatus[] = [];
 
@@ -85,7 +81,6 @@ export let mockStudentEvaluations: StudentEvaluation[] = [];
 export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities'>, adminId: string) => {
     const projectId = `p${Date.now()}`;
     
-    // Create a comprehensive list of all possible templated activities for this project
     const allActivities: Activity[] = predefinedActivityTemplates.map(template => ({
       id: `${projectId}-activity-${template.name.replace(/\s+/g, '-')}`, // Stable ID
       name: template.name,
@@ -93,7 +88,7 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
       templateName: template.name,
       criteria: (template.criteria || []).map(crit => ({
           ...crit,
-          id: `c-${projectId}-${template.name.replace(/\s+/g, '-')}-${Math.random()}`, // Criteria IDs can be dynamic
+          id: `c-${projectId}-${template.name.replace(/\s+/g, '-')}-${Math.random()}`,
           levelDescriptions: crit.levelDescriptions || {}
       })),
     }));
@@ -102,8 +97,8 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
       id: projectId,
       ...newProjectData,
       adminId: adminId,
-      activities: allActivities, // Start with all activities visible
-      allActivities: allActivities, // Store a master list
+      activities: [], // Start with no active activities
+      allActivities: allActivities,
     };
 
     mockProjects.unshift(newProject);
@@ -116,11 +111,8 @@ export const removeMockProject = (projectId: string, adminId: string) => {
     }
 };
 
-// Initialize with a default project for a default admin if none exist.
 const defaultAdminId = 'user-admin-001';
-const hasDefaultProject = mockProjects.some(p => p.adminId === defaultAdminId);
-
-if (!hasDefaultProject) {
+if (!mockProjects.some(p => p.adminId === defaultAdminId)) {
     addMockProject({
         title: 'SUSTAINABLE RESORT RETREAT',
         description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
@@ -128,7 +120,6 @@ if (!hasDefaultProject) {
 }
 
 
-// This function is now the single source of truth for modifying activities.
 export const updateProjectActivity = (projectId: string, activityToUpdate: Activity, action: 'add' | 'update' | 'remove' | 'restore') => {
   const projectIndex = mockProjects.findIndex(p => p.id === projectId);
   if (projectIndex === -1) {
@@ -139,10 +130,11 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
   const project = mockProjects[projectIndex];
   
   if (action === 'add') {
-    // For non-templated activities
+    if (!project.allActivities.some(a => a.id === activityToUpdate.id)) {
+        project.allActivities.push(activityToUpdate);
+    }
     if (!project.activities.some(a => a.id === activityToUpdate.id)) {
         project.activities.push(activityToUpdate);
-        project.allActivities.push(activityToUpdate); // Also add to master list
     }
   } else if (action === 'update') {
     const activityIndex = project.activities.findIndex(a => a.id === activityToUpdate.id);
@@ -152,15 +144,17 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
       project.activities[activityIndex] = activityToUpdate;
     }
     if (allActivityIndex > -1) {
-      project.allActivities[allActivityIndex] = activityToUpdate; // Update master list too
+      project.allActivities[allActivityIndex] = activityToUpdate;
     }
   } else if (action === 'remove') {
-    // We no longer delete from allActivities, just from the active list
     project.activities = project.activities.filter(a => a.id !== activityToUpdate.id);
   } else if (action === 'restore') {
-     // Add back to the active list if it's not already there
     if (!project.activities.some(a => a.id === activityToUpdate.id)) {
+        // To maintain order, find where it should be inserted
+        const allActivitiesIds = project.allActivities.map(a => a.id);
+        const originalIndex = allActivitiesIds.indexOf(activityToUpdate.id);
         project.activities.push(activityToUpdate);
+        project.activities.sort((a,b) => allActivitiesIds.indexOf(a.id) - allActivitiesIds.indexOf(b.id));
     }
   }
 };
@@ -171,7 +165,6 @@ export const getProjectById = (projectId: string): Project | undefined => mockPr
 
 export const getActivityById = (activityId: string): Activity | undefined => {
     for (const project of mockProjects) {
-        // Check the master list `allActivities` to ensure we can find it even if removed from the active list
         const activity = project.allActivities.find(a => a.id === activityId);
         if (activity) return activity;
     }
@@ -202,7 +195,6 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         mockStudentEvaluations.push(newEvaluation);
     }
     
-    // Also update student status
     const statusIndex = mockActivityStatuses.findIndex(
         s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
     );
