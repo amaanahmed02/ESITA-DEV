@@ -1,49 +1,36 @@
 <svg width="250" height="200" viewBox="0 0 250 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_105_2)">
-<rect width="250" height="200" rx="12" fill="hsl(var(--accent))"/>
-<g filter="url(#filter0_d_105_2)">
-<path d="M73.5 174V53C73.5 52.4477 73.9477 52 74.5 52H175.5C176.052 52 176.5 52.4477 176.5 53V174H73.5Z" fill="white"/>
-<path d="M74.5 52.5H175.5V53.5H74.5V52.5Z" fill="#D1D5DB"/>
-<path d="M74 53C74 52.4477 74.4477 52 75 52H175C175.552 52 176 52.4477 176 53V174H74V53Z" stroke="#E5E7EB" stroke-width="2"/>
+<rect width="250" height="200" rx="12" fill="#EBF4F4"/>
+<g opacity="0.3">
+<rect x="30" y="40" width="190" height="120" rx="8" fill="#B2D8D8"/>
+<rect x="45" y="55" width="160" height="10" rx="5" fill="#F0F7F7"/>
+<rect x="45" y="75" width="120" height="8" rx="4" fill="#F0F7F7"/>
+<rect x="45" y="93" width="140" height="8" rx="4" fill="#F0F7F7"/>
+<rect x="45" y="111" width="100" height="8" rx="4" fill="#F0F7F7"/>
+<path d="M50 140L80 120L110 145L140 130L170 150L200 135" stroke="#F0F7F7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g filter="url(#filter1_d_105_2)">
-<path d="M125 181L122.515 177H127.485L125 181Z" fill="#9CA3AF"/>
-<path d="M125 58L125 177" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/>
+<g filter="url(#filter0_d_901_2)">
+<rect x="18" y="28" width="214" height="144" rx="8" fill="white"/>
 </g>
-<path d="M89 72H149" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
-<path d="M89 82H161" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
-<path d="M89 92H132" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
-<path d="M89 108H161" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
-<path d="M89 118H142" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
-<path d="M89 134H155" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
-<path d="M89 144H125" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
-<g filter="url(#filter2_d_105_2)">
-<path d="M152 121C152 119.895 152.895 119 154 119H172C173.105 119 174 119.895 174 121V151C174 152.105 173.105 153 172 153H154C152.895 153 152 152.105 152 151V121Z" fill="#F3F4F6"/>
-<path d="M152 121C152 119.895 152.895 119 154 119H172C173.105 119 174 119.895 174 121V151C174 152.105 173.105 153 172 153H154C152.895 153 152 152.105 152 151V121Z" stroke="#E5E7EB" stroke-width="2"/>
-</g>
-<rect x="157" y="125" width="12" height="2" rx="1" fill="#D1D5DB"/>
-<rect x="157" y="131" width="12" height="2" rx="1" fill="#D1D5DB"/>
-<rect x="157" y="137" width="8" height="2" rx="1" fill="#D1D5DB"/>
-<rect x="157" y="143" width="12" height="2" rx="1" fill="#D1D5DB"/>
-<g filter="url(#filter3_d_105_2)">
-<path d="M49 145.235C53.3333 140.902 57.8 141.235 60 142.235L71 113.235L87.5 125.735L103 82.2353L120.5 102.235L138.5 45.2353L159.5 88.2353L181.5 61.2353L191.5 141.235C193.3 140.835 197.833 139.569 201 145.235" stroke="#4B5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</g>
+<rect x="18" y="28" width="214" height="40" rx="0" fill="#F8FAFC" style="mix-blend-mode:luminosity"/>
+<path d="M18 36C18 31.5817 21.5817 28 26 28H224C228.418 28 232 31.5817 232 36V68H18V36Z" fill="#F1F5F9"/>
+<circle cx="34" cy="48" r="6" fill="#E2E8F0"/>
+<rect x="48" y="44" width="80" height="8" rx="4" fill="#E2E8F0"/>
+<path d="M38 88H138" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+<path d="M38 104H178" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+<path d="M38 120H158" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+<path d="M38 136H118" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+<rect x="156" y="80" width="56" height="56" rx="8" fill="#A7D7D7"/>
+<path d="M168 112L178 98L188 108" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 <defs>
-<filter id="filter0_d_105_2" x="69.5" y="52" width="111" height="126" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_d_901_2" x="10" y="24" width="230" height="160" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="4"/>
-<feGaussianBlur stdDeviation="2"/>
+<feGaussianBlur stdDeviation="4"/>
 <feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_105_2"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_105_2" result="shape"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0627451 0 0 0 0 0.0941176 0 0 0 0 0.156863 0 0 0 0.05 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_901_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_901_2" result="shape"/>
 </filter>
-<filter id="filter1_d_105_2" x="119" y="58" width="12" height="129" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="2"/>
-<feGaussianBlur stdDeviation="2"/>
-<feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+</defs>
+</svg>
