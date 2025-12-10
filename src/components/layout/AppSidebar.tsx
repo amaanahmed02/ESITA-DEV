@@ -42,7 +42,7 @@ export default function AppSidebar() {
                 className={cn(
                   "w-full justify-start h-11 text-base px-4",
                   isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent/90'
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground' // No hover change for active item
                     : 'hover:bg-sidebar-accent/10'
                 )}
                 asChild
