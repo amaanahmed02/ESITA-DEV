@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from '@/com
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Home, Users, FolderKanban, ClipboardCheck, Menu as MenuIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const navItems = [
   { title: 'Dashboard', href: '/dashboard', icon: Home },
