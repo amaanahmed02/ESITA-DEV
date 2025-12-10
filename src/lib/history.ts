@@ -8,7 +8,7 @@ export type HistoryItem = {
     timestamp: number;
 }
 
-const HISTORY_KEY = 'recent-activity-history';
+const HISTORY_KEY = 'recent-activity-history-v2';
 const MAX_HISTORY_ITEMS = 4;
 
 export const getHistoryItems = (): HistoryItem[] => {
