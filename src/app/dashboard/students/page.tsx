@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
@@ -299,7 +298,7 @@ export default function StudentListPage() {
   return (
     <div className="space-y-6">
       <Card className="shadow-xl bg-accent/50">
-        <CardContent className="p-6">
+        <CardContent className="p-8">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className='flex-1'>
                 <h2 className="text-2xl font-bold text-accent-foreground">Student List Management</h2>
@@ -411,5 +410,6 @@ export default function StudentListPage() {
   );
 
     
+
 
 
