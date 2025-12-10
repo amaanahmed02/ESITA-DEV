@@ -16,6 +16,7 @@ import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import Image from 'next/image';
+import { Label } from '@/components/ui/label';
 
 export default function EvaluationPage() {
   const router = useRouter();
@@ -324,3 +325,5 @@ export default function EvaluationPage() {
     </div>
   );
 }
+
+    
