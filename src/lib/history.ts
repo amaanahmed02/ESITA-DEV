@@ -33,7 +33,7 @@ export const addHistoryItem = (newItem: Omit<HistoryItem, 'timestamp'>) => {
 
     const currentHistory = getHistoryItems();
     
-    // Remove any existing item with the same href to avoid duplicates
+    // Remove any existing item with the same href to avoid duplicates and ensure the new one is on top
     const filteredHistory = currentHistory.filter(item => item.href !== newItem.href);
 
     const newHistory: HistoryItem[] = [
