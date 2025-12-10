@@ -58,7 +58,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-lg bg-accent">
+      <Card className="shadow-lg bg-accent/50 border-0">
         <CardContent className="p-6 flex flex-col md:flex-row items-center gap-8">
             <div className="flex-1 space-y-2">
                 <h2 className="text-2xl font-bold text-accent-foreground">ESITA - Enhanced Studio Index for Tracking Assessments</h2>
@@ -87,9 +87,9 @@ export default function DashboardPage() {
                     ))}
               </div>
           ) : (
-            <div className="text-center py-10 rounded-lg border-2 border-dashed border-destructive-foreground/30">
-              <ActivityIcon className="mx-auto h-12 w-12 text-destructive-foreground/70" />
-              <p className="mt-4 text-lg text-destructive-foreground/90">
+            <div className="text-center py-10 rounded-lg border-2 border-dashed border-border">
+              <ActivityIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+              <p className="mt-4 text-lg text-muted-foreground">
                 Your recent activities will appear here as you navigate the app.
               </p>
             </div>
