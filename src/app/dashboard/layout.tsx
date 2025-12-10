@@ -59,42 +59,50 @@ const navItems = [
 const getPageTitle = (pathname: string): string | null => {
   const parts = pathname.split('/').filter(Boolean);
 
-  // Handle specific dynamic routes first
-  if (pathname.includes('/evaluation/') && parts.length > 2 && !pathname.endsWith('/evaluation')) {
-    if (parts.length > 3) {
-      const activityId = parts[parts.length - 2];
-      const studentId = parts[parts.length - 1];
-      const activity = getActivityById(activityId);
-      const student = getStudentById(studentId);
-      if (activity && student) {
-        return `Evaluating ${student.name} for ${activity.name}`;
-      }
+  // Dynamic route for evaluating a specific student for a specific activity
+  if (parts[1] === 'evaluation' && parts.length === 4) {
+    const activityId = parts[2];
+    const studentId = parts[3];
+    const activity = getActivityById(activityId);
+    const student = getStudentById(studentId);
+    if (activity && student) {
+      return `Evaluating ${student.name} for ${activity.name}`;
     }
-    return 'Student Evaluation';
   }
-  
-  if (pathname.includes('/projects/') && parts.length > 3 && pathname.includes('/rubric')) {
-    const activityId = parts[parts.length - 2]; // activityId is before 'rubric'
+
+  // Dynamic route for managing an activity's rubric
+  if (parts[1] === 'projects' && parts[3] === 'activities' && parts[5] === 'rubric') {
+    const activityId = parts[4];
     const activity = getActivityById(activityId);
     return activity ? `Manage Rubric: ${activity.name}` : 'Manage Rubric';
   }
 
-  if (pathname.includes('/projects/') && parts.length > 2 && !pathname.endsWith('/projects')) {
-    const projectId = parts[parts.length - 1];
+  // Dynamic route for viewing an activity's rubric/evaluation page
+  if (parts[1] === 'projects' && parts[3] === 'activities' && parts[5] === 'evaluation') {
+    const activityId = parts[4];
+    const activity = getActivityById(activityId);
+    return activity ? `View Rubric: ${activity.name}` : 'View Rubric';
+  }
+
+  // Dynamic route for a specific project
+  if (parts[1] === 'projects' && parts.length === 3) {
+    const projectId = parts[2];
     const project = getProjectById(projectId);
     return project ? `Project: ${project.title}` : 'Project Details';
   }
-  
-  if (pathname.includes('/students/') && parts.length > 2 && !pathname.endsWith('/students')) {
-      const studentId = parts[parts.length - 1];
-      const student = getStudentById(studentId);
-      return student ? `Profile: ${student.name}`: 'Student Profile';
+
+  // Dynamic route for a specific student's profile
+  if (parts[1] === 'students' && parts.length === 3) {
+    const studentId = parts[2];
+    const student = getStudentById(studentId);
+    return student ? `Profile: ${student.name}` : 'Student Profile';
   }
 
-  // Handle main navigation items
-  const navItem = navItems.find((item) => pathname.startsWith(item.href));
+  // Handle main navigation items for top-level pages
+  const navItem = navItems.find(item => item.href === pathname);
   return navItem ? navItem.title : null;
 };
+
 
 export default function DashboardLayout({
   children,
@@ -119,8 +127,8 @@ export default function DashboardLayout({
     }
       
     const title = getPageTitle(pathname);
-    // Find the associated nav item type, default to 'Dashboard' if it's a sub-page without a clear parent
-    const navItem = navItems.find((item) => pathname.startsWith(item.href)) || navItems[0];
+    // Find the associated nav item type by checking which parent route it belongs to
+    const navItem = navItems.find((item) => pathname.startsWith(item.href) && item.href !== '/dashboard') || navItems[0];
     
     if (title && navItem) {
         addHistoryItem({
