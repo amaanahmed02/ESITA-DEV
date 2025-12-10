@@ -115,7 +115,7 @@ const RemoveProjectDialog = ({ open, setOpen, projects, onRemoveProject }: {
           <DialogClose asChild>
             <Button type="button" variant="outline">Cancel</Button>
           </DialogClose>
-          <Button variant="destructive" onClick={handleConfirmRemove} disabled={!selectedProjectId}>
+          <Button style={{ backgroundColor: '#ff3131', color: 'white' }} onClick={handleConfirmRemove} disabled={!selectedProjectId}>
             Remove Project
           </Button>
         </DialogFooter>
@@ -198,7 +198,7 @@ export default function ProjectsPage() {
                             <Button onClick={() => setIsAddProjectDialogOpen(true)} className="flex-1">
                                 <PlusCircle /> Add Project
                             </Button>
-                            <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="flex-1">
+                            <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="flex-1" style={{ backgroundColor: '#ff3131', color: 'white' }}>
                                 <Trash2 /> Remove Project
                             </Button>
                         </div>
