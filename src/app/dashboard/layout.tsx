@@ -113,7 +113,7 @@ export default function DashboardLayout({
   }, [user, isLoading, router]);
   
   useEffect(() => {
-    // Do not add the main dashboard page to the history
+    // *** STRICTLY DO NOT ADD THE MAIN DASHBOARD PAGE TO THE HISTORY ***
     if (pathname === '/dashboard') {
         return;
     }
