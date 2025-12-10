@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import Image from 'next/image';
 
 export default function EvaluationPage() {
   const router = useRouter();
@@ -114,7 +115,6 @@ export default function EvaluationPage() {
       if (format === 'PDF') {
         const doc = new jsPDF();
 
-        // Add a title to the document
         doc.setFontSize(18);
         doc.text(`Student Evaluation Report`, 14, 22);
         doc.setFontSize(11);
@@ -122,7 +122,6 @@ export default function EvaluationPage() {
         doc.text(`Project: ${selectedProject.title}`, 14, 30);
         doc.text(`Activity: ${selectedActivity.name}`, 14, 36);
 
-        // Define columns and map data to rows
         const tableColumns = ["Sl. No.", "Roll No.", "Student Name", "Score", "Status"];
         const tableRows = studentProgressData.map((student, index) => [
             index + 1,
@@ -132,14 +131,12 @@ export default function EvaluationPage() {
             student.status,
         ]);
 
-        // Add the table to the PDF
         autoTable(doc, {
             head: [tableColumns],
             body: tableRows,
             startY: 40,
         });
 
-        // Save the PDF
         doc.save(`evaluation_${selectedProject.title.replace(/\s+/g, '_')}_${selectedActivity.name.replace(/\s+/g, '_')}.pdf`);
         
         toast({
@@ -160,13 +157,12 @@ export default function EvaluationPage() {
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Evaluations");
 
-        // Set column widths
         worksheet['!cols'] = [
-            { wch: 8 }, // Sl. No.
-            { wch: 15 }, // Roll No.
-            { wch: 30 }, // Student Name
-            { wch: 10 }, // Score
-            { wch: 15 }, // Status
+            { wch: 8 }, 
+            { wch: 15 },
+            { wch: 30 },
+            { wch: 10 },
+            { wch: 15 },
         ];
 
         XLSX.writeFile(workbook, `evaluation_${selectedProject.title.replace(/\s+/g, '_')}_${selectedActivity.name.replace(/\s+/g, '_')}.xlsx`);
@@ -181,52 +177,66 @@ export default function EvaluationPage() {
   return (
     <div className="space-y-6">
       <Card className="shadow-xl">
-        <CardHeader>
-          <CardTitle className="text-2xl font-headline flex items-center">
-            <UserCheck className="mr-3 h-6 w-6 text-primary" /> Student Evaluation
-          </CardTitle>
-          <CardDescription>Select a project, then an activity to view student progress and conduct evaluations.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label htmlFor="project-select" className="flex items-center text-sm font-medium text-gray-700">
-                <Folder className="mr-2 h-4 w-4" /> Select Project:
-              </label>
-              <Select onValueChange={handleProjectSelection} value={selectedProjectId || ""}>
-                <SelectTrigger id="project-select" className="w-full">
-                  <SelectValue placeholder="Choose a project..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {userProjects.map(project => (
-                    <SelectItem key={project.id} value={project.id}>
-                      {project.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        <CardHeader className="bg-accent/50 p-6">
+          <div className="flex flex-col md:flex-row items-center gap-8">
+            <div className="flex-1 space-y-2">
+                <CardTitle className="text-2xl font-bold text-accent-foreground flex items-center">
+                    <UserCheck className="mr-3 h-6 w-6" /> Student Evaluation
+                </CardTitle>
+                <CardDescription className="text-accent-foreground/80">
+                    Begin by selecting a project and its corresponding activity to access detailed student progress, review submissions, and carry out structured evaluations.
+                </CardDescription>
+                 <div className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="project-select" className="flex items-center text-sm font-medium">
+                        <Folder className="mr-2 h-4 w-4" /> Select Project
+                      </Label>
+                      <Select onValueChange={handleProjectSelection} value={selectedProjectId || ""}>
+                        <SelectTrigger id="project-select" className="w-full bg-background">
+                          <SelectValue placeholder="Choose a project..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {userProjects.map(project => (
+                            <SelectItem key={project.id} value={project.id}>
+                              {project.title}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="activity-select" className="flex items-center text-sm font-medium">
+                        <ActivityIcon className="mr-2 h-4 w-4" /> Select Activity
+                      </Label>
+                      <Select onValueChange={handleActivitySelection} value={selectedActivityId || ""} disabled={!selectedProjectId}>
+                        <SelectTrigger id="activity-select" className="w-full bg-background">
+                          <SelectValue placeholder={!selectedProjectId ? "Select a project first" : "Choose an activity..."} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {activitiesForSelectedProject.map(activity => (
+                            <SelectItem key={activity.id} value={activity.id}>
+                              {activity.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
             </div>
-            
-            <div className="space-y-2">
-              <label htmlFor="activity-select" className="flex items-center text-sm font-medium text-gray-700">
-                <ActivityIcon className="mr-2 h-4 w-4" /> Select Activity:
-              </label>
-              <Select onValueChange={handleActivitySelection} value={selectedActivityId || ""} disabled={!selectedProjectId}>
-                <SelectTrigger id="activity-select" className="w-full">
-                  <SelectValue placeholder={!selectedProjectId ? "Select a project first" : "Choose an activity..."} />
-                </SelectTrigger>
-                <SelectContent>
-                  {activitiesForSelectedProject.map(activity => (
-                    <SelectItem key={activity.id} value={activity.id}>
-                      {activity.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+             <div className="flex-shrink-0">
+                 <Image 
+                    src="/placeholder_illustration.svg" 
+                    alt="Teacher evaluating student's work"
+                    width={200}
+                    height={160}
+                    className="hidden md:block"
+                 />
             </div>
           </div>
-
-          {selectedActivityId && selectedActivity && selectedProject && (
+        </CardHeader>
+        <CardContent className="p-6">
+          {selectedActivityId && selectedActivity && selectedProject ? (
             <div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                   <div>
@@ -291,8 +301,7 @@ export default function EvaluationPage() {
                 </Table>
               </div>
             </div>
-          )}
-          {!selectedActivityId && (
+          ) : (
             <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-lg text-muted-foreground">
