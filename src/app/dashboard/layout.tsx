@@ -246,7 +246,7 @@ export default function DashboardLayout({
               </Button>
             )}
           </div>
-           <div className="bg-destructive text-destructive-foreground rounded-lg p-4 md:p-6 h-full">
+           <div className="bg-destructive text-destructive-foreground rounded-lg p-4 md:p-6">
             {children}
           </div>
           <Toaster />
