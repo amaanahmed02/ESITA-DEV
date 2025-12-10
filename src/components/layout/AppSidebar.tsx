@@ -38,9 +38,9 @@ export default function AppSidebar() {
             return (
               <Button
                 key={item.title}
-                variant={isActive ? 'secondary' : 'ghost'}
+                variant="ghost"
                 className={cn(
-                  "justify-start h-11 text-base px-4",
+                  "justify-start h-11 text-base px-4 rounded-full",
                   isActive
                     ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent/90'
                     : 'hover:bg-sidebar-accent/10'
