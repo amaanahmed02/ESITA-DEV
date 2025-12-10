@@ -68,9 +68,9 @@ export default function DashboardPage() {
             </div>
             <div className="flex-shrink-0">
                 <Image 
-                    src="https://picsum.photos/seed/teacher/250/200" 
-                    alt="Teacher with a whiteboard"
-                    data-ai-hint="teacher whiteboard"
+                    src="https://picsum.photos/seed/ocean/250/200" 
+                    alt="Misty ocean scene"
+                    data-ai-hint="misty ocean"
                     width={250}
                     height={200}
                     className="hidden md:block rounded-md"
