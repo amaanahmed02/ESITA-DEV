@@ -113,6 +113,11 @@ export default function DashboardLayout({
   }, [user, isLoading, router]);
   
   useEffect(() => {
+    // Do not add the main dashboard page to the history
+    if (pathname === '/dashboard') {
+        return;
+    }
+      
     const title = getPageTitle(pathname);
     // Find the associated nav item type, default to 'Dashboard' if it's a sub-page without a clear parent
     const navItem = navItems.find((item) => pathname.startsWith(item.href)) || navItems[0];
