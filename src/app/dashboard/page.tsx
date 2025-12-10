@@ -6,22 +6,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuth } from "@/contexts/AuthContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
-import { Clock, CheckCircle, Circle, Activity } from 'lucide-react';
+import { Clock, CheckCircle, Activity as ActivityIcon } from 'lucide-react';
+import { mockProjects } from '@/data/mock';
 
 interface ActivityCardProps {
   icon: React.ElementType;
   title: string;
-  status: 'Upcoming' | 'In progress' | 'Completed';
+  status: 'Upcoming' | 'In Progress' | 'Completed' | 'Pending';
 }
 
 const statusMap = {
     "Upcoming": { icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/10" },
-    "In progress": { icon: Activity, color: "text-blue-500", bg: "bg-blue-500/10" },
+    "In Progress": { icon: ActivityIcon, color: "text-blue-500", bg: "bg-blue-500/10" },
+    "Pending": { icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/10" },
     "Completed": { icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/10" },
 }
 
 const ActivityCard: React.FC<ActivityCardProps> = ({ icon: Icon, title, status }) => {
-    const statusInfo = statusMap[status];
+    const statusInfo = statusMap[status] || statusMap['Pending'];
     return (
         <Card className="hover:shadow-lg transition-shadow duration-200">
             <CardContent className="p-6">
@@ -44,6 +46,11 @@ export default function DashboardPage() {
   if (!user) {
     return null; // Or a loading state, though layout handles redirect
   }
+  
+  const userProjects = mockProjects.filter(p => p.adminId === user.id);
+  const recentActivities = userProjects.flatMap(p => p.allActivities).slice(0, 4);
+  const activityStatuses: ('Completed' | 'In Progress' | 'Upcoming' | 'Pending')[] = ['Completed', 'Completed', 'In Progress', 'Upcoming'];
+
 
   return (
     <div className="space-y-8">
@@ -99,10 +106,13 @@ export default function DashboardPage() {
        <div>
           <h2 className="text-2xl font-bold text-foreground mb-4">Your recent activities</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                <ActivityCard icon={Clock} title="Preliminary design" status="Upcoming" />
-                <ActivityCard icon={Activity} title="Zoning" status="In progress" />
-                <ActivityCard icon={CheckCircle} title="Site analysis" status="Completed" />
-                <ActivityCard icon={CheckCircle} title="Data collection" status="Completed" />
+                {recentActivities.map((activity, index) => {
+                    const status = activityStatuses[index % activityStatuses.length];
+                    const StatusIcon = statusMap[status].icon;
+                    return (
+                        <ActivityCard key={activity.id} icon={StatusIcon} title={activity.name} status={status} />
+                    );
+                })}
           </div>
        </div>
 
