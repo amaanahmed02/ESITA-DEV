@@ -316,7 +316,7 @@ export default function StudentListPage() {
                   accept=".csv,.xlsx"
                   className="hidden"
                 />
-                <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:w-auto">
+                <Button onClick={() => setIsAddStudentDialogOpen(true)} className="w-full sm:w-auto" style={{ backgroundColor: '#ff751f', color: 'white' }}>
                   <PlusCircle className="mr-2 h-4 w-4" /> Add Student
                 </Button>
               </div>
@@ -411,3 +411,4 @@ export default function StudentListPage() {
   );
 
     
+
