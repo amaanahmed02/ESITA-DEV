@@ -57,39 +57,42 @@ const navItems = [
 ];
 
 const getPageTitle = (pathname: string): string | null => {
-  const navItem = navItems.find((item) => pathname.startsWith(item.href));
-
   const parts = pathname.split('/').filter(Boolean);
 
-  if (pathname.includes('/evaluation/') && parts.length > 3) {
-    const activityId = parts[3];
-    const studentId = parts[4];
-    const activity = getActivityById(activityId);
-    const student = getStudentById(studentId);
-    if (activity && student) {
-      return `Evaluating ${student.name} for ${activity.name}`;
+  // Handle specific dynamic routes first
+  if (pathname.includes('/evaluation/') && parts.length > 2 && !pathname.endsWith('/evaluation')) {
+    if (parts.length > 3) {
+      const activityId = parts[parts.length - 2];
+      const studentId = parts[parts.length - 1];
+      const activity = getActivityById(activityId);
+      const student = getStudentById(studentId);
+      if (activity && student) {
+        return `Evaluating ${student.name} for ${activity.name}`;
+      }
     }
     return 'Student Evaluation';
   }
   
   if (pathname.includes('/projects/') && parts.length > 3 && pathname.includes('/rubric')) {
-    const activityId = parts[4];
+    const activityId = parts[parts.length - 2]; // activityId is before 'rubric'
     const activity = getActivityById(activityId);
     return activity ? `Manage Rubric: ${activity.name}` : 'Manage Rubric';
   }
 
-  if (pathname.includes('/projects/') && parts.length > 2) {
-    const projectId = parts[2];
+  if (pathname.includes('/projects/') && parts.length > 2 && !pathname.endsWith('/projects')) {
+    const projectId = parts[parts.length - 1];
     const project = getProjectById(projectId);
     return project ? `Project: ${project.title}` : 'Project Details';
   }
   
-  if (pathname.includes('/students/') && parts.length > 2) {
-      const studentId = parts[2];
+  if (pathname.includes('/students/') && parts.length > 2 && !pathname.endsWith('/students')) {
+      const studentId = parts[parts.length - 1];
       const student = getStudentById(studentId);
       return student ? `Profile: ${student.name}`: 'Student Profile';
   }
 
+  // Handle main navigation items
+  const navItem = navItems.find((item) => pathname.startsWith(item.href));
   return navItem ? navItem.title : null;
 };
 
@@ -111,12 +114,14 @@ export default function DashboardLayout({
   
   useEffect(() => {
     const title = getPageTitle(pathname);
-    const navItem = navItems.find((item) => pathname.startsWith(item.href));
+    // Find the associated nav item type, default to 'Dashboard' if it's a sub-page without a clear parent
+    const navItem = navItems.find((item) => pathname.startsWith(item.href)) || navItems[0];
+    
     if (title && navItem) {
         addHistoryItem({
             href: pathname,
             title: title,
-            type: navItem.title as any, // Simple type association
+            type: navItem.title as any, 
         });
     }
   }, [pathname]);
