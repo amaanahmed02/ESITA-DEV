@@ -5,7 +5,7 @@
 
 @layer base {
   :root {
-    --background: 150 25% 97%; /* Light Mint White */
+    --background: 150 50% 97.5%; /* #f1fbf8 */
     --foreground: 220 25% 25%;
     --card: 0 0% 100%;
     --card-foreground: 220 25% 20%;
