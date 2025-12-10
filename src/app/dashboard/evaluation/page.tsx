@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
@@ -227,9 +226,8 @@ export default function EvaluationPage() {
             </div>
              <div className="flex-shrink-0">
                  <Image 
-                    src="https://picsum.photos/seed/evaluation/200/160"
+                    src="/images/Evaluation.png"
                     alt="Teacher evaluating student's work"
-                    data-ai-hint="evaluation assess"
                     width={200}
                     height={160}
                     className="hidden md:block rounded-md"
