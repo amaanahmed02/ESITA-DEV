@@ -173,18 +173,18 @@ export default function ProjectsPage() {
                  <Image 
                     src="/images/Projects.png"
                     alt="Projects page visual"
-                    width={200}
-                    height={160}
+                    width={160}
+                    height={128}
                     className="hidden md:block rounded-md"
                  />
             </div>
-            <div className="flex-1 space-y-4">
+            <div className="flex-1 space-y-4 w-full">
                 <h2 className="text-2xl font-bold text-accent-foreground">{pageTitle}</h2>
                 <p className="text-accent-foreground/80 text-sm">
                    {pageDescription}
                 </p>
                 <div className="flex flex-col sm:flex-row items-center gap-4">
-                    <div className="relative w-full sm:max-w-md">
+                    <div className="relative w-full sm:max-w-lg">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input
                             placeholder="Search projects by title or description..."
@@ -195,11 +195,11 @@ export default function ProjectsPage() {
                     </div>
                      {(role === 'Admin' || role === 'Faculty') && (
                         <div className="flex gap-2 w-full sm:w-auto">
-                            <Button onClick={() => setIsAddProjectDialogOpen(true)} className="flex-1" style={{ backgroundColor: '#ff751f', color: 'white' }}>
+                            <Button size="sm" onClick={() => setIsAddProjectDialogOpen(true)} className="flex-1" style={{ backgroundColor: '#ff751f', color: 'white' }}>
                                 <PlusCircle /> Add Project
                             </Button>
-                            <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="flex-1" style={{ backgroundColor: '#ff3131', color: 'white' }}>
-                                <Trash2 /> Remove Project
+                            <Button size="sm" variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="flex-1" style={{ backgroundColor: '#ff3131', color: 'white' }}>
+                                <Trash2 /> Remove
                             </Button>
                         </div>
                     )}
