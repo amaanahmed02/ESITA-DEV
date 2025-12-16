@@ -280,11 +280,11 @@ export default function StudentEvaluationPage() {
                         )}
                       </TableCell>
                       {evaluationLevels.map(level => (
-                        <TableCell key={level.id} className="p-0 border-r align-top">
+                        <TableCell key={level.id} className="p-0 border-r align-top flex flex-col">
                            <button 
                                 onClick={() => handleEvaluationChange(criterion.id, level.id)} 
                                 className={cn(
-                                    "w-full h-full p-3 flex justify-between items-start text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150 text-xs",
+                                    "w-full p-3 flex justify-between items-start text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150 text-xs flex-grow",
                                     selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
                                 )}
                             >
@@ -338,3 +338,5 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
+
+    
