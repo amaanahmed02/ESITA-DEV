@@ -246,9 +246,9 @@ export default function StudentEvaluationPage() {
           <div className="overflow-auto rounded-md border" style={{ maxHeight: '70vh' }}>
             <div className="grid min-w-[1600px]" style={{ gridTemplateColumns: 'minmax(300px, 1fr) repeat(6, minmax(200px, 1fr))' }}>
               {/* Grid Header */}
-              <div className="p-3 font-bold border-b border-r sticky top-0 left-0 bg-background/95 z-20">Criteria</div>
+              <div className="p-3 font-bold border-b border-r sticky top-0 left-0 bg-background z-20">Criteria</div>
               {evaluationLevels.map(level => (
-                <div key={level.id} className="p-3 border-b border-l sticky top-0 bg-background/95 z-10">
+                <div key={level.id} className="p-3 border-b border-l sticky top-0 bg-background z-10">
                   <p className="font-bold text-foreground">{level.name}</p>
                   <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
                 </div>
@@ -259,7 +259,7 @@ export default function StudentEvaluationPage() {
                 const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
                 return (
                   <React.Fragment key={criterion.id}>
-                    <div className="p-3 border-r border-t sticky left-0 bg-background/95 z-10">
+                    <div className="p-3 border-r border-t sticky left-0 bg-background z-10">
                       <p className="font-semibold text-primary">{criterion.text}</p>
                       <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
                       {criterion.subText && (
