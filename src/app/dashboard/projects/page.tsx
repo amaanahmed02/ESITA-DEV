@@ -168,7 +168,7 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-8">
       <Card className="shadow-lg bg-accent">
-        <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center gap-8">
+        <CardContent className="p-4 md:p-6 flex flex-col md:flex-row items-center gap-4">
             <div className="flex-shrink-0">
                  <Image 
                     src="/images/Projects.png"
@@ -178,25 +178,25 @@ export default function ProjectsPage() {
                     className="hidden md:block rounded-md"
                  />
             </div>
-            <div className="flex-1 space-y-4 w-full">
+            <div className="flex-1 space-y-2 w-full">
                 <h2 className="text-2xl font-bold text-accent-foreground">{pageTitle}</h2>
                 <p className="text-accent-foreground/80 text-sm">
                    {pageDescription}
                 </p>
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                    <div className="relative w-full sm:max-w-lg">
+                <div className="pt-2 flex flex-col sm:flex-row items-center gap-2">
+                    <div className="relative w-full sm:max-w-sm">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input
-                            placeholder="Search projects by title or description..."
+                            placeholder="Search projects..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="pl-10"
                         />
                     </div>
                      {(role === 'Admin' || role === 'Faculty') && (
-                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                        <div className="flex gap-2 w-full sm:w-auto">
                             <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }}>
-                                <PlusCircle /> Add Project
+                                <PlusCircle /> Add
                             </Button>
                             <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }}>
                                 <Trash2 /> Remove
