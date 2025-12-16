@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -280,16 +279,16 @@ export default function StudentEvaluationPage() {
                         )}
                       </TableCell>
                       {evaluationLevels.map(level => (
-                        <TableCell key={level.id} className="p-0 border-r align-top">
+                        <TableCell key={level.id} className="relative p-0 border-r align-top">
                            <button 
                                 onClick={() => handleEvaluationChange(criterion.id, level.id)} 
                                 className={cn(
-                                    "w-full h-full p-3 flex justify-between items-start text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150 text-xs",
+                                    "w-full h-full p-3 text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150 text-xs",
                                     selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
                                 )}
                             >
                                 <p className="whitespace-pre-wrap">{criterion.levelDescriptions[level.id] || ''}</p>
-                                {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
+                                {selectedLevelId === level.id && <Check className="absolute top-3 right-3 h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
                           </button>
                         </TableCell>
                       ))}
@@ -338,5 +337,3 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
-
-    
