@@ -94,6 +94,8 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
     setOpen(false);
   };
   
+  const selectedBlooms = bloomsLevels.find(b => b.name === formData.bloomsLevel);
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="w-[95vw] max-w-4xl h-auto md:h-[90vh] flex flex-col p-0">
@@ -112,16 +114,24 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                   </div>
                    <div className="space-y-1">
                     <Label htmlFor="bloomsLevel">Bloom's Taxonomy Level</Label>
-                    <Select onValueChange={handleBloomsLevelChange} value={formData.bloomsLevel}>
-                       <SelectTrigger id="bloomsLevel" className="bg-white dark:bg-gray-950">
-                           <SelectValue placeholder="Select a level..." />
+                     <Select onValueChange={handleBloomsLevelChange} value={formData.bloomsLevel}>
+                       <SelectTrigger id="bloomsLevel" className="bg-white dark:bg-gray-950 h-auto min-h-10">
+                         <SelectValue placeholder="Select a level...">
+                           {selectedBlooms && (
+                            <div className="flex flex-col items-start text-left">
+                              <span className="font-semibold">{selectedBlooms.name}</span>
+                              <span className="text-xs text-muted-foreground line-clamp-1">{selectedBlooms.description}</span>
+                            </div>
+                           )}
+                           {!selectedBlooms && "Select a level..."}
+                         </SelectValue>
                        </SelectTrigger>
                        <SelectContent>
                            {bloomsLevels.map(option => (
                                <SelectItem key={option.name} value={option.name}>
                                  <div className="flex flex-col">
                                     <span className="font-semibold">{option.name}</span>
-                                    <span className="text-xs text-muted-foreground">{option.description}</span>
+                                    <span className="text-xs text-muted-foreground whitespace-normal">{option.description}</span>
                                  </div>
                                 </SelectItem>
                            ))}
