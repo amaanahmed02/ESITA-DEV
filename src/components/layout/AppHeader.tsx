@@ -79,17 +79,16 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {isMobile && (
-                  <DropdownMenuItem onClick={() => setShowLogoutAlert(true)}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </DropdownMenuItem>
-                )}
-                 {!isMobile && (
-                  <DropdownMenuItem disabled>
-                    <p className="text-xs text-muted-foreground">Logout via sidebar</p>
-                  </DropdownMenuItem>
-                )}
+                <DropdownMenuItem onClick={() => {
+                  if (isMobile) {
+                    setShowLogoutAlert(true)
+                  } else {
+                    logout();
+                  }
+                }}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
