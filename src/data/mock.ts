@@ -105,11 +105,15 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
       })),
     }));
 
+    const defaultActivities = allActivities.filter(
+        activity => activity.name === 'Data Collection' || activity.name === 'Site Analysis'
+    );
+
     const newProject: Project = {
       id: projectId,
       ...newProjectData,
       adminId: adminId,
-      activities: [], // Start with no active activities
+      activities: defaultActivities, // Start with default activities
       allActivities: allActivities,
     };
 
