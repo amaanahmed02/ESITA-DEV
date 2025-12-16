@@ -280,7 +280,7 @@ export default function StudentEvaluationPage() {
                         )}
                       </TableCell>
                       {evaluationLevels.map(level => (
-                        <TableCell key={level.id} className="align-top p-0 border-r">
+                        <TableCell key={level.id} className="align-stretch p-0 border-r">
                           <button 
                                 onClick={() => handleEvaluationChange(criterion.id, level.id)} 
                                 className={cn(
@@ -338,3 +338,5 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
+
+    
