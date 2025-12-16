@@ -23,18 +23,7 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
     return mockUsers.find(u => u.email?.toLowerCase() === email.toLowerCase());
 };
 
-export let mockStudents: Student[] = [
-    { id: 's1', facultyId: 'user-admin-001', rollNo: 'AR/01/21', name: 'Aarav Sharma' },
-    { id: 's2', facultyId: 'user-admin-001', rollNo: 'AR/02/21', name: 'Ishita Verma' },
-    { id: 's3', facultyId: 'user-admin-001', rollNo: 'AR/03/21', name: 'Rohan Gupta' },
-    { id: 's4', facultyId: 'user-admin-001', rollNo: 'AR/04/21', name: 'Priya Singh' },
-    { id: 's5', facultyId: 'user-admin-001', rollNo: 'AR/05/21', name: 'Kabir Kumar' },
-    { id: 's6', facultyId: 'user-admin-001', rollNo: 'AR/06/21', name: 'Ananya Reddy' },
-    { id: 's7', facultyId: 'user-admin-001', rollNo: 'AR/07/21', name: 'Vihaan Joshi' },
-    { id: 's8', facultyId: 'user-admin-001', rollNo: 'AR/08/21', name: 'Myra Agarwal' },
-    { id: 's9', facultyId: 'user-admin-001', rollNo: 'AR/09/21', name: 'Arjun Mehta' },
-    { id: 's10', facultyId: 'user-admin-001', rollNo: 'AR/10/21', name: 'Diya Patel' },
-];
+export let mockStudents: Student[] = [];
 
 export const getMockStudents = (facultyId?: string): Student[] => {
     if (!facultyId) return [];
