@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
@@ -282,7 +283,7 @@ export default function EvaluationPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-center">
-                            <Button asChild size="sm">
+                            <Button asChild size="sm" style={{ backgroundColor: '#ff751f', color: 'white' }}>
                               <Link href={`/dashboard/evaluation/${selectedActivityId}/${student.id}`}>
                                 <Edit className="mr-2 h-4 w-4" /> Evaluate
                               </Link>
@@ -324,5 +325,7 @@ export default function EvaluationPage() {
     </div>
   );
 }
+
+    
 
     
