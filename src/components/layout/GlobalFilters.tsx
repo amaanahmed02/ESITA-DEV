@@ -30,8 +30,8 @@ export default function GlobalFilters() {
             <Select defaultValue={user.semesterType}>
                 <SelectTrigger id="semester-type-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="Odd">Odd Sem</SelectItem>
-                    <SelectItem value="Even">Even Sem</SelectItem>
+                    <SelectItem value="Odd">Odd</SelectItem>
+                    <SelectItem value="Even">Even</SelectItem>
                 </SelectContent>
             </Select>
         </div>
@@ -40,8 +40,8 @@ export default function GlobalFilters() {
             <Select defaultValue={user.semester}>
                 <SelectTrigger id="semester-number-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="5">Semester 5</SelectItem>
-                    <SelectItem value="6">Semester 6</SelectItem>
+                    <SelectItem value="5">5</SelectItem>
+                    <SelectItem value="6">6</SelectItem>
                 </SelectContent>
             </Select>
         </div>
