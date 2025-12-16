@@ -77,13 +77,6 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                 <DropdownMenuItem asChild>
-                   <Link href="/dashboard">
-                      <User className="mr-2 h-4 w-4" />
-                      <span>Profile</span>
-                   </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => setShowLogoutAlert(true)}>
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
