@@ -263,7 +263,7 @@ export default function StudentEvaluationPage() {
                 {activity.criteria.map(criterion => {
                   const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
                   return (
-                    <TableRow key={criterion.id}>
+                    <TableRow key={criterion.id} className="hover:bg-transparent">
                       <TableCell className="font-medium align-top border-r p-3">
                         <p className="font-semibold text-primary">{criterion.text}</p>
                         <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
