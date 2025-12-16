@@ -249,11 +249,11 @@ export default function StudentEvaluationPage() {
             <Table className="min-w-[1600px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[300px] min-w-[300px] border-r bg-background">
+                  <TableHead className="w-[300px] min-w-[300px] border-r align-top">
                     Criteria
                   </TableHead>
                   {evaluationLevels.map(level => (
-                    <TableHead key={level.id} className="w-[200px] min-w-[200px]">
+                    <TableHead key={level.id} className="w-[200px] min-w-[200px] border-r align-top">
                       <p className="font-bold text-foreground">{level.name}</p>
                       <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
                     </TableHead>
@@ -265,7 +265,7 @@ export default function StudentEvaluationPage() {
                   const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
                   return (
                     <TableRow key={criterion.id}>
-                      <TableCell className="font-medium align-top border-r bg-background">
+                      <TableCell className="font-medium align-top border-r">
                         <p className="font-semibold text-primary">{criterion.text}</p>
                         <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
                         {criterion.subText && (
@@ -280,7 +280,7 @@ export default function StudentEvaluationPage() {
                         )}
                       </TableCell>
                       {evaluationLevels.map(level => (
-                        <TableCell key={level.id} className="align-top p-0">
+                        <TableCell key={level.id} className="align-top p-0 border-r">
                           <button 
                                 onClick={() => handleEvaluationChange(criterion.id, level.id)} 
                                 className={cn(
@@ -338,5 +338,3 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
-
-    
