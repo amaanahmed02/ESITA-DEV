@@ -36,15 +36,19 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
                     <div className="p-3 rounded-full inline-block self-center">
                         <Icon className={`h-8 w-8 ${typeInfo.color}`} />
                     </div>
-                    <div className="py-4 flex-grow flex flex-col justify-center min-h-[6rem]">
+                    <div className="py-4 flex-grow flex flex-col justify-center">
                        {titlePrefix ? (
-                         <h3 className="text-sm font-bold text-primary mb-1">{titlePrefix}</h3>
+                         <>
+                           <h3 className="text-base font-semibold text-foreground mb-1">{titlePrefix}</h3>
+                           <p className="text-sm text-muted-foreground line-clamp-2">
+                               {titleSuffix}
+                           </p>
+                         </>
                        ) : (
-                         <div className="h-[20px] mb-1"></div> // Placeholder for alignment
+                         <p className="text-base font-semibold text-foreground line-clamp-2">
+                             {titleSuffix}
+                         </p>
                        )}
-                       <p className="text-base font-semibold text-foreground line-clamp-2">
-                           {titleSuffix}
-                       </p>
                     </div>
                     <p className="text-sm text-muted-foreground mt-auto">{type}</p>
                 </CardContent>
