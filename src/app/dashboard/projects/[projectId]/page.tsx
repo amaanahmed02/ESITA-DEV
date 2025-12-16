@@ -303,7 +303,7 @@ export default function ProjectDetailPage() {
                           <BookOpen /> View Rubric
                         </Link>
                       </Button>
-                      <Button variant="default" size="sm" asChild>
+                      <Button style={{ backgroundColor: '#ff751f', color: 'white' }} size="sm" asChild>
                         <Link href={`/dashboard/projects/${projectId}/activities/${activity.id}/rubric`}>
                           <Edit3 /> Manage Rubric
                         </Link>
@@ -311,7 +311,7 @@ export default function ProjectDetailPage() {
                        <Button variant="outline" size="sm" onClick={() => setActivityToEdit(activity)}>
                         <Edit3 /> Edit Activity
                       </Button>
-                      <Button variant="destructive" size="sm" onClick={() => setActivityToRemove(activity)}>
+                      <Button style={{ backgroundColor: '#ff3131', color: 'white' }} size="sm" onClick={() => setActivityToRemove(activity)}>
                         <Trash2 /> Remove
                       </Button>
                     </CardFooter>
