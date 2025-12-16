@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -226,15 +227,15 @@ export default function StudentEvaluationPage() {
               <CardDescription>Click on a cell in each row to assign a rating. The score will be calculated automatically.</CardDescription>
             </div>
             <div className="text-left md:text-right p-3 rounded-lg border bg-muted w-full md:w-auto md:min-w-[250px]">
-                <div className="flex items-center gap-2 mb-2">
-                    <UserCircle className="h-6 w-6 text-muted-foreground"/>
+                <div className="flex items-start gap-2 mb-2">
+                    <UserCircle className="h-6 w-6 text-muted-foreground mt-1"/>
                     <div>
                         <p className="font-semibold">{student.name}</p>
                         <p className="text-sm text-muted-foreground">Roll No: {student.rollNo}</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2 text-primary font-bold">
-                    <Calculator className="h-6 w-6" />
+                <div className="flex items-start gap-2 text-primary font-bold">
+                    <Calculator className="h-6 w-6 mt-1" />
                     <div>
                        <p className="text-sm">Total Score:</p>
                        <p className="text-2xl">{allCriteriaSelected ? `${evaluation.totalScore}%` : 'N/A'}</p>
@@ -337,3 +338,5 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
+
+    
