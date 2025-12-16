@@ -167,7 +167,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-8">
-      <Card className="shadow-lg bg-accent">
+      <Card className="shadow-lg bg-accent/50">
         <CardContent className="p-4 md:p-6 flex flex-col md:flex-row items-center gap-4">
             <div className="flex-shrink-0">
                  <Image 
