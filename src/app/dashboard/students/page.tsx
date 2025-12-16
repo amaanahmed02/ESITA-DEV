@@ -352,7 +352,7 @@ export default function StudentListPage() {
                         <TableCell className="text-center">{index + 1}</TableCell>
                         <TableCell>{student.rollNo}</TableCell>
                         <TableCell className="font-medium">{student.name}</TableCell>
-                        <TableCell className="text-right space-x-1 sm:space-x-2">
+                        <TableCell className="flex items-center justify-end space-x-1 sm:space-x-2">
                           <Button variant="ghost" size="icon" asChild title="View Profile">
                              <Link href={`/dashboard/students/${student.id}`}>
                               <ExternalLink className="h-4 w-4" />
@@ -362,7 +362,7 @@ export default function StudentListPage() {
                               <Edit3 className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="icon" onClick={() => setStudentToRemove(student)} title="Remove Student">
-                            <Trash2 className="h-4 w-4 text-destructive" />
+                            <Trash2 className="h-4 w-4" style={{ color: '#ff3131' }} />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -409,3 +409,5 @@ export default function StudentListPage() {
       )}
     </div>
   );
+
+    
