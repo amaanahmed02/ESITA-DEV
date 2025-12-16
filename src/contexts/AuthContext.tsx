@@ -75,25 +75,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const login = async (email: string, password: string) => {
-    
-    // For testing: Log in with any credential as an Admin.
-    const adminUser: User = {
-      id: 'user-admin-001',
-      name: 'Dr. Admin',
-      email: email, // Use the provided email
-      role: 'Admin',
-      institution: 'Global Tech University',
-      department: 'Architecture & Design',
-      academicYear: '2024-2025',
-      semester: '5',
-      semesterType: 'Odd',
-    };
-    localStorage.setItem('mock-user-profile', JSON.stringify(adminUser));
-    setUser(adminUser);
-    setRole(adminUser.role);
-    router.push('/dashboard');
-    return;
-    
+    setIsLoading(true);
+
+    const foundUser = getUserByEmail(email);
+
+    if (foundUser && foundUser.password === password) {
+        // Exclude password before saving to state and localStorage
+        const { password: _, ...userProfile } = foundUser;
+
+        localStorage.setItem('mock-user-profile', JSON.stringify(userProfile));
+        setUser(userProfile);
+        setRole(userProfile.role);
+        router.push('/dashboard');
+    } else {
+        setIsLoading(false);
+        throw new Error("Invalid email or password.");
+    }
   };
 
   const logout = async () => {
