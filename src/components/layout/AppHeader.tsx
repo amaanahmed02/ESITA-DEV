@@ -1,12 +1,32 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { UserCircle, Menu } from 'lucide-react';
+import { UserCircle, Menu, LogOut, Moon, Sun, User } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { cn } from '@/lib/utils';
+
 
 interface AppHeaderProps {
   userName: string;
@@ -14,35 +34,84 @@ interface AppHeaderProps {
 }
 
 export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProps) {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+  const [showLogoutAlert, setShowLogoutAlert] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-transparent">
-      <div className="container flex h-16 items-center px-4 md:px-6">
-        {/* Left side: Menu button for mobile */}
-        <div className="flex items-center gap-2 md:hidden">
-          {onMenuButtonClick && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onMenuButtonClick}
-              className="md:hidden"
-              aria-label="Open menu"
-            >
-              <Menu className="h-6 w-6" />
-            </Button>
-          )}
-           <span className="text-2xl font-bold font-headline text-primary">ESITA</span>
-        </div>
+    <>
+      <header className="sticky top-0 z-30 w-full bg-transparent">
+        <div className="container flex h-16 items-center px-4 md:px-6">
+          {/* Left side: Menu button for mobile */}
+          <div className="flex items-center gap-2 md:hidden">
+            {onMenuButtonClick && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onMenuButtonClick}
+                className="md:hidden"
+                aria-label="Open menu"
+              >
+                <Menu className="h-6 w-6" />
+              </Button>
+            )}
+            <span className="text-2xl font-bold font-headline text-primary">ESITA</span>
+          </div>
 
-        {/* Right side: Theme and User icon */}
-        <div className="flex items-center gap-2 md:gap-4 ml-auto">
-          <ThemeToggle />
-          <Link href="/dashboard" className="group flex items-center gap-1.5 sm:gap-2 min-w-0 p-2 rounded-md transition-colors">
-            <UserCircle className="h-6 w-6 text-primary flex-shrink-0 transition-colors" />
-          </Link>
+          {/* Right side: Theme and User icon */}
+          <div className="flex items-center gap-2 md:gap-4 ml-auto">
+            <ThemeToggle />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                 <Button variant="ghost" size="icon" className="group flex items-center gap-1.5 sm:gap-2 min-w-0 rounded-full transition-colors">
+                    <UserCircle className="h-7 w-7 text-primary flex-shrink-0 transition-colors" />
+                    <span className="sr-only">User Menu</span>
+                 </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user?.name}</p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user?.email}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                 <DropdownMenuItem asChild>
+                   <Link href="/dashboard">
+                      <User className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
+                   </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setShowLogoutAlert(true)}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      
+      <AlertDialog open={showLogoutAlert} onOpenChange={setShowLogoutAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You will be returned to the login page.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={logout} className={cn(
+                "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            )}>
+              Log Out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
