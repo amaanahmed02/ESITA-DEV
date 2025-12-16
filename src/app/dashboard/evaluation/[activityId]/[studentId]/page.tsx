@@ -246,7 +246,7 @@ export default function StudentEvaluationPage() {
         </CardHeader>
         <CardContent>
           <div className="w-full overflow-x-auto rounded-lg border">
-            <Table>
+            <Table className="min-w-[1600px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[300px] min-w-[300px] border-r align-top p-3">
@@ -338,3 +338,5 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
+
+    
