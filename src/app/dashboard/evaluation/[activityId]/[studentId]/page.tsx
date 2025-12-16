@@ -16,6 +16,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
 
 const MAX_SCORE_PER_CRITERIA = Math.max(...evaluationLevels.map(l => l.score));
 
@@ -243,54 +245,59 @@ export default function StudentEvaluationPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="overflow-auto rounded-md border" style={{ maxHeight: '70vh' }}>
-            <div className="grid min-w-[1600px]" style={{ gridTemplateColumns: 'minmax(300px, 1fr) repeat(6, minmax(200px, 1fr))' }}>
-              {/* Grid Header */}
-              <div className="sticky top-0 left-0 z-20 bg-background p-3 font-bold border-b border-r">Criteria</div>
-              {evaluationLevels.map(level => (
-                <div key={level.id} className="sticky top-0 z-10 bg-background p-3 border-b border-l">
-                  <p className="font-bold text-foreground">{level.name}</p>
-                  <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
-                </div>
-              ))}
-              
-              {/* Grid Body */}
-              {activity.criteria.map(criterion => {
-                const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
-                return (
-                  <React.Fragment key={criterion.id}>
-                    <div className="sticky left-0 z-10 bg-background p-3 border-r border-t">
-                      <p className="font-semibold text-primary">{criterion.text}</p>
-                      <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
-                      {criterion.subText && (
-                        <ul className="mt-2 space-y-1.5">
-                          {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
-                              <li key={i} className="flex items-start gap-2">
-                                  <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
-                                  <span className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{line.replace(/^-/, '').trim()}</span>
-                              </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    {evaluationLevels.map(level => (
-                      <div key={level.id} className="border-l border-t">
-                         <button 
-                              onClick={() => handleEvaluationChange(criterion.id, level.id)} 
-                              className={cn(
-                                  "w-full h-full p-3 flex justify-between items-start text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150 text-xs",
-                                  selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
-                              )}
-                          >
-                              <p className="whitespace-pre-wrap">{criterion.levelDescriptions[level.id] || ''}</p>
-                              {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
-                         </button>
-                      </div>
-                    ))}
-                  </React.Fragment>
-                );
-              })}
-            </div>
+          <div className="w-full overflow-x-auto rounded-lg border">
+            <Table className="min-w-[1600px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="sticky left-0 z-10 bg-background w-[300px] min-w-[300px] border-r">
+                    Criteria
+                  </TableHead>
+                  {evaluationLevels.map(level => (
+                    <TableHead key={level.id} className="w-[200px] min-w-[200px]">
+                      <p className="font-bold text-foreground">{level.name}</p>
+                      <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {activity.criteria.map(criterion => {
+                  const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
+                  return (
+                    <TableRow key={criterion.id}>
+                      <TableCell className="sticky left-0 z-10 bg-background font-medium align-top border-r">
+                        <p className="font-semibold text-primary">{criterion.text}</p>
+                        <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
+                        {criterion.subText && (
+                          <ul className="mt-2 space-y-1.5">
+                            {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                    <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
+                                    <span className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{line.replace(/^-/, '').trim()}</span>
+                                </li>
+                            ))}
+                          </ul>
+                        )}
+                      </TableCell>
+                      {evaluationLevels.map(level => (
+                        <TableCell key={level.id} className="align-top p-0">
+                          <button 
+                                onClick={() => handleEvaluationChange(criterion.id, level.id)} 
+                                className={cn(
+                                    "w-full h-full p-3 flex justify-between items-start text-left hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 transition-all duration-150 text-xs",
+                                    selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
+                                )}
+                            >
+                                <p className="whitespace-pre-wrap">{criterion.levelDescriptions[level.id] || ''}</p>
+                                {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
+                          </button>
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           </div>
           
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -331,3 +338,5 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
+
+    
