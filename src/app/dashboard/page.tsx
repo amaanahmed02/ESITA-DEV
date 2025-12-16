@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -31,24 +31,20 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
     const [titlePrefix, titleSuffix] = hasColon ? title.split(/:\s*/, 2) : [null, title];
 
     return (
-        <Card className="hover:shadow-lg transition-shadow duration-200 h-full">
-             <Link href={href} className="block h-full">
-                <CardContent className="p-4 h-full">
-                    <div className="flex flex-col text-center h-full">
-                        <div className="flex-shrink-0 pt-2">
-                          <div className={`p-3 rounded-full inline-block ${typeInfo.bg}`}>
-                              <Icon className={`h-8 w-8 ${typeInfo.color}`} />
-                          </div>
+        <Card className="hover:shadow-lg transition-shadow duration-200">
+             <Link href={href} className="block">
+                <CardContent className="p-4">
+                    <div className="flex flex-col text-center">
+                        <div className="p-3 rounded-full inline-block self-center">
+                            <Icon className={`h-8 w-8 ${typeInfo.color}`} />
                         </div>
-                        <div className="flex flex-col justify-center items-center flex-grow py-4">
-                           <div className="h-6 mb-1">
-                                {titlePrefix && <h3 className="text-sm font-semibold text-primary">{titlePrefix}</h3>}
-                           </div>
-                           <p className="text-base font-semibold text-foreground line-clamp-2 h-12 flex items-center justify-center">
+                        <div className="py-4">
+                           {titlePrefix && <h3 className="text-sm font-semibold text-primary mb-1">{titlePrefix}</h3>}
+                           <p className="text-base font-semibold text-foreground line-clamp-2">
                                {titleSuffix}
                            </p>
                         </div>
-                        <p className="text-sm text-muted-foreground mt-auto flex-shrink-0 pb-2">{type}</p>
+                        <p className="text-sm text-muted-foreground">{type}</p>
                     </div>
                 </CardContent>
             </Link>
@@ -59,9 +55,9 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const [recentActivities, setRecentActivities] = useState<HistoryItem[]>([]);
+  const [recentActivities, setRecentActivities] = React.useState<HistoryItem[]>([]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     setRecentActivities(getHistoryItems());
   }, []);
 
