@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -215,20 +213,18 @@ export default function SignupPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="semester">Semester</Label>
-                 <Select onValueChange={setSemester} value={semester} disabled={!semesterType} required>
-                    <SelectTrigger id="semester">
-                        <SelectValue placeholder={semesterType ? "Select semester..." : "Select session first..."} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {semesterOptions.map(option => (
-                            <SelectItem key={option} value={option}>{option}</SelectItem>
-                        ))}
-                    </SelectContent>
-                 </Select>
-              </div>
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="semester">Semester</Label>
+               <Select onValueChange={setSemester} value={semester} disabled={!semesterType} required>
+                  <SelectTrigger id="semester">
+                      <SelectValue placeholder={semesterType ? "Select semester..." : "Select session first..."} />
+                  </SelectTrigger>
+                  <SelectContent>
+                      {semesterOptions.map(option => (
+                          <SelectItem key={option} value={option}>{option}</SelectItem>
+                      ))}
+                  </SelectContent>
+               </Select>
             </div>
             <Button
               type="submit"
