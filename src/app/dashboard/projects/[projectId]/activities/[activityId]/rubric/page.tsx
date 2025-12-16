@@ -96,7 +96,7 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
   
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="w-[95vw] max-w-4xl h-[90vh] flex flex-col p-0">
+      <DialogContent className="w-[95vw] max-w-4xl h-auto md:h-[90vh] flex flex-col p-0">
         <DialogHeader className="p-6 pb-2 flex-shrink-0">
           <DialogTitle className={cn(existingCriteria && "text-primary")}>
             {existingCriteria ? 'Edit Criterion' : 'Add New Criterion'}
@@ -389,5 +389,3 @@ export default function ManageRubricPage() {
     </div>
   );
 }
-
-    

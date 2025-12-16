@@ -194,11 +194,11 @@ export default function ProjectsPage() {
                         />
                     </div>
                      {(role === 'Admin' || role === 'Faculty') && (
-                        <div className="flex gap-2 w-full sm:w-auto">
-                            <Button size="sm" onClick={() => setIsAddProjectDialogOpen(true)} className="flex-1" style={{ backgroundColor: '#ff751f', color: 'white' }}>
+                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                            <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }}>
                                 <PlusCircle /> Add Project
                             </Button>
-                            <Button size="sm" variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="flex-1" style={{ backgroundColor: '#ff3131', color: 'white' }}>
+                            <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }}>
                                 <Trash2 /> Remove
                             </Button>
                         </div>

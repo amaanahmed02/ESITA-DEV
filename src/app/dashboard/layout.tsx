@@ -251,7 +251,9 @@ export default function DashboardLayout({
                   )}
                    {isDashboard && <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>}
                 </div>
-                <GlobalFilters />
+                <div className="w-full md:w-auto">
+                    <GlobalFilters />
+                </div>
             </div>
             <div className="bg-background rounded-lg shadow-sm p-4 md:p-6">
               {children}
