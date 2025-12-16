@@ -26,16 +26,27 @@ const typeMap: Record<HistoryItem['type'], { icon: React.ElementType, color: str
 const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
     const typeInfo = typeMap[type] || typeMap['Dashboard'];
     const Icon = typeInfo.icon;
+    
+    const hasColon = title.includes(':');
+    const [titlePrefix, titleSuffix] = hasColon ? title.split(/:\s*/, 2) : [null, title];
+
     return (
         <Card className="hover:shadow-lg transition-shadow duration-200 h-full">
              <Link href={href} className="block h-full">
                 <CardContent className="p-6 h-full">
-                    <div className="flex flex-col items-center text-center gap-4 h-full justify-center">
-                        <div className={`p-3 rounded-full ${typeInfo.bg}`}>
-                            <Icon className={`h-8 w-8 ${typeInfo.color}`} />
+                    <div className="flex flex-col items-center text-center h-full">
+                        <div className="flex-shrink-0">
+                          <div className={`p-3 rounded-full ${typeInfo.bg}`}>
+                              <Icon className={`h-8 w-8 ${typeInfo.color}`} />
+                          </div>
                         </div>
-                        <h3 className="text-base font-semibold line-clamp-2 flex-grow-0">{title}</h3>
-                        <p className="text-sm text-muted-foreground">{type}</p>
+                        <div className="flex flex-col justify-center flex-grow mt-4">
+                           {titlePrefix && <h3 className="text-base font-semibold">{titlePrefix}</h3>}
+                           <p className={`text-base ${titlePrefix ? 'text-muted-foreground' : 'font-semibold'} line-clamp-2`}>
+                               {titleSuffix}
+                           </p>
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-auto flex-shrink-0 pt-2">{type}</p>
                     </div>
                 </CardContent>
             </Link>
