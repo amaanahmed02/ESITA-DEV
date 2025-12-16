@@ -40,7 +40,7 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
                               <Icon className={`h-8 w-8 ${typeInfo.color}`} />
                           </div>
                         </div>
-                        <div className="flex flex-col justify-center flex-grow mt-4">
+                        <div className="flex flex-col justify-center flex-grow mt-4 min-h-[4.5rem]">
                            {titlePrefix && <h3 className="text-base font-semibold">{titlePrefix}</h3>}
                            <p className={`text-base ${titlePrefix ? 'text-muted-foreground' : 'font-semibold'} line-clamp-2`}>
                                {titleSuffix}
