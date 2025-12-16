@@ -249,7 +249,7 @@ export default function StudentEvaluationPage() {
             <Table className="min-w-[1600px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="sticky left-0 z-10 bg-background w-[300px] min-w-[300px] border-r">
+                  <TableHead className="w-[300px] min-w-[300px] border-r bg-background">
                     Criteria
                   </TableHead>
                   {evaluationLevels.map(level => (
@@ -265,7 +265,7 @@ export default function StudentEvaluationPage() {
                   const selectedLevelId = evaluation.criteriaEvaluations?.find(ce => ce.criteriaId === criterion.id)?.evaluationLevelId;
                   return (
                     <TableRow key={criterion.id}>
-                      <TableCell className="sticky left-0 z-10 bg-background font-medium align-top border-r">
+                      <TableCell className="font-medium align-top border-r bg-background">
                         <p className="font-semibold text-primary">{criterion.text}</p>
                         <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
                         {criterion.subText && (
@@ -338,9 +338,5 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
-
-    
-
-    
 
     
