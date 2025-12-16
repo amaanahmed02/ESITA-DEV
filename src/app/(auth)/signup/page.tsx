@@ -109,7 +109,6 @@ export default function SignupPage() {
           <CardTitle className="text-3xl font-headline text-primary">
             Create Account
           </CardTitle>
-          <CardDescription>Join AcademiaPro</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
