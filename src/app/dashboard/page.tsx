@@ -33,20 +33,22 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
     return (
         <Card className="hover:shadow-lg transition-shadow duration-200 h-full">
              <Link href={href} className="block h-full">
-                <CardContent className="p-6 h-full">
-                    <div className="flex flex-col items-center text-center h-full">
-                        <div className="flex-shrink-0">
-                          <div className={`p-3 rounded-full ${typeInfo.bg}`}>
+                <CardContent className="p-4 h-full">
+                    <div className="flex flex-col text-center h-full">
+                        <div className="flex-shrink-0 pt-2">
+                          <div className={`p-3 rounded-full inline-block ${typeInfo.bg}`}>
                               <Icon className={`h-8 w-8 ${typeInfo.color}`} />
                           </div>
                         </div>
-                        <div className="flex flex-col justify-center items-center flex-grow py-4 h-24">
-                           {titlePrefix && <h3 className="text-base font-semibold">{titlePrefix}</h3>}
-                           <p className={`text-base ${titlePrefix ? 'text-sm text-muted-foreground' : 'font-semibold'} line-clamp-2`}>
+                        <div className="flex flex-col justify-center items-center flex-grow py-4">
+                           <div className="h-6 mb-1">
+                                {titlePrefix && <h3 className="text-sm font-semibold text-primary">{titlePrefix}</h3>}
+                           </div>
+                           <p className="text-base font-semibold text-foreground line-clamp-2 h-12 flex items-center justify-center">
                                {titleSuffix}
                            </p>
                         </div>
-                        <p className="text-sm text-muted-foreground mt-auto flex-shrink-0 pt-2">{type}</p>
+                        <p className="text-sm text-muted-foreground mt-auto flex-shrink-0 pb-2">{type}</p>
                     </div>
                 </CardContent>
             </Link>
