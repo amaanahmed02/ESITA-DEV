@@ -191,7 +191,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'PRESENTATION SKILLS',
-        subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
+        subText: '- Clarity & Hierarchy of Information\n- Graphic Representation & Visual Appeal\n- Verbal & Written Communication\n- Technical Drawings & Documentation',
         weightage: 10,
         bloomsLevel: 'Understand',
         levelDescriptions: {
@@ -250,7 +250,7 @@ export const literatureCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'PRESENTATION SKILLS',
-        subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
+        subText: '- Clarity & Hierarchy of Information.\n- Graphic Representation & Visual Appeal.\n- Verbal & Written Communication.\n- Technical Drawings & Documentation.',
         weightage: 15,
         bloomsLevel: 'Understand',
         levelDescriptions: {
@@ -343,7 +343,7 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
   {
     text: 'PRESENTATION SKILLS',
     subText:
-      '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
+      '- Clarity & Hierarchy of Information\n- Graphic Representation & Visual Appeal\n- Verbal & Written Communication\n- Technical Drawings & Documentation',
     weightage: 10,
     bloomsLevel: 'Understand',
     levelDescriptions: {
@@ -360,7 +360,7 @@ export const dataCollectionRubric: Omit<Criteria, 'id'>[] = [
 export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
     {
         text: 'Geographical & Physical Documentation',
-        subText: "The process of surveying a site's location, orientation, boundaries, topography, vegetation, water bodies, circulation paths, built structures, and open spaces to develop a layered understanding of the site's physical character.",
+        subText: "- Site orientation and boundaries\n- Topography and vegetation\n- Water bodies and circulation paths\n- Built structures and open spaces",
         weightage: 20,
         bloomsLevel: 'Remember',
         levelDescriptions: {
@@ -374,7 +374,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'Climatic & Environmental Response',
-        subText: 'Involves the study and analysis of sun paths, wind directions, rainfall, humidity, natural drainage, and vegetation to optimize design for natural ventilation, daylighting, shading, and thermal comfort.',
+        subText: '- Sun paths and wind directions\n- Rainfall and humidity analysis\n- Natural drainage patterns\n- Shading and thermal comfort strategies',
         weightage: 10,
         bloomsLevel: 'Apply',
         levelDescriptions: {
@@ -388,7 +388,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'Cultural & Social Context',
-        subText: 'Encompasses understanding user behavior, community patterns, local traditions, daily rhythms, and other culturally significant features that can influence design use and spatial hierarchy.',
+        subText: '- User behavior and community patterns\n- Local traditions and daily rhythms\n- Culturally significant features\n- Influence on spatial hierarchy',
         weightage: 10,
         bloomsLevel: 'Understand',
         levelDescriptions: {
@@ -402,7 +402,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'Infrastructure & Services',
-        subText: 'Involves analyzing access roads, parking, utilities, water and sewage systems, power lines, service entries, and proximity to essential facilities.',
+        subText: '- Access roads and parking\n- Utilities (water, sewage, power)\n- Service entries and proximity to facilities',
         weightage: 10,
         bloomsLevel: 'Analyze',
         levelDescriptions: {
@@ -416,7 +416,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'Site Challenges & Constraints',
-        subText: 'Recognizes legal, topographical, or environmental issues such as slope instability, flooding, poor soil conditions, or noise pollution, and how to strategize mitigation measures.',
+        subText: '- Legal, topographical, or environmental issues\n- Mitigation strategies for slope instability, flooding, noise, etc.',
         weightage: 20,
         bloomsLevel: 'Evaluate',
         levelDescriptions: {
@@ -430,7 +430,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'Opportunities & Potentials',
-        subText: 'Highlights beneficial site features like scenic views, natural buffers, potential for passive design, community integration, or future expansion possibilities.',
+        subText: '- Scenic views and natural buffers\n- Potential for passive design\n- Community integration and future expansion',
         weightage: 20,
         bloomsLevel: 'Create',
         levelDescriptions: {
@@ -444,7 +444,7 @@ export const siteAnalysisRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'PRESENTATION SKILLS',
-        subText: '-Clarity & Hierarchy of Information.\n-Graphic Representation & Visual Appeal.\n-Verbal & Written Communication.\n-Technical Drawings & Documentation.',
+        subText: '- Clarity & Hierarchy of Information\n- Graphic Representation & Visual Appeal\n- Verbal & Written Communication\n- Technical Drawings & Documentation',
         weightage: 10,
         bloomsLevel: 'Apply',
         levelDescriptions: {
@@ -503,7 +503,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'PRESENTATION SKILLS',
-        subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
+        subText: '- Clarity & Hierarchy of Information\n- Graphic Representation & Visual Appeal\n- Verbal & Written Communication\n- Technical Drawings & Documentation',
         weightage: 10,
         bloomsLevel: 'Understand',
         levelDescriptions: {
@@ -520,7 +520,7 @@ export const conceptualDesignRubric: Omit<Criteria, 'id'>[] = [
 export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     {
         text: 'SITE ANALYSIS & CONTEXTUAL UNDERSTANDING',
-        subText: '-Environmental & Climatic Response: Understanding of climate, topography, vegetation, and hydrology, and their impact on design.\n-Cultural & Socioeconomic Context: Awareness of local traditions, lifestyles, and socio-economic factors influencing resort design.\n-Spatial & Visual Connectivity: Consideration of views, access points, and relationship with the surroundings.\n-Site Constraints & Opportunities: Identification of site challenges (e.g., legal restrictions, natural hazards) and potential advantages for design.',
+        subText: '- Environmental & Climatic Response\n- Cultural & Socioeconomic Context\n- Spatial & Visual Connectivity\n- Site Constraints & Opportunities',
         weightage: 20,
         bloomsLevel: 'Remember',
         levelDescriptions: {
@@ -534,7 +534,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'SUSTAINABILITY & ENVIRONMENTAL RESPONSIVENESS',
-        subText: '-Passive Design Strategies: Use of natural light, ventilation, shading, and other passive techniques.\n-Water & Waste Management: Integration of rainwater harvesting, greywater recycling, and solid waste disposal methods.\n-Material Selection & Lifecycle Considerations: Use of eco-friendly, locally available, and low-carbon materials.\n-Energy Efficiency & Carbon Footprint: Implementation of renewable energy sources and energy-efficient systems.',
+        subText: '- Passive Design Strategies\n- Water & Waste Management\n- Material Selection & Lifecycle Considerations\n- Energy Efficiency & Carbon Footprint',
         weightage: 40,
         bloomsLevel: 'Apply',
         levelDescriptions: {
@@ -548,7 +548,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'FUNCTIONALITY & SPATIAL ORGANISATION',
-        subText: '-Zoning & Space Planning: Logical arrangement of public, semi-public, and private spaces.\n-Circulation & Accessibility: Efficient movement patterns for guests, staff, and service areas, including accessibility provisions.\n-User Experience & Comfort: Consideration of privacy, interaction with nature, and guest convenience.\n-Operational Efficiency: Optimization of back-of-house functions like housekeeping, kitchens, and maintenance areas.',
+        subText: '- Zoning & Space Planning\n- Circulation & Accessibility\n- User Experience & Comfort\n- Operational Efficiency',
         weightage: 15,
         bloomsLevel: 'Apply',
         levelDescriptions: {
@@ -562,7 +562,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     },
     {
         text: 'PRESENTATION SKILLS',
-        subText: '-Clarity & Hierarchy of Information\n-Graphic Representation & Visual Appeal\n-Verbal & Written Communication\n-Technical Drawings & Documentation',
+        subText: '- Clarity & Hierarchy of Information\n- Graphic Representation & Visual Appeal\n- Verbal & Written Communication\n- Technical Drawings & Documentation',
         weightage: 10,
         bloomsLevel: 'Understand',
         levelDescriptions: {
@@ -575,3 +575,5 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         }
     }
 ];
+
+    

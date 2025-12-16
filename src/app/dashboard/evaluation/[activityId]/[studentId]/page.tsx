@@ -264,10 +264,10 @@ export default function StudentEvaluationPage() {
                       <p className="text-xs text-muted-foreground mt-1">({criterion.weightage}%)</p>
                       {criterion.subText && (
                         <ul className="mt-2 space-y-1.5">
-                          {criterion.subText.split('\\n').filter(line => line.trim() !== '').map((line, i) => (
+                          {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
                               <li key={i} className="flex items-start gap-2">
                                   <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
-                                  <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
+                                  <span className="text-xs text-muted-foreground whitespace-pre-wrap">{line.replace(/^-/, '').trim()}</span>
                               </li>
                           ))}
                         </ul>
@@ -282,7 +282,7 @@ export default function StudentEvaluationPage() {
                                   selectedLevelId === level.id && "bg-primary/20 hover:bg-primary/30"
                               )}
                           >
-                              <p>{criterion.levelDescriptions[level.id] || ''}</p>
+                              <p className="whitespace-pre-wrap">{criterion.levelDescriptions[level.id] || ''}</p>
                               {selectedLevelId === level.id && <Check className="h-5 w-5 text-primary flex-shrink-0 ml-2"/>}
                          </button>
                       </div>
