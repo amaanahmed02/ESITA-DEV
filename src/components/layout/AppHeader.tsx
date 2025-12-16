@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 
 interface AppHeaderProps {
@@ -36,6 +37,7 @@ interface AppHeaderProps {
 export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProps) {
   const { user, logout } = useAuth();
   const [showLogoutAlert, setShowLogoutAlert] = useState(false);
+  const isMobile = useIsMobile();
 
   return (
     <>
