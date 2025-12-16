@@ -128,14 +128,11 @@ const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, ex
                        </SelectContent>
                     </Select>
                   </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                   <div className="space-y-1 md:col-span-1">
+                   <div className="space-y-1">
                     <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
                     <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-white dark:bg-gray-950" />
                   </div>
-                  <div className="md:col-span-2 space-y-1">
+                  <div className="space-y-1">
                     <Label htmlFor="subText">Sub-Text (Bullet points, one per line)</Label>
                     <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={3} className="bg-white dark:bg-gray-950" />
                   </div>
