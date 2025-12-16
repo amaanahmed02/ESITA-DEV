@@ -41,7 +41,7 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full bg-transparent">
+      <header className="sticky top-0 z-30 w-full bg-background border-b">
         <div className="container flex h-16 items-center px-4 md:px-6">
           {/* Left side: Menu button for mobile */}
           <div className="flex items-center gap-2 md:hidden">
@@ -79,10 +79,17 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setShowLogoutAlert(true)}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
-                </DropdownMenuItem>
+                {isMobile && (
+                  <DropdownMenuItem onClick={() => setShowLogoutAlert(true)}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                )}
+                 {!isMobile && (
+                  <DropdownMenuItem disabled>
+                    <p className="text-xs text-muted-foreground">Logout via sidebar</p>
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
