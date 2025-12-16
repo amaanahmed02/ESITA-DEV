@@ -112,15 +112,6 @@ export const removeMockProject = (projectId: string, adminId: string) => {
     }
 };
 
-const defaultAdminId = 'user-admin-001';
-if (!mockProjects.some(p => p.adminId === defaultAdminId)) {
-    addMockProject({
-        title: 'SUSTAINABLE RESORT RETREAT',
-        description: 'Design an ecologically sustainable resort, enabling students to demonstrate comprehension of site-responsive architecture, landscape design, and hospitality requirements.',
-    }, defaultAdminId);
-}
-
-
 export const updateProjectActivity = (projectId: string, activityToUpdate: Activity, action: 'add' | 'update' | 'remove' | 'restore') => {
   const projectIndex = mockProjects.findIndex(p => p.id === projectId);
   if (projectIndex === -1) {
