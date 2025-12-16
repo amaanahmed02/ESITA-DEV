@@ -53,7 +53,7 @@ export default function LoginPage() {
           isLoading ? "scale-[1.02] opacity-80" : "scale-100 opacity-100"
         )}>
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-headline text-primary">ESITA Login</CardTitle>
+          <CardTitle className="text-3xl font-headline text-primary">ESITA</CardTitle>
           <CardDescription>Faculty Access</CardDescription>
         </CardHeader>
         <CardContent>
