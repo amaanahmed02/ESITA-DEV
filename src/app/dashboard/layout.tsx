@@ -234,12 +234,12 @@ export default function DashboardLayout({
         </SheetContent>
       </Sheet>
 
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <main className="flex flex-1 flex-col overflow-hidden">
         <AppHeader
           userName={user.name || ''}
           onMenuButtonClick={() => setIsMobileSheetOpen(true)}
         />
-        <main className="relative flex-1 overflow-y-auto bg-muted/30">
+        <div className="relative flex-1 overflow-y-auto bg-muted/30">
           <div className="container mx-auto max-w-7xl p-4 md:p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                 <div className="flex items-center gap-2">
@@ -260,8 +260,8 @@ export default function DashboardLayout({
             </div>
           </div>
           <Toaster />
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
