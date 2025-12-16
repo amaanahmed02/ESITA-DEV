@@ -105,15 +105,11 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
       })),
     }));
 
-    const defaultActivities = allActivities.filter(
-        activity => activity.name === 'Data Collection' || activity.name === 'Site Analysis'
-    );
-
     const newProject: Project = {
       id: projectId,
       ...newProjectData,
       adminId: adminId,
-      activities: defaultActivities, // Start with default activities
+      activities: [], // Start with an empty list of activities
       allActivities: allActivities,
     };
 
@@ -227,5 +223,3 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         });
     }
 };
-
-    
