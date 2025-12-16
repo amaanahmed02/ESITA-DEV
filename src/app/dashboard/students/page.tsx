@@ -342,7 +342,7 @@ export default function StudentListPage() {
                     <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
                     <TableHead>Roll No.</TableHead>
                     <TableHead>Student Name</TableHead>
-                    <TableHead className="text-center">Actions</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -411,3 +411,4 @@ export default function StudentListPage() {
   );
 
     
+
