@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { addHistoryItem } from '@/lib/history';
 import { getProjectById, getActivityById, getStudentById } from '@/data/mock';
 import GlobalFilters from '@/components/layout/GlobalFilters';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const navItems = [
   {
@@ -127,6 +128,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -234,32 +236,34 @@ export default function DashboardLayout({
         </SheetContent>
       </Sheet>
 
-      <main className="relative flex flex-1 flex-col overflow-y-auto bg-muted/30">
+      <div className="flex flex-1 flex-col bg-muted/30">
         <AppHeader
           userName={user.name || ''}
           onMenuButtonClick={() => setIsMobileSheetOpen(true)}
         />
-        <div className="container mx-auto max-w-7xl p-4 md:p-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-              <div className="flex items-center gap-2">
-                {showBackButton && (
-                  <Button variant="outline" size="sm" onClick={() => router.back()}>
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back
-                  </Button>
-                )}
-                  {isDashboard && <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>}
-              </div>
-              <div className="w-full md:w-auto">
-                  <GlobalFilters />
-              </div>
-          </div>
-          <div className="bg-background rounded-lg shadow-sm p-4 md:p-6">
-            {children}
-          </div>
-        </div>
+        <main className="flex-1">
+            <div className="container mx-auto max-w-7xl p-4 md:p-6">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div className="flex items-center gap-2">
+                        {showBackButton && (
+                        <Button variant="outline" size="sm" onClick={() => router.back()}>
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Back
+                        </Button>
+                        )}
+                        {isDashboard && <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>}
+                    </div>
+                    <div className="w-full md:w-auto">
+                        <GlobalFilters />
+                    </div>
+                </div>
+                <div className="bg-background rounded-lg shadow-sm p-4 md:p-6">
+                    {children}
+                </div>
+            </div>
+        </main>
         <Toaster />
-      </main>
+      </div>
     </div>
   );
 }
