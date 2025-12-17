@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -205,7 +206,7 @@ export default function SignupPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="session">Session</Label>
-              <Select onValueChange={(value: 'Odd' | 'Even') => handleSemesterTypeChange(value)} value={semesterType} required>
+              <Select onValueChange={(value: 'Odd' | 'Even' | '') => handleSemesterTypeChange(value)} value={semesterType} required>
                 <SelectTrigger id="session"><SelectValue placeholder="Select session type..." /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Odd">Odd</SelectItem>
