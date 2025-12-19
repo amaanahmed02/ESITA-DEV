@@ -24,15 +24,15 @@ export default function GlobalFilters() {
   const handleSemesterTypeChange = (value: 'Odd' | 'Even' | '') => {
     setSemesterType(value);
     // Reset semester number if it's not valid for the new type
-    const validOptions = value === 'Odd' ? ['1','3','5','7','9'] : ['2','4','6','8','10'];
-    if (!validOptions.includes(semesterNumber)) {
+    const validOptions = value === 'Odd' ? ['1','3','5','7','9'] : (value === 'Even' ? ['2','4','6','8','10'] : []);
+    if (value !== '' && !validOptions.includes(semesterNumber)) {
       setSemesterNumber('');
     }
   };
   
   return (
     <div className="flex flex-col sm:flex-row items-end gap-2 sm:gap-4 w-full sm:w-auto">
-        <div className="grid w-full sm:w-auto items-center gap-1.5">
+        <div className="w-full sm:w-auto space-y-1.5">
             <Label htmlFor="session-filter" className="text-xs">Academic Year</Label>
             <Select value={session} onValueChange={setSession}>
                 <SelectTrigger id="session-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue placeholder="Select..."/></SelectTrigger>
@@ -42,7 +42,7 @@ export default function GlobalFilters() {
                 </SelectContent>
             </Select>
         </div>
-        <div className="grid w-full sm:w-auto items-center gap-1.5">
+        <div className="w-full sm:w-auto space-y-1.5">
             <Label htmlFor="semester-type-filter" className="text-xs">Session</Label>
             <Select value={semesterType} onValueChange={handleSemesterTypeChange}>
                 <SelectTrigger id="semester-type-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue placeholder="Select..." /></SelectTrigger>
@@ -52,7 +52,7 @@ export default function GlobalFilters() {
                 </SelectContent>
             </Select>
         </div>
-        <div className="grid w-full sm:w-auto items-center gap-1.5">
+        <div className="w-full sm:w-auto space-y-1.5">
             <Label htmlFor="semester-number-filter" className="text-xs">Semester</Label>
             <Select value={semesterNumber} onValueChange={setSemesterNumber} >
                 <SelectTrigger id="semester-number-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border">
