@@ -92,15 +92,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = useCallback(async () => {
     setIsLoading(true);
-    if(user) {
-      clearHistory(user.id);
-    }
     localStorage.removeItem('mock-user-profile');
     setUser(null);
     setRole(null);
     router.push('/login');
     setIsLoading(false);
-  }, [router, user]);
+  }, [router]);
 
   const authContextValue = useMemo(() => ({
     user,
