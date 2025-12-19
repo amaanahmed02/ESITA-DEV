@@ -8,15 +8,17 @@ export type HistoryItem = {
     timestamp: number;
 }
 
-const HISTORY_KEY = 'recent-activity-history-v3';
+const HISTORY_KEY_PREFIX = 'recent-activity-history-v3';
 const MAX_HISTORY_ITEMS = 4;
 
-export const getHistoryItems = (): HistoryItem[] => {
-    if (typeof window === 'undefined') {
+const getHistoryKey = (userId: string) => `${HISTORY_KEY_PREFIX}-${userId}`;
+
+export const getHistoryItems = (userId: string): HistoryItem[] => {
+    if (typeof window === 'undefined' || !userId) {
         return [];
     }
     try {
-        const storedHistory = localStorage.getItem(HISTORY_KEY);
+        const storedHistory = localStorage.getItem(getHistoryKey(userId));
         if (storedHistory) {
             return JSON.parse(storedHistory) as HistoryItem[];
         }
@@ -26,12 +28,12 @@ export const getHistoryItems = (): HistoryItem[] => {
     return [];
 };
 
-export const addHistoryItem = (newItem: Omit<HistoryItem, 'timestamp'>) => {
-    if (typeof window === 'undefined' || !newItem.href || !newItem.title) {
+export const addHistoryItem = (newItem: Omit<HistoryItem, 'timestamp'>, userId: string) => {
+    if (typeof window === 'undefined' || !newItem.href || !newItem.title || !userId) {
         return;
     }
 
-    const currentHistory = getHistoryItems();
+    const currentHistory = getHistoryItems(userId);
     
     // Remove any existing item with the same href to avoid duplicates and ensure the new one is on top
     const filteredHistory = currentHistory.filter(item => item.href !== newItem.href);
@@ -42,8 +44,19 @@ export const addHistoryItem = (newItem: Omit<HistoryItem, 'timestamp'>) => {
     ].slice(0, MAX_HISTORY_ITEMS);
 
     try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
+        localStorage.setItem(getHistoryKey(userId), JSON.stringify(newHistory));
     } catch (error) {
         console.error("Failed to save history to localStorage", error);
+    }
+};
+
+export const clearHistory = (userId: string) => {
+    if (typeof window === 'undefined' || !userId) {
+        return;
+    }
+    try {
+        localStorage.removeItem(getHistoryKey(userId));
+    } catch (error) {
+        console.error("Failed to clear history from localStorage", error);
     }
 };

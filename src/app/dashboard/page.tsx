@@ -63,8 +63,10 @@ export default function DashboardPage() {
   const [recentActivities, setRecentActivities] = React.useState<HistoryItem[]>([]);
 
   React.useEffect(() => {
-    setRecentActivities(getHistoryItems());
-  }, []);
+    if (user) {
+        setRecentActivities(getHistoryItems(user.id));
+    }
+  }, [user]);
 
   if (!user) {
     return null; // Or a loading state, though layout handles redirect

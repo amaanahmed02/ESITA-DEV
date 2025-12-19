@@ -6,6 +6,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect, useMe
 import { useRouter } from 'next/navigation';
 import { addMockUser, getUserByEmail } from '@/data/mock';
 import { useToast } from '@/hooks/use-toast';
+import { clearHistory } from '@/lib/history';
 
 interface AuthContextType {
   user: User | null;
@@ -42,10 +43,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signup = useCallback(async (userData: Omit<User, 'id' | 'role'> & {password: string}) => {
     setIsLoading(true);
     
-    // In a real app, password would be handled securely. Here we just exclude it from the stored user object.
     const { password, ...newUserProfile } = userData;
 
-    // Check if user already exists
     if (getUserByEmail(newUserProfile.email || '')) {
       toast({
         title: "Signup Failed",
@@ -58,11 +57,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const newUser: User = {
         id: `user-${Date.now()}`,
-        role: 'Faculty', // All signups are for Faculty
+        role: 'Faculty',
         ...newUserProfile
     };
     
-    // In a real app, you'd save this to a database with a hashed password.
     addMockUser(newUser, password);
 
     toast({
@@ -72,7 +70,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     
     router.push('/login');
     setIsLoading(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast, router]);
 
   const login = useCallback(async (email: string, password: string) => {
@@ -81,7 +78,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const foundUser = getUserByEmail(email);
 
     if (foundUser && foundUser.password === password) {
-        // Exclude password before saving to state and localStorage
         const { password: _, ...userProfile } = foundUser;
 
         localStorage.setItem('mock-user-profile', JSON.stringify(userProfile));
@@ -92,18 +88,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setIsLoading(false);
         throw new Error("Invalid email or password.");
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   const logout = useCallback(async () => {
     setIsLoading(true);
+    if(user) {
+      clearHistory(user.id);
+    }
     localStorage.removeItem('mock-user-profile');
     setUser(null);
     setRole(null);
     router.push('/login');
     setIsLoading(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router]);
+  }, [router, user]);
 
   const authContextValue = useMemo(() => ({
     user,

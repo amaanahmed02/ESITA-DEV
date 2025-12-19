@@ -137,7 +137,7 @@ export default function DashboardLayout({
   }, [user, isLoading, router]);
   
   useEffect(() => {
-    if (pathname === '/dashboard') {
+    if (pathname === '/dashboard' || !user) {
         return;
     }
       
@@ -149,9 +149,9 @@ export default function DashboardLayout({
             href: pathname,
             title: title,
             type: navItem.title as any, 
-        });
+        }, user.id);
     }
-  }, [pathname]);
+  }, [pathname, user]);
 
   if (isLoading || !user) {
     return (
