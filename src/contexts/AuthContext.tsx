@@ -6,7 +6,6 @@ import React, { createContext, useContext, useState, ReactNode, useEffect, useMe
 import { useRouter } from 'next/navigation';
 import { addMockUser, getUserByEmail } from '@/data/mock';
 import { useToast } from '@/hooks/use-toast';
-import { clearHistory } from '@/lib/history';
 
 interface AuthContextType {
   user: User | null;
@@ -21,7 +20,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [role, setRole] = useState<UserRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const { toast } = useToast();
@@ -32,8 +30,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         const storedUser = JSON.parse(storedUserJson);
         setUser(storedUser);
-        setRole(storedUser.role);
       } catch (e) {
+        console.error("Failed to parse user from localStorage", e);
         localStorage.removeItem('mock-user-profile');
       }
     }
@@ -82,7 +80,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         localStorage.setItem('mock-user-profile', JSON.stringify(userProfile));
         setUser(userProfile);
-        setRole(userProfile.role);
         router.push('/dashboard');
     } else {
         setIsLoading(false);
@@ -94,19 +91,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
     localStorage.removeItem('mock-user-profile');
     setUser(null);
-    setRole(null);
     router.push('/login');
     setIsLoading(false);
   }, [router]);
 
   const authContextValue = useMemo(() => ({
     user,
-    role,
+    role: user?.role || null,
     isLoading,
     login,
     logout,
     signup
-  }), [user, role, isLoading, login, logout, signup]);
+  }), [user, isLoading, login, logout, signup]);
 
 
   return (
