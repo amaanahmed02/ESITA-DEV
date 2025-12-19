@@ -1,25 +1,15 @@
 
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useAuth } from '@/contexts/AuthContext';
 import { Label } from '@/components/ui/label';
 
 export default function GlobalFilters() {
-  const { user } = useAuth();
   
-  const [session, setSession] = useState(user?.academicYear || '');
-  const [semesterType, setSemesterType] = useState(user?.semesterType || '');
-  const [semesterNumber, setSemesterNumber] = useState(user?.semester || '');
-
-  useEffect(() => {
-    if (user) {
-      setSession(user.academicYear || '');
-      setSemesterType(user.semesterType || '');
-      setSemesterNumber(user.semester || '');
-    }
-  }, [user]);
+  const [session, setSession] = useState('');
+  const [semesterType, setSemesterType] = useState<'Odd' | 'Even' | ''>('');
+  const [semesterNumber, setSemesterNumber] = useState('');
 
   const semesterNumberOptions = useMemo(() => {
     if (semesterType === 'Odd') {
@@ -32,25 +22,20 @@ export default function GlobalFilters() {
   }, [semesterType]);
 
   const handleSemesterTypeChange = (value: 'Odd' | 'Even' | '') => {
-    setSemesterType(value as 'Odd' | 'Even');
+    setSemesterType(value);
     // Reset semester number if it's not valid for the new type
     const validOptions = value === 'Odd' ? ['1','3','5','7','9'] : ['2','4','6','8','10'];
     if (!validOptions.includes(semesterNumber)) {
       setSemesterNumber('');
     }
   };
-
-
-  if (!user) {
-    return null;
-  }
   
   return (
     <div className="flex flex-col sm:flex-row items-end gap-2 sm:gap-4 w-full sm:w-auto">
         <div className="grid w-full sm:w-auto items-center gap-1.5">
             <Label htmlFor="session-filter" className="text-xs">Academic Year</Label>
             <Select value={session} onValueChange={setSession}>
-                <SelectTrigger id="session-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="session-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue placeholder="Select..."/></SelectTrigger>
                 <SelectContent>
                     <SelectItem value="2024-2025">2024-2025</SelectItem>
                     <SelectItem value="2025-2026">2025-2026</SelectItem>
@@ -59,8 +44,8 @@ export default function GlobalFilters() {
         </div>
         <div className="grid w-full sm:w-auto items-center gap-1.5">
             <Label htmlFor="semester-type-filter" className="text-xs">Session</Label>
-            <Select value={semesterType} onValueChange={(value: 'Odd' | 'Even' | '') => handleSemesterTypeChange(value)}>
-                <SelectTrigger id="semester-type-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue /></SelectTrigger>
+            <Select value={semesterType} onValueChange={handleSemesterTypeChange}>
+                <SelectTrigger id="semester-type-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue placeholder="Select..." /></SelectTrigger>
                 <SelectContent>
                     <SelectItem value="Odd">Odd</SelectItem>
                     <SelectItem value="Even">Even</SelectItem>

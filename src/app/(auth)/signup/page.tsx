@@ -12,12 +12,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
-import React, { useState, FormEvent, useMemo } from 'react';
+import React, { useState, FormEvent } from 'react';
 import { Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -28,32 +27,14 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [institution, setInstitution] = useState('');
   const [department, setDepartment] = useState('');
-  const [academicYear, setAcademicYear] = useState('');
-  const [semesterType, setSemesterType] = useState<'Odd' | 'Even' | ''>('');
-  const [semester, setSemester] = useState('');
   
   const { signup, isLoading } = useAuth();
   const { toast } = useToast();
 
-  const semesterOptions = useMemo(() => {
-    if (semesterType === 'Odd') {
-      return ['1', '3', '5', '7', '9'];
-    }
-    if (semesterType === 'Even') {
-      return ['2', '4', '6', '8', '10'];
-    }
-    return [];
-  }, [semesterType]);
-
-  const handleSemesterTypeChange = (value: 'Odd' | 'Even' | '') => {
-    setSemesterType(value as 'Odd' | 'Even');
-    setSemester(''); // Reset semester when type changes
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (!name || !email || !password || !confirmPassword || !institution || !department || !academicYear || !semesterType || !semester) {
+    if (!name || !email || !password || !confirmPassword || !institution || !department) {
       toast({
         title: 'Signup Error',
         description: 'Please fill out all fields.',
@@ -78,9 +59,6 @@ export default function SignupPage() {
           institution, 
           department,
           password,
-          academicYear,
-          semesterType,
-          semester,
       });
     } catch (error) {
       toast({
@@ -193,39 +171,6 @@ export default function SignupPage() {
                 onChange={(e) => setDepartment(e.target.value)}
                 required
               />
-            </div>
-             <div className="space-y-2">
-              <Label htmlFor="academicYear">Academic Year</Label>
-              <Input
-                id="academicYear"
-                value={academicYear}
-                onChange={(e) => setAcademicYear(e.target.value)}
-                placeholder="e.g., 2024-2025"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="session">Session</Label>
-              <Select onValueChange={(value: 'Odd' | 'Even' | '') => handleSemesterTypeChange(value)} value={semesterType} required>
-                <SelectTrigger id="session"><SelectValue placeholder="Select session type..." /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Odd">Odd</SelectItem>
-                  <SelectItem value="Even">Even</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="semester">Semester</Label>
-               <Select onValueChange={setSemester} value={semester} disabled={!semesterType} required>
-                  <SelectTrigger id="semester">
-                      <SelectValue placeholder={semesterType ? "Select semester..." : "Select session first..."} />
-                  </SelectTrigger>
-                  <SelectContent>
-                      {semesterOptions.map(option => (
-                          <SelectItem key={option} value={option}>{option}</SelectItem>
-                      ))}
-                  </SelectContent>
-               </Select>
             </div>
             <Button
               type="submit"
