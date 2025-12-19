@@ -33,7 +33,7 @@ export default function GlobalFilters() {
   return (
     <div className="flex flex-col sm:flex-row items-end gap-2 sm:gap-4 w-full sm:w-auto">
         <div className="w-full sm:w-auto space-y-1.5">
-            <Label htmlFor="session-filter" className="text-xs">Academic Year</Label>
+            <Label htmlFor="session-filter" className="text-xs px-1">Academic Year</Label>
             <Select value={session} onValueChange={setSession}>
                 <SelectTrigger id="session-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue placeholder="Select..."/></SelectTrigger>
                 <SelectContent>
@@ -43,7 +43,7 @@ export default function GlobalFilters() {
             </Select>
         </div>
         <div className="w-full sm:w-auto space-y-1.5">
-            <Label htmlFor="semester-type-filter" className="text-xs">Session</Label>
+            <Label htmlFor="semester-type-filter" className="text-xs px-1">Session</Label>
             <Select value={semesterType} onValueChange={handleSemesterTypeChange}>
                 <SelectTrigger id="semester-type-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border"><SelectValue placeholder="Select..." /></SelectTrigger>
                 <SelectContent>
@@ -53,7 +53,7 @@ export default function GlobalFilters() {
             </Select>
         </div>
         <div className="w-full sm:w-auto space-y-1.5">
-            <Label htmlFor="semester-number-filter" className="text-xs">Semester</Label>
+            <Label htmlFor="semester-number-filter" className="text-xs px-1">Semester</Label>
             <Select value={semesterNumber} onValueChange={setSemesterNumber} >
                 <SelectTrigger id="semester-number-filter" className="w-full sm:w-auto min-w-[120px] bg-background border-border">
                     <SelectValue placeholder="Select..." />
