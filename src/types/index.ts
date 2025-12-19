@@ -1,6 +1,7 @@
 
 
 export type UserRole = 'Admin' | 'Student' | 'Faculty';
+export type SessionType = 'Odd' | 'Even' | '';
 
 export interface User {
   id: string; // Firebase UID
@@ -10,9 +11,6 @@ export interface User {
   // These fields are app-specific and would typically be stored in a separate user profile DB (e.g., Firestore)
   institution?: string;
   department?: string;
-  academicYear?: string;
-  semester?: string;
-  semesterType?: 'Odd' | 'Even';
 }
 
 export interface Student {
@@ -24,9 +22,9 @@ export interface Student {
   email?: string;
   institution?: string;
   department?: string;
-  academicYear?: string;
-  semester?: string;
-  semesterType?: 'Odd' | 'Even';
+  academicYear: string;
+  session: SessionType;
+  semester: string;
 }
 
 
@@ -35,6 +33,9 @@ export interface Project {
   title: string;
   description: string;
   adminId: string; // User ID of the admin/faculty who created it
+  academicYear: string;
+  session: SessionType;
+  semester: string;
   activities: Activity[];
   allActivities: Activity[]; // Master list of all activities, including removed ones
 }
@@ -170,7 +171,7 @@ export const designRubric: Omit<Criteria, 'id'>[] = [
             el1: "Design works with the site's natural features rather than against them, turning topography and vegetation into assets for aesthetics, ecology, and function.",
             el2: 'Natural features are incorporated thoughtfully, though a few opportunities are left unexplored.',
             el3: 'Site features are acknowledged and used in basic ways but lack creative application.',
-            el4: 'Natural elements are present in the design but treated superficially or inconsistently.',
+            el4: 'Natural elements are present in the design but treated superficially or inconstantly.',
             el5: 'Little attention given to the natural site context; features are minimally reflected.',
             el6: 'Natural features ignored completely, or design damages site conditions.'
         }
@@ -575,5 +576,7 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
         }
     }
 ];
+
+    
 
     

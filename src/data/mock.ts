@@ -1,5 +1,5 @@
 
-import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria } from '@/types';
+import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
 import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric } from '@/types';
 
 export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
@@ -25,22 +25,33 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
 
 export let mockStudents: Student[] = [];
 
-export const getMockStudents = (facultyId?: string): Student[] => {
+type FilterContext = { academicYear: string; session: SessionType; semester: string; };
+
+export const getMockStudents = (facultyId?: string, filters?: FilterContext): Student[] => {
     if (!facultyId) return [];
-    return mockStudents.filter(s => s.facultyId === facultyId);
+    let students = mockStudents.filter(s => s.facultyId === facultyId);
+    if (filters) {
+        students = students.filter(s => 
+            s.academicYear === filters.academicYear &&
+            s.session === filters.session &&
+            s.semester === filters.semester
+        );
+    }
+    return students;
 }
 
-export const addMockStudent = (studentData: Omit<Student, 'id' | 'facultyId'>, facultyId: string) => {
+export const addMockStudent = (studentData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>, facultyId: string, filters: FilterContext) => {
     const newStudent: Student = {
         id: `s${Date.now()}`,
         facultyId: facultyId,
-        ...studentData
+        ...studentData,
+        ...filters
     };
     mockStudents.push(newStudent);
 };
 
-export const addMockStudents = (newStudents: Omit<Student, 'id' | 'facultyId'>[], facultyId: string): number => {
-  const userStudents = mockStudents.filter(s => s.facultyId === facultyId);
+export const addMockStudents = (newStudents: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>[], facultyId: string, filters: FilterContext): number => {
+  const userStudents = getMockStudents(facultyId, filters);
   const existingRollNos = new Set(userStudents.map(s => s.rollNo.toLowerCase()));
   let addedCount = 0;
   
@@ -49,7 +60,8 @@ export const addMockStudents = (newStudents: Omit<Student, 'id' | 'facultyId'>[]
       const studentToAdd: Student = {
         id: `s${Date.now()}${Math.random()}`,
         facultyId: facultyId,
-        ...newStudent
+        ...newStudent,
+        ...filters,
       };
       mockStudents.push(studentToAdd);
       existingRollNos.add(studentToAdd.rollNo.toLowerCase());
@@ -79,7 +91,7 @@ export let mockStudentEvaluations: StudentEvaluation[] = [];
 
 // --- Data Manipulation Functions ---
 
-export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities'>, adminId: string) => {
+export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester'>, adminId: string, filters: FilterContext) => {
     const projectId = `p${Date.now()}`;
     
     const allActivities: Activity[] = predefinedActivityTemplates.map(template => ({
@@ -98,6 +110,7 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
       id: projectId,
       ...newProjectData,
       adminId: adminId,
+      ...filters,
       activities: [], // Start with an empty list of activities
       allActivities: allActivities,
     };
@@ -203,3 +216,5 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         });
     }
 };
+
+    

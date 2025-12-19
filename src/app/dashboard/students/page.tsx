@@ -26,8 +26,9 @@ import { useRouter } from 'next/navigation';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useFilters } from '@/contexts/FilterContext';
 
-const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id' | 'facultyId'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState('');
   const [rollNo, setRollNo] = useState('');
   const { toast } = useToast();
@@ -75,7 +76,7 @@ const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStude
 AddStudentForm.displayName = 'AddStudentForm';
 
 
-const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState(student.name);
   const [rollNo, setRollNo] = useState(student.rollNo);
   const { toast } = useToast();
@@ -135,6 +136,7 @@ export default function StudentListPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { user, role } = useAuth();
+  const { academicYear, session, semester, filtersSet } = useFilters();
   const router = useRouter();
   
   useEffect(() => {
@@ -144,43 +146,48 @@ export default function StudentListPage() {
   }, [role, router]);
 
   useEffect(() => {
-    if (user) {
-        setStudents(getMockStudents(user.id));
+    if (user && filtersSet) {
+        setStudents(getMockStudents(user.id, { academicYear, session, semester }));
+    } else {
+        setStudents([]);
     }
-  }, [user]);
+  }, [user, academicYear, session, semester, filtersSet]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
   }
   if (!user) return null;
 
-  const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'facultyId'>) => {
-    addMockStudent(newStudentData, user.id);
-    setStudents(getMockStudents(user.id));
+  const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => {
+    if (!filtersSet) return;
+    addMockStudent(newStudentData, user.id, { academicYear, session, semester });
+    setStudents(getMockStudents(user.id, { academicYear, session, semester }));
   };
   
-  const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId'>) => {
-    const student = getMockStudents(user.id).find(s => s.id === studentId);
+  const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => {
+    const student = students.find(s => s.id === studentId);
     if(student){
         Object.assign(student, updatedData);
     }
-    setStudents(getMockStudents(user.id));
+    setStudents(getMockStudents(user.id, { academicYear, session, semester }));
     setStudentToEdit(null);
   };
 
   const handleRemoveStudent = (studentId: string) => {
+    if (!filtersSet) return;
     removeMockStudent(studentId, user.id);
-    setStudents(getMockStudents(user.id));
+    setStudents(getMockStudents(user.id, { academicYear, session, semester }));
     setStudentToRemove(null); // Close confirmation dialog
     toast({ title: "Success", description: "Student removed successfully." });
   };
 
   const filteredStudents = useMemo(() => {
+    if (!filtersSet) return [];
     return students.filter(student =>
       student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       student.rollNo.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [students, searchTerm]);
+  }, [students, searchTerm, filtersSet]);
 
   const handleImportClick = () => {
     fileInputRef.current?.click();
@@ -190,6 +197,11 @@ export default function StudentListPage() {
     const file = event.target.files?.[0];
     if (!file) {
       toast({ title: "No file selected", variant: "destructive" });
+      return;
+    }
+     if (!filtersSet) {
+      toast({ title: "Filters Not Set", description: "Please select academic year, session, and semester before importing.", variant: "destructive" });
+      if (event.target) event.target.value = '';
       return;
     }
 
@@ -221,7 +233,7 @@ export default function StudentListPage() {
           return;
         }
 
-        const newStudents: Omit<Student, 'id' | 'facultyId'>[] = data.map((row: any) => ({
+        const newStudents: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>[] = data.map((row: any) => ({
           name: row[nameHeader]?.toString().trim() || '',
           rollNo: row[rollNoHeader]?.toString().trim() || '',
         })).filter(student => student.name && student.rollNo);
@@ -231,17 +243,17 @@ export default function StudentListPage() {
             return;
         }
 
-        const addedCount = addMockStudents(newStudents, user.id);
+        const addedCount = addMockStudents(newStudents, user.id, { academicYear, session, semester });
         
         if (addedCount === 0) {
-            toast({ title: "No New Students Added", description: "All students from the file already exist in your list." });
+            toast({ title: "No New Students Added", description: "All students from the file already exist for this academic session." });
             return;
         }
         
-        setStudents(getMockStudents(user.id)); 
+        setStudents(getMockStudents(user.id, { academicYear, session, semester })); 
         toast({
           title: "Import Successful",
-          description: `${addedCount} new student(s) have been added to your list.`,
+          description: `${addedCount} new student(s) have been added.`,
         });
     };
 
@@ -312,10 +324,11 @@ export default function StudentListPage() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="pl-10 bg-card"
+                        disabled={!filtersSet}
                     />
                 </div>
                  <div className="flex gap-2 w-full sm:w-auto">
-                    <Button onClick={handleImportClick} variant="outline" size="sm" className="w-full sm:w-auto bg-card flex-1">
+                    <Button onClick={handleImportClick} variant="outline" size="sm" className="w-full sm:w-auto bg-card flex-1" disabled={!filtersSet}>
                         <Upload className="mr-2 h-4 w-4" /> Import
                     </Button>
                     <input
@@ -325,7 +338,7 @@ export default function StudentListPage() {
                         accept=".csv,.xlsx"
                         className="hidden"
                     />
-                    <Button onClick={() => setIsAddStudentDialogOpen(true)} size="sm" className="w-full sm:w-auto flex-1" style={{ backgroundColor: '#ff751f', color: 'white' }}>
+                    <Button onClick={() => setIsAddStudentDialogOpen(true)} size="sm" className="w-full sm:w-auto flex-1" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
                         <PlusCircle className="mr-2 h-4 w-4" /> Add Student
                     </Button>
                 </div>
@@ -335,6 +348,14 @@ export default function StudentListPage() {
       
       <Card>
         <CardContent className="p-0">
+           {!filtersSet ? (
+                <div className="text-center py-16">
+                    <Users className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <p className="mt-4 text-lg text-muted-foreground">
+                        Please select an academic year, session, and semester to view students.
+                    </p>
+                </div>
+           ) : (
             <div className="overflow-x-auto rounded-md">
               <Table>
                 <TableHeader>
@@ -370,13 +391,14 @@ export default function StudentListPage() {
                   ) : (
                     <TableRow>
                       <TableCell colSpan={4} className="text-center h-24">
-                        No students found.
+                        No students found for this academic session.
                       </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
               </Table>
             </div>
+           )}
         </CardContent>
       </Card>
 
@@ -418,3 +440,6 @@ export default function StudentListPage() {
 
     
 
+
+
+    

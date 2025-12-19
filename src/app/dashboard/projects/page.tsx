@@ -23,8 +23,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
+import { useFilters } from '@/contexts/FilterContext';
 
-const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const { toast } = useToast();
@@ -127,6 +128,7 @@ const RemoveProjectDialog = ({ open, setOpen, projects, onRemoveProject }: {
 
 export default function ProjectsPage() {
   const { user, role } = useAuth();
+  const { academicYear, session, semester, filtersSet } = useFilters();
   const [projects, setProjects] = useState<Project[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddProjectDialogOpen, setIsAddProjectDialogOpen] = useState(false);
@@ -134,31 +136,49 @@ export default function ProjectsPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user) {
-        setProjects(mockProjects.filter(p => p.adminId === user.id));
+    if (user && filtersSet) {
+        setProjects(mockProjects.filter(p => 
+            p.adminId === user.id &&
+            p.academicYear === academicYear &&
+            p.session === session &&
+            p.semester === semester
+        ));
+    } else {
+        setProjects([]);
     }
-  }, [user]);
+  }, [user, academicYear, session, semester, filtersSet]);
 
 
-  const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities'>) => {
-    if (!user) return;
-    addMockProject(newProjectData, user.id);
-    setProjects(mockProjects.filter(p => p.adminId === user.id));
+  const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester'>) => {
+    if (!user || !filtersSet) return;
+    addMockProject(newProjectData, user.id, { academicYear, session, semester });
+    setProjects(mockProjects.filter(p => 
+        p.adminId === user.id &&
+        p.academicYear === academicYear &&
+        p.session === session &&
+        p.semester === semester
+    ));
   };
   
   const handleRemoveProject = (projectId: string) => {
      if (!user) return;
     removeMockProject(projectId, user.id);
-    setProjects(mockProjects.filter(p => p.adminId === user.id));
+    setProjects(mockProjects.filter(p => 
+        p.adminId === user.id &&
+        p.academicYear === academicYear &&
+        p.session === session &&
+        p.semester === semester
+    ));
     toast({ title: "Success", description: "Project removed successfully." });
   };
 
   const displayedProjects = useMemo(() => {
+    if (!filtersSet) return [];
     return projects.filter(project =>
       project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       project.description.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [projects, searchTerm]);
+  }, [projects, searchTerm, filtersSet]);
 
   const pageTitle = (role === 'Admin' || role === 'Faculty') ? 'Project Management' : 'My Projects';
   const pageDescription = (role === 'Admin' || role === 'Faculty') 
@@ -191,14 +211,15 @@ export default function ProjectsPage() {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="pl-10"
+                            disabled={!filtersSet}
                         />
                     </div>
                      {(role === 'Admin' || role === 'Faculty') && (
                         <div className="flex gap-2 w-full sm:w-auto">
-                            <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }}>
+                            <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
                                 <PlusCircle /> Add
                             </Button>
-                            <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }}>
+                            <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
                                 <Trash2 /> Remove
                             </Button>
                         </div>
@@ -210,7 +231,14 @@ export default function ProjectsPage() {
       
       <div>
         <h3 className="text-xl font-bold text-foreground mb-4">Scheduled Projects</h3>
-        {displayedProjects.length > 0 ? (
+        {!filtersSet ? (
+            <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
+              <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
+              <p className="mt-4 text-lg text-muted-foreground">
+                Please select an academic year, session, and semester to view or add projects.
+              </p>
+            </div>
+        ) : displayedProjects.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {displayedProjects.map((project) => (
                 <Card key={project.id} className="flex flex-col hover:shadow-xl transition-shadow duration-200">
@@ -235,7 +263,7 @@ export default function ProjectsPage() {
             <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
               <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-lg text-muted-foreground">
-                {searchTerm ? 'No projects match your search.' : ((role === 'Admin' || role === 'Faculty') ? 'No projects created yet.' : 'No projects assigned to you yet.')}
+                {searchTerm ? 'No projects match your search for this academic session.' : ((role === 'Admin' || role === 'Faculty') ? 'No projects created for this academic session yet.' : 'No projects assigned to you for this academic session yet.')}
               </p>
               {(role === 'Admin' || role === 'Faculty') && !searchTerm && (
                 <Button onClick={() => setIsAddProjectDialogOpen(true)} className="mt-4">
@@ -255,3 +283,5 @@ export default function ProjectsPage() {
     </div>
   );
 }
+
+    
