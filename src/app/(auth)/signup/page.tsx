@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,6 +17,7 @@ import { Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import Image from "next/image";
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -83,9 +84,12 @@ export default function SignupPage() {
         )}
       >
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-headline text-primary">
-            Create Account
-          </CardTitle>
+            <div className="flex justify-center items-center gap-2">
+                 <Image src="/images/Main_Logo.svg" alt="ESITA Logo" width={40} height={40} />
+                <CardTitle className="text-3xl font-headline text-primary">
+                    Create Account
+                </CardTitle>
+            </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">

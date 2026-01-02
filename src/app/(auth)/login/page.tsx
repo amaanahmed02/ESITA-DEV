@@ -11,13 +11,13 @@ import { Loader2, LogIn, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const { login } = useAuth();
-  const [isLoading, setIsLoading] = useState(false);
+  const { login, isLoading } = useAuth();
   const { toast } = useToast();
 
   const handleSubmit = async (e: FormEvent) => {
@@ -53,7 +53,10 @@ export default function LoginPage() {
           isLoading ? "scale-[1.02] opacity-80" : "scale-100 opacity-100"
         )}>
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-headline text-primary">ESITA</CardTitle>
+            <div className="flex justify-center items-center gap-2">
+                <Image src="/images/Main_Logo.svg" alt="ESITA Logo" width={40} height={40} />
+                <CardTitle className="text-3xl font-headline text-primary">ESITA</CardTitle>
+            </div>
           <CardDescription>Faculty Access</CardDescription>
         </CardHeader>
         <CardContent>

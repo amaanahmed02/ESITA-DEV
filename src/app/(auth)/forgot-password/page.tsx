@@ -18,6 +18,7 @@ import { Loader2, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState, FormEvent } from 'react';
+import Image from "next/image";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -57,9 +58,12 @@ export default function ForgotPasswordPage() {
         )}
       >
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-headline text-primary">
-            Forgot Password
-          </CardTitle>
+            <div className="flex justify-center items-center gap-2">
+                <Image src="/images/Main_Logo.svg" alt="ESITA Logo" width={40} height={40} />
+                <CardTitle className="text-3xl font-headline text-primary">
+                    Forgot Password
+                </CardTitle>
+            </div>
           <CardDescription>
             Enter your email to receive a reset link.
           </CardDescription>
