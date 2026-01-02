@@ -17,6 +17,7 @@ import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import Image from 'next/image';
 import { Label } from '@/components/ui/label';
+import { useFilters } from '@/contexts/FilterContext';
 
 export default function EvaluationPage() {
   const router = useRouter();
@@ -27,16 +28,26 @@ export default function EvaluationPage() {
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [filter, setFilter] = useState('All');
   const { user, role } = useAuth();
+  const { academicYear, session, semester, filtersSet } = useFilters();
   
   const [userProjects, setUserProjects] = useState(mockProjects.filter(p => p.adminId === user?.id));
   const [userStudents, setUserStudents] = useState(getMockStudents(user?.id));
 
   useEffect(() => {
-    if (user) {
-      setUserProjects(mockProjects.filter(p => p.adminId === user.id));
-      setUserStudents(getMockStudents(user.id));
+    if (user && filtersSet) {
+        setUserProjects(mockProjects.filter(p => 
+            p.adminId === user.id &&
+            p.academicYear === academicYear &&
+            p.session === session &&
+            p.semester === semester
+        ));
+        setUserStudents(getMockStudents(user.id, { academicYear, session, semester }));
+    } else {
+        setUserProjects([]);
+        setUserStudents([]);
     }
-  }, [user]);
+  }, [user, academicYear, session, semester, filtersSet]);
+
 
   useEffect(() => {
     if (role && role !== 'Admin' && role !== 'Faculty') {
@@ -192,7 +203,7 @@ export default function EvaluationPage() {
                       <Label htmlFor="project-select" className="flex items-center text-sm font-medium">
                         <Folder className="mr-2 h-4 w-4" /> Select Project
                       </Label>
-                      <Select onValueChange={handleProjectSelection} value={selectedProjectId || ""}>
+                      <Select onValueChange={handleProjectSelection} value={selectedProjectId || ""} disabled={!filtersSet}>
                         <SelectTrigger id="project-select" className="w-full bg-background">
                           <SelectValue placeholder="Choose a project..." />
                         </SelectTrigger>
@@ -237,7 +248,14 @@ export default function EvaluationPage() {
           </div>
         </CardHeader>
         <CardContent className="p-6">
-          {selectedActivityId && selectedActivity && selectedProject ? (
+          {!filtersSet ? (
+             <div className="text-center py-10">
+              <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
+              <p className="mt-4 text-lg text-muted-foreground">
+                Please select an academic year, session, and semester to continue.
+              </p>
+            </div>
+          ) : selectedActivityId && selectedActivity && selectedProject ? (
             <div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                   <div>
@@ -311,7 +329,7 @@ export default function EvaluationPage() {
             </div>
           )}
         </CardContent>
-         {selectedActivityId && (
+         {selectedActivityId && filtersSet && (
             <CardFooter className="border-t pt-6 justify-end space-x-2">
                 <Button variant="outline" onClick={() => handleExport('PDF')}>
                     <FileDown className="mr-2 h-4 w-4" /> Export as PDF
@@ -325,7 +343,3 @@ export default function EvaluationPage() {
     </div>
   );
 }
-
-    
-
-    
