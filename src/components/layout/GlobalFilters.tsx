@@ -41,6 +41,7 @@ export default function GlobalFilters() {
                 <SelectContent>
                     <SelectItem value="2024-2025">2024-2025</SelectItem>
                     <SelectItem value="2025-2026">2025-2026</SelectItem>
+                    <SelectItem value="2026-2027">2026-2027</SelectItem>
                 </SelectContent>
             </Select>
         </div>
