@@ -30,6 +30,7 @@ import { getProjectById, getActivityById, getStudentById } from '@/data/mock';
 import GlobalFilters from '@/components/layout/GlobalFilters';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { FilterProvider } from '@/contexts/FilterContext';
+import Image from 'next/image';
 
 const navItems = [
   {
@@ -178,10 +179,8 @@ export default function DashboardLayout({
             side="left"
             className="w-64 p-0 bg-sidebar text-sidebar-foreground flex flex-col"
           >
-            <SheetHeader className="p-4 border-b border-sidebar-border flex-row items-center gap-3">
-              <div className="bg-primary p-2 rounded-full">
-                <CircleUser className="h-6 w-6 text-primary-foreground" />
-              </div>
+            <SheetHeader className="p-4 border-b border-sidebar-border flex-row items-center gap-2">
+              <Image src="/images/Main_Logo.svg" alt="ESITA Logo" width={40} height={40} />
               <SheetTitle>
                 <Link
                   href="/dashboard"

@@ -9,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Folder, ClipboardList, BadgeCheck, LogOut, CircleUser } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import Image from 'next/image';
 
 const navItems = [
   { title: 'Dashboard', href: '/dashboard', icon: CircleUser },
@@ -23,10 +24,8 @@ export default function AppSidebar() {
 
   return (
     <aside className="sticky top-0 h-screen w-64 flex-col border-r bg-sidebar text-sidebar-foreground shadow-sm hidden md:flex">
-      <div className="p-6 flex items-center gap-3">
-         <div className="bg-primary p-2 rounded-full">
-            <CircleUser className="h-6 w-6 text-primary-foreground" />
-          </div>
+      <div className="p-4 flex items-center gap-2">
+         <Image src="/images/Main_Logo.svg" alt="ESITA Logo" width={40} height={40} />
         <Link href="/dashboard" className="flex items-center">
           <span className="text-2xl font-bold font-headline text-primary">ESITA</span>
         </Link>
