@@ -31,7 +31,7 @@ export default function LoginPage() {
       });
       return;
     }
-    setIsLoading(true);
+    
     try {
       await login(email, password); 
     } catch (error) {
@@ -40,8 +40,6 @@ export default function LoginPage() {
         description: (error as Error).message || "An unexpected error occurred. Please check your credentials.",
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
     }
   };
   
