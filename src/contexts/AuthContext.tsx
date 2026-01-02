@@ -10,9 +10,9 @@ import { useToast } from '@/hooks/use-toast';
 interface AuthContextType {
   user: User | null;
   role: UserRole | null;
-  isLoading: boolean;
+  isLoading: boolean; // This is for the initial load check, not for login/signup actions
   login: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
+  logout: () => void;
   signup: (userData: Omit<User, 'id' | 'role'> & {password: string}) => Promise<void>;
 }
 
@@ -20,37 +20,32 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true); // For initial page load check
   const router = useRouter();
   const { toast } = useToast();
 
   useEffect(() => {
-    const storedUserJson = localStorage.getItem('mock-user-profile');
-    if (storedUserJson) {
-      try {
+    // Check for a logged-in user in localStorage on initial load
+    try {
+      const storedUserJson = localStorage.getItem('mock-user-profile');
+      if (storedUserJson) {
         const storedUser = JSON.parse(storedUserJson);
         setUser(storedUser);
-      } catch (e) {
-        console.error("Failed to parse user from localStorage", e);
-        localStorage.removeItem('mock-user-profile');
       }
+    } catch (e) {
+      console.error("Failed to parse user from localStorage", e);
+      localStorage.removeItem('mock-user-profile');
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }, []);
   
   const signup = useCallback(async (userData: Omit<User, 'id' | 'role'> & {password: string}) => {
-    setIsLoading(true);
-    
     const { password, ...newUserProfile } = userData;
 
+    // This is a mock API call, so we'll just check our mock data
     if (getUserByEmail(newUserProfile.email || '')) {
-      toast({
-        title: "Signup Failed",
-        description: "A user with this email already exists.",
-        variant: "destructive"
-      });
-      setIsLoading(false);
-      throw new Error("User already exists.");
+      throw new Error("A user with this email already exists.");
     }
 
     const newUser: User = {
@@ -67,12 +62,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
     
     router.push('/login');
-    setIsLoading(false);
   }, [toast, router]);
 
   const login = useCallback(async (email: string, password: string) => {
-    setIsLoading(true);
-
+    // Mock API call
     const foundUser = getUserByEmail(email);
 
     if (foundUser && foundUser.password === password) {
@@ -82,17 +75,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser(userProfile);
         router.push('/dashboard');
     } else {
-        setIsLoading(false);
         throw new Error("Invalid email or password.");
     }
   }, [router]);
 
-  const logout = useCallback(async () => {
-    setIsLoading(true);
+  const logout = useCallback(() => {
     localStorage.removeItem('mock-user-profile');
     setUser(null);
     router.push('/login');
-    setIsLoading(false);
   }, [router]);
 
   const authContextValue = useMemo(() => ({

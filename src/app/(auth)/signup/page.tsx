@@ -29,7 +29,8 @@ export default function SignupPage() {
   const [institution, setInstitution] = useState('');
   const [department, setDepartment] = useState('');
   
-  const { signup, isLoading } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  const { signup } = useAuth();
   const { toast } = useToast();
 
   const handleSubmit = async (e: FormEvent) => {
@@ -52,7 +53,8 @@ export default function SignupPage() {
       });
       return;
     }
-
+    
+    setIsLoading(true);
     try {
       await signup({ 
           name, 
@@ -69,6 +71,7 @@ export default function SignupPage() {
           'An unexpected error occurred. Please try again.',
         variant: 'destructive',
       });
+      setIsLoading(false);
     }
   };
   

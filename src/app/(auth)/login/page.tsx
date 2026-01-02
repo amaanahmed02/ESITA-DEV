@@ -17,7 +17,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const { login, isLoading } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  const { login } = useAuth();
   const { toast } = useToast();
 
   const handleSubmit = async (e: FormEvent) => {
@@ -32,14 +33,17 @@ export default function LoginPage() {
       return;
     }
     
+    setIsLoading(true);
     try {
       await login(email, password); 
+      // Navigation is handled by the AuthContext's effect
     } catch (error) {
       toast({
         title: "Login Failed",
         description: (error as Error).message || "An unexpected error occurred. Please check your credentials.",
         variant: "destructive",
       });
+      setIsLoading(false); // Only stop loading on error
     }
   };
   
