@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getStudentById, getStudentEvaluation, mockProjects } from '@/data/mock';
@@ -9,7 +9,7 @@ import type { Student } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { ListChecks, FileDown } from 'lucide-react';
+import { ListChecks, FileDown, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import dynamic from 'next/dynamic';
 import { Separator } from '@/components/ui/separator';
@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import html2canvas from 'html2canvas';
 
 const StackedCriteriaChart = dynamic(() => import('@/components/charts/StackedCriteriaChart'), {
   ssr: false,
@@ -36,6 +37,8 @@ export default function StudentProfilePage() {
   const { user, role } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [isExporting, setIsExporting] = React.useState(false);
 
   const student: Student | undefined = getStudentById(studentId);
 
@@ -100,7 +103,7 @@ export default function StudentProfilePage() {
     ) as { name: string, totalAchieved: number, maxPossible: number, overallComment?: string, criteria: any[] }[];
   }, [studentId]);
 
-  const handleExportPdf = () => {
+  const handleExportPdf = async () => {
     if (!student || evaluatedActivitiesData.length === 0) {
       toast({
         title: "Cannot Export PDF",
@@ -109,6 +112,8 @@ export default function StudentProfilePage() {
       });
       return;
     }
+    
+    setIsExporting(true);
 
     const doc = new jsPDF();
     
@@ -122,6 +127,39 @@ export default function StudentProfilePage() {
     doc.text(`Roll No: ${student.rollNo}`, 14, 38);
 
     let yPos = 50;
+
+    // Add chart if it exists
+    if (chartRef.current) {
+        try {
+            const canvas = await html2canvas(chartRef.current, {
+                scale: 2, // Higher scale for better quality
+                backgroundColor: null, // Use transparent background
+            });
+            const imgData = canvas.toDataURL('image/png');
+            const imgProps = doc.getImageProperties(imgData);
+            const pdfWidth = doc.internal.pageSize.getWidth();
+            const pdfHeight = doc.internal.pageSize.getHeight();
+            const imgWidth = pdfWidth - 28; // with margins
+            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+
+            if (yPos + imgHeight > pdfHeight - 20) {
+                doc.addPage();
+                yPos = 20;
+            }
+
+            doc.addImage(imgData, 'PNG', 14, yPos, imgWidth, imgHeight);
+            yPos += imgHeight + 10;
+
+        } catch (error) {
+            console.error("Error generating chart image:", error);
+            toast({
+                title: "Chart Export Failed",
+                description: "Could not include the chart in the PDF.",
+                variant: "destructive",
+            });
+        }
+    }
+
 
     evaluatedActivitiesData.forEach((activity) => {
         // Check for page overflow before adding new content
@@ -181,6 +219,7 @@ export default function StudentProfilePage() {
         title: "PDF Exported",
         description: `Performance report for ${student.name} has been downloaded.`,
     });
+    setIsExporting(false);
   };
 
   if (role && role !== 'Admin' && role !== 'Faculty' && user?.id !== student?.userId) {
@@ -219,7 +258,9 @@ export default function StudentProfilePage() {
         <CardContent className="space-y-8">
           {activitiesForChart.length > 0 ? (
             <>
-              <StackedCriteriaChart data={activitiesForChart} />
+              <div ref={chartRef}>
+                <StackedCriteriaChart data={activitiesForChart} />
+              </div>
               <Separator />
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Overall Comments</h3>
@@ -240,8 +281,9 @@ export default function StudentProfilePage() {
           )}
         </CardContent>
          <CardFooter className="flex justify-end border-t pt-6">
-            <Button onClick={handleExportPdf}>
-                <FileDown className="mr-2 h-4 w-4" /> Export as PDF
+            <Button onClick={handleExportPdf} disabled={isExporting}>
+                 {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileDown className="mr-2 h-4 w-4" />}
+                 {isExporting ? 'Exporting...' : 'Export as PDF'}
             </Button>
         </CardFooter>
       </Card>
