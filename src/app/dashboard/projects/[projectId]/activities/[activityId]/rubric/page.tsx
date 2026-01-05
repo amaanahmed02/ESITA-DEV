@@ -213,6 +213,7 @@ export default function ManageRubricPage() {
             setOpen={setIsAddOrEditFormOpen} 
             onSubmit={handleSaveCriterion}
             existingCriterion={criterionToEdit}
+            activityName={activity.name}
         />
       )}
       
@@ -238,9 +239,10 @@ interface AddEditCriteriaDialogProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   existingCriterion: Criteria | null;
+  activityName: string;
 }
 
-const AddEditCriteriaDialog: React.FC<AddEditCriteriaDialogProps> = ({ onSubmit, open, setOpen, existingCriterion }) => {
+const AddEditCriteriaDialog: React.FC<AddEditCriteriaDialogProps> = ({ onSubmit, open, setOpen, existingCriterion, activityName }) => {
   const [formData, setFormData] = useState<Partial<Criteria>>({
     text: '',
     subText: '',
@@ -283,56 +285,78 @@ const AddEditCriteriaDialog: React.FC<AddEditCriteriaDialogProps> = ({ onSubmit,
   
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
-          <DialogTitle>{existingCriterion ? 'Edit' : 'Add New'} Criterion</DialogTitle>
-          <DialogDescription>Define the details for this evaluation criterion.</DialogDescription>
+          <DialogTitle>{existingCriterion ? 'Edit' : 'Add'} Criterion</DialogTitle>
+          <DialogDescription>
+            {existingCriterion ? `Editing "${existingCriterion.text}"` : `Adding a new criterion to ${activityName}` }
+          </DialogDescription>
         </DialogHeader>
-        <form id="add-edit-criteria-form" onSubmit={handleSubmit} className="space-y-4 pt-4 max-h-[70vh] overflow-y-auto pr-6">
-           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="md:col-span-2 space-y-1">
-                <Label htmlFor="criteriaText">Criterion Text</Label>
-                <Input id="criteriaText" value={formData.text} onChange={(e) => setFormData(p => ({...p, text: e.target.value}))} placeholder="e.g., Clarity of Presentation" />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
-                <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => setFormData(p => ({...p, weightage: Number(e.target.value)}))} placeholder="e.g., 20" />
-              </div>
-           </div>
-           <div className="space-y-1">
-              <Label htmlFor="criteriaSubText">Sub-text / Bullets</Label>
-              <Textarea id="criteriaSubText" value={formData.subText} onChange={(e) => setFormData(p => ({...p, subText: e.target.value}))} placeholder="- Bullet point 1&#x0a;- Bullet point 2" rows={3}/>
-           </div>
-            <div className="space-y-1">
-                <Label htmlFor="bloomsLevel">Bloom's Level</Label>
-                 <Select value={formData.bloomsLevel} onValueChange={(value) => setFormData(p => ({...p, bloomsLevel: value}))}>
-                   <SelectTrigger id="bloomsLevel"><SelectValue placeholder="Select a level..."/></SelectTrigger>
-                   <SelectContent>
-                       {bloomsLevels.map(option => ( <SelectItem key={option.name} value={option.name}>{option.name}</SelectItem> ))}
-                   </SelectContent>
-                </Select>
+        <form id="add-edit-criteria-form" onSubmit={handleSubmit} className="space-y-6 pt-4 max-h-[75vh] overflow-y-auto pr-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                {/* Left Column */}
+                <div className="flex flex-col gap-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="criteriaText">Criterion Text</Label>
+                        <Input id="criteriaText" value={formData.text} onChange={(e) => setFormData(p => ({...p, text: e.target.value}))} placeholder="e.g., Clarity of Presentation" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
+                        <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => setFormData(p => ({...p, weightage: Number(e.target.value)}))} placeholder="e.g., 20" />
+                    </div>
+                </div>
+
+                {/* Right Column */}
+                <div className="flex flex-col gap-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="bloomsLevel">Bloom's Taxonomy Level</Label>
+                         <Select value={formData.bloomsLevel} onValueChange={(value) => setFormData(p => ({...p, bloomsLevel: value}))}>
+                           <SelectTrigger id="bloomsLevel">
+                             <SelectValue placeholder="Select a level..."/>
+                           </SelectTrigger>
+                           <SelectContent>
+                               {bloomsLevels.map(option => ( 
+                                 <SelectItem key={option.name} value={option.name}>
+                                    <div className="flex flex-col">
+                                        <span className="font-medium">{option.name}</span>
+                                        <span className="text-xs text-muted-foreground">{option.description}</span>
+                                    </div>
+                                 </SelectItem> 
+                               ))}
+                           </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="criteriaSubText">Sub-Text (Bullet points, one per line)</Label>
+                      <Textarea id="criteriaSubText" value={formData.subText} onChange={(e) => setFormData(p => ({...p, subText: e.target.value}))} placeholder="- Bullet point 1&#x0a;- Bullet point 2" rows={3}/>
+                   </div>
+                </div>
             </div>
 
-            <div className="space-y-3 pt-2">
-                <Label className="font-semibold">Level Descriptions</Label>
-                {evaluationLevels.map(level => (
-                    <div key={level.id} className="space-y-1">
-                        <Label htmlFor={`level-desc-${level.id}`} className="text-muted-foreground">{level.name}</Label>
-                        <Textarea 
-                            id={`level-desc-${level.id}`}
-                            value={formData.levelDescriptions?.[level.id] || ''}
-                            onChange={(e) => setFormData(p => ({...p, levelDescriptions: {...p.levelDescriptions, [level.id]: e.target.value}}))}
-                            placeholder={level.description}
-                            rows={2}
-                        />
-                    </div>
-                ))}
+            <div className="space-y-4 pt-4">
+                <Label className="text-base font-semibold">Level Descriptions</Label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    {evaluationLevels.map(level => (
+                        <div key={level.id} className="space-y-2">
+                            <Label htmlFor={`level-desc-${level.id}`} className="font-medium">{level.name}</Label>
+                            <Textarea 
+                                id={`level-desc-${level.id}`}
+                                value={formData.levelDescriptions?.[level.id] || ''}
+                                onChange={(e) => setFormData(p => ({...p, levelDescriptions: {...p.levelDescriptions, [level.id]: e.target.value}}))}
+                                placeholder={level.description}
+                                rows={3}
+                                className="text-sm"
+                            />
+                        </div>
+                    ))}
+                </div>
             </div>
         </form>
-         <DialogFooter>
+         <DialogFooter className="border-t pt-4 mt-4">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
             <Button type="submit" form="add-edit-criteria-form">
-              {existingCriterion ? 'Save Changes' : 'Add Criterion'}
+              <Save className="mr-2 h-4 w-4"/>
+              {existingCriterion ? 'Save Criterion' : 'Add Criterion'}
             </Button>
         </DialogFooter>
       </DialogContent>
