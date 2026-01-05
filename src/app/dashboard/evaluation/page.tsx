@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getMockStudents, mockProjects, getStudentActivityStatus, getProjectStudentScores } from '@/data/mock';
 import type { Activity, ActivityStatus, Student } from '@/types';
-import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon } from 'lucide-react';
+import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon, FileDown } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -18,12 +18,19 @@ import { useFilters } from '@/contexts/FilterContext';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import ProjectTotalScores from '@/components/charts/ProjectTotalScores';
+import { useToast } from '@/hooks/use-toast';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+
 
 type StatusFilter = ActivityStatus['status'] | 'All';
 
 export default function EvaluationPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { toast } = useToast();
   
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(searchParams.get('projectId'));
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(searchParams.get('activityId'));
@@ -131,6 +138,101 @@ export default function EvaluationPage() {
   ];
 
   const showProjectTotal = selectedActivityId === 'project-total';
+  
+  const handleExport = (format: 'pdf' | 'excel') => {
+    if (showProjectTotal) {
+      exportProjectTotal(format);
+    } else {
+      exportStudentList(format);
+    }
+  };
+
+  const exportProjectTotal = (format: 'pdf' | 'excel') => {
+    if (!projectStudentScores) return;
+    const { activities, studentData } = projectStudentScores;
+    const project = selectedProject;
+    if (!project) return;
+    
+    const dataForExport = studentData.map(student => {
+      const row: any = { 'Roll No': student.rollNo, 'Name': student.name };
+      activities.forEach(activity => {
+        const score = student.activityScores.find(s => s.activityId === activity.id);
+        row[`${activity.name} (/100)`] = score?.rawScore?.toFixed(2) ?? 'N/A';
+        row[`${activity.name} (Weighted)`] = score?.weightedScore?.toFixed(2) ?? 'N/A';
+      });
+      row['PROJECT TOTAL (/100)'] = student.totalProjectScore.toFixed(2);
+      return row;
+    });
+
+    if (format === 'excel') {
+      const worksheet = XLSX.utils.json_to_sheet(dataForExport);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Project Scores');
+      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+      saveAs(blob, `Project_Total_Scores_${project.title.replace(/\s+/g, '_')}.xlsx`);
+    } else { // PDF
+      const doc = new jsPDF({ orientation: 'landscape' });
+      doc.text(`Project Total Scores: ${project.title}`, 14, 15);
+      
+      const head = [['Roll No', 'Name']];
+      activities.forEach(act => {
+        head[0].push(`${act.name} (/100)`);
+        head[0].push(`${act.name} (Weighted)`);
+      });
+      head[0].push('PROJECT TOTAL (/100)');
+
+      const body = studentData.map(student => {
+        const row = [student.rollNo, student.name];
+        activities.forEach(activity => {
+          const score = student.activityScores.find(s => s.activityId === activity.id);
+          row.push(score?.rawScore?.toFixed(2) ?? 'N/A');
+          row.push(score?.weightedScore?.toFixed(2) ?? 'N/A');
+        });
+        row.push(student.totalProjectScore.toFixed(2));
+        return row;
+      });
+
+      autoTable(doc, { head, body, startY: 25 });
+      doc.save(`Project_Total_Scores_${project.title.replace(/\s+/g, '_')}.pdf`);
+    }
+
+    toast({ title: "Export Successful", description: `Project total scores have been exported.` });
+  };
+
+  const exportStudentList = (format: 'pdf' | 'excel') => {
+    if (!selectedActivity || filteredStudentList.length === 0) return;
+
+    const dataForExport = filteredStudentList.map((student, index) => ({
+      'Sl. No.': index + 1,
+      'Roll No.': student.rollNo,
+      'Student Name': student.name,
+      'Score': student.score !== undefined ? `${student.score.toFixed(2)}%` : 'N/A',
+      'Status': student.status,
+    }));
+
+    if (format === 'excel') {
+      const worksheet = XLSX.utils.json_to_sheet(dataForExport);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Student List');
+      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+      saveAs(blob, `Student_List_${selectedActivity.name.replace(/\s+/g, '_')}.xlsx`);
+    } else { // PDF
+      const doc = new jsPDF();
+      doc.text(`Student List for: ${selectedActivity.name}`, 14, 15);
+      doc.text(`Project: ${selectedProject?.title}`, 14, 22);
+
+      autoTable(doc, {
+        head: [['Sl. No.', 'Roll No.', 'Student Name', 'Score', 'Status']],
+        body: dataForExport.map(Object.values),
+        startY: 30,
+      });
+
+      doc.save(`Student_List_${selectedActivity.name.replace(/\s+/g, '_')}.pdf`);
+    }
+    toast({ title: "Export Successful", description: `Student list for ${selectedActivity.name} has been exported.` });
+  };
 
   return (
     <div className="space-y-6">
@@ -208,7 +310,13 @@ export default function EvaluationPage() {
             </div>
           ) : showProjectTotal ? (
              projectStudentScores ? (
-                <ProjectTotalScores data={projectStudentScores} />
+                <>
+                  <div className="flex justify-end gap-2 mb-4">
+                      <Button variant="outline" size="sm" onClick={() => handleExport('pdf')}><FileDown/> Export PDF</Button>
+                      <Button variant="outline" size="sm" onClick={() => handleExport('excel')}><FileDown/> Export Excel</Button>
+                  </div>
+                  <ProjectTotalScores data={projectStudentScores} />
+                </>
              ) : (
                 <div className="text-center py-10">Loading project scores...</div>
              )
@@ -219,19 +327,23 @@ export default function EvaluationPage() {
                     <h3 className="text-lg font-semibold">Student List for: <span className="text-primary">{selectedActivity.name}</span></h3>
                     <p className="text-sm text-muted-foreground">Project: {selectedProject?.title}</p>
                   </div>
-                  <div className="flex items-center gap-1 p-1 rounded-md bg-muted">
-                      {statusButtons.map(({ label }) => (
-                          <Button 
-                              key={label} 
-                              variant={statusFilter === label ? "default" : "ghost"} 
-                              size="sm"
-                              onClick={() => setStatusFilter(label)}
-                              className={cn("h-8 px-3", statusFilter === label && "shadow-sm")}
-                          >
-                            {label}
-                          </Button>
-                      ))}
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => handleExport('pdf')}><FileDown/> Export PDF</Button>
+                    <Button variant="outline" size="sm" onClick={() => handleExport('excel')}><FileDown/> Export Excel</Button>
                   </div>
+              </div>
+               <div className="flex items-center justify-end gap-1 p-1 rounded-md bg-muted mb-4">
+                  {statusButtons.map(({ label }) => (
+                      <Button 
+                          key={label} 
+                          variant={statusFilter === label ? "default" : "ghost"} 
+                          size="sm"
+                          onClick={() => setStatusFilter(label)}
+                          className={cn("h-8 px-3", statusFilter === label && "shadow-sm")}
+                      >
+                        {label}
+                      </Button>
+                  ))}
               </div>
               <div className="overflow-x-auto rounded-md border">
                 <Table>
