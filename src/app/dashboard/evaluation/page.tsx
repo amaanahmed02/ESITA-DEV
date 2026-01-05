@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { Label } from '@/components/ui/label';
 import { useFilters } from '@/contexts/FilterContext';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 type StatusFilter = ActivityStatus['status'] | 'All';
 
@@ -267,3 +268,5 @@ export default function EvaluationPage() {
     </div>
   );
 }
+
+    
