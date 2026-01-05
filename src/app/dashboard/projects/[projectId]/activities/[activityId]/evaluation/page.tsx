@@ -135,7 +135,7 @@ export default function ManageRubricPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[50px] align-middle text-center">Sl.No.</TableHead>
-                  <TableHead className="min-w-[300px] align-middle border-l">Criteria</TableHead>
+                  <TableHead className="sticky left-0 bg-card min-w-[300px] align-middle border-l z-10">Criteria</TableHead>
                   <TableHead className="w-[250px] align-middle border-l">Bloom's Level</TableHead>
                   <TableHead className="w-[100px] text-center align-middle border-l">Weightage</TableHead>
                   {evaluationLevels.map(level => (
@@ -153,7 +153,7 @@ export default function ManageRubricPage() {
                     return (
                       <TableRow key={criterion.id}>
                         <TableCell className="align-middle text-center">{index + 1}</TableCell>
-                        <TableCell className="font-medium align-top border-l p-3">
+                        <TableCell className="sticky left-0 bg-card font-medium align-top border-l p-3">
                           <p className="font-semibold text-primary">{criterion.text}</p>
                           {criterion.subText && (
                               <ul className="mt-2 space-y-1.5">
@@ -206,3 +206,5 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+    
