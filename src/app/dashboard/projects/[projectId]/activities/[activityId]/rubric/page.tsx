@@ -195,7 +195,10 @@ export default function ManageRubricPage() {
                     )}
                 </TableBody>
                 <TableCaption>
-                    Total Weightage: {totalWeightage}%. {totalWeightage !== 100 && <span className="text-destructive font-semibold"> (Should be 100%)</span>}
+                    Total Weightage: {totalWeightage}%.
+                    {totalWeightage !== 100 && (
+                        <span className="text-destructive font-semibold"> (Should be 100%)</span>
+                    )}
                 </TableCaption>
             </Table>
           </div>
