@@ -1,11 +1,14 @@
 
 
 "use client";
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Calculator } from 'lucide-react';
+import { Calculator, ArrowUpDown } from 'lucide-react';
 import type { Activity } from '@/types';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
 
 interface StudentScoreData {
     studentId: string;
@@ -26,10 +29,38 @@ interface ProjectTotalScoresProps {
     };
 }
 
+type SortDirection = 'asc' | 'desc' | null;
+
 const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data }) => {
+    const [sortDirection, setSortDirection] = useState<SortDirection>(null);
+    
     if (!data || !data.activities || !data.studentData) return null;
 
-    const { activities, studentData } = data;
+    const { activities, studentData: initialStudentData } = data;
+
+    const sortedStudentData = useMemo(() => {
+        if (!sortDirection) {
+            return initialStudentData;
+        }
+        return [...initialStudentData].sort((a, b) => {
+            if (sortDirection === 'asc') {
+                return a.totalProjectScore - b.totalProjectScore;
+            } else {
+                return b.totalProjectScore - a.totalProjectScore;
+            }
+        });
+    }, [initialStudentData, sortDirection]);
+
+    const handleSort = () => {
+        if (sortDirection === null) {
+            setSortDirection('desc');
+        } else if (sortDirection === 'desc') {
+            setSortDirection('asc');
+        } else {
+            setSortDirection(null);
+        }
+    };
+
 
     return (
         <Card className="shadow-sm">
@@ -39,7 +70,7 @@ const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data }) => {
                     Project Total Scores
                 </CardTitle>
                 <CardDescription>
-                    A detailed breakdown of scores for each student across all project activities.
+                    A detailed breakdown of scores for each student across all project activities. Click the "PROJECT TOTAL" header to sort.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -55,11 +86,16 @@ const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data }) => {
                                         <TableHead className="text-center">{activity.name} (Weighted score)</TableHead>
                                     </React.Fragment>
                                 ))}
-                                <TableHead className="text-center font-bold">PROJECT TOTAL (/100)</TableHead>
+                                <TableHead className="text-center">
+                                     <Button variant="ghost" onClick={handleSort} className="font-bold w-full">
+                                        PROJECT TOTAL (/100)
+                                        <ArrowUpDown className={cn("ml-2 h-4 w-4", sortDirection === null && "text-muted-foreground")} />
+                                    </Button>
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {studentData.map(student => (
+                            {sortedStudentData.map(student => (
                                 <TableRow key={student.studentId}>
                                     <TableCell>{student.rollNo}</TableCell>
                                     <TableCell className="font-medium">{student.name}</TableCell>
@@ -91,3 +127,4 @@ const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data }) => {
 
 export default ProjectTotalScores;
     
+
