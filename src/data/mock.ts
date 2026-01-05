@@ -3,12 +3,12 @@ import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLev
 import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric } from '@/types';
 
 export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
-  { name: 'Data Collection', description: 'Gathering relevant data for the project.', criteria: dataCollectionRubric },
-  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', criteria: literatureCaseStudyRubric },
-  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', criteria: siteAnalysisRubric },
-  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', criteria: conceptualDesignRubric },
-  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', criteria: liveCaseStudyRubric },
-  { name: 'Design', description: 'Developing the final design submission.', criteria: designRubric },
+  { name: 'Data Collection', description: 'Gathering relevant data for the project.', weightage: 10, criteria: dataCollectionRubric },
+  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', weightage: 15, criteria: literatureCaseStudyRubric },
+  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', weightage: 15, criteria: siteAnalysisRubric },
+  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', weightage: 20, criteria: conceptualDesignRubric },
+  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', weightage: 15, criteria: liveCaseStudyRubric },
+  { name: 'Design', description: 'Developing the final design submission.', weightage: 25, criteria: designRubric },
 ];
 
 export let mockUsers: (User & { password?: string })[] = [];
@@ -99,6 +99,7 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
       name: template.name,
       description: template.description,
       templateName: template.name,
+      weightage: template.weightage || 0,
       criteria: (template.criteria || []).map(crit => ({
           ...crit,
           id: `c-${projectId}-${template.name.replace(/\s+/g, '-')}-${Math.random()}`,
@@ -150,6 +151,12 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
     }
     if (allActivityIndex > -1) {
       project.allActivities[allActivityIndex] = activityToUpdate;
+    } else {
+        // If it's not in allActivities, it's a custom one that needs to be added/updated in both
+         if (activityIndex === -1) { // It's a new custom activity
+            project.activities.push(activityToUpdate);
+            project.allActivities.push(activityToUpdate);
+        }
     }
   } else if (action === 'remove') {
     project.activities = project.activities.filter(a => a.id !== activityToUpdate.id);

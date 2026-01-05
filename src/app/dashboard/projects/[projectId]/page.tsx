@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProjectById, updateProjectActivity, mockStudents, getStudentActivityStatus, getActivityById, mockProjects, predefinedActivityTemplates } from '@/data/mock';
@@ -13,9 +13,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Edit3, Eye, BookOpen, Loader2, CheckCircle, Clock } from 'lucide-react';
+import { PlusCircle, Trash2, Edit3, Eye, BookOpen, Loader2, CheckCircle, Clock, Save, BarChart } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 interface AddActivityFormProps {
   projectId: string;
@@ -27,17 +28,19 @@ interface AddActivityFormProps {
 const AddActivityForm: React.FC<AddActivityFormProps> = ({ projectId, onAddActivity, open, setOpen }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [weightage, setWeightage] = useState<number | string>('');
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !description) {
-      toast({ title: "Error", description: "Name and Description are required.", variant: "destructive" });
+    if (!name || !description || weightage === '') {
+      toast({ title: "Error", description: "Name, Description, and Weightage are required.", variant: "destructive" });
       return;
     }
-    onAddActivity({ name, description });
+    onAddActivity({ name, description, weightage: Number(weightage) });
     setName('');
     setDescription('');
+    setWeightage('');
     setOpen(false);
     toast({ title: "Success", description: "Activity added successfully." });
   };
@@ -58,6 +61,10 @@ const AddActivityForm: React.FC<AddActivityFormProps> = ({ projectId, onAddActiv
             <Label htmlFor="activityDescription">Activity Description</Label>
             <Textarea id="activityDescription" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detailed task breakdown and expected outcomes." rows={5} />
           </div>
+          <div>
+            <Label htmlFor="activityWeightage">Weightage (%)</Label>
+            <Input id="activityWeightage" type="number" value={weightage} onChange={(e) => setWeightage(e.target.value)} placeholder="e.g., 20" />
+          </div>
           <DialogFooter>
             <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
             <Button type="submit">Add Activity</Button>
@@ -70,7 +77,7 @@ const AddActivityForm: React.FC<AddActivityFormProps> = ({ projectId, onAddActiv
 
 interface EditActivityFormProps {
   activity: Activity;
-  onEditActivity: (activityId: string, data: { name: string; description: string }) => void;
+  onEditActivity: (activityId: string, data: { name: string; description: string, weightage: number }) => void;
   open: boolean;
   setOpen: (open: boolean) => void;
 }
@@ -78,22 +85,24 @@ interface EditActivityFormProps {
 const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditActivity, open, setOpen }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [weightage, setWeightage] = useState<number | string>('');
   const { toast } = useToast();
 
   useEffect(() => {
     if (activity) {
       setName(activity.name);
       setDescription(activity.description);
+      setWeightage(activity.weightage);
     }
   }, [activity]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !description) {
-      toast({ title: "Error", description: "Name and Description are required.", variant: "destructive" });
+    if (!name || !description || weightage === '') {
+      toast({ title: "Error", description: "Name, Description and Weightage are required.", variant: "destructive" });
       return;
     }
-    onEditActivity(activity.id, { name, description });
+    onEditActivity(activity.id, { name, description, weightage: Number(weightage) });
     setOpen(false); // Closes the dialog
   };
 
@@ -113,6 +122,10 @@ const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditAct
             <Label htmlFor="editActivityDescription">Activity Description</Label>
             <Textarea id="editActivityDescription" value={description} onChange={(e) => setDescription(e.target.value)} rows={5} />
           </div>
+          <div>
+            <Label htmlFor="editActivityWeightage">Weightage (%)</Label>
+            <Input id="editActivityWeightage" type="number" value={weightage} onChange={(e) => setWeightage(e.target.value)} />
+          </div>
           <DialogFooter>
             <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
             <Button type="submit">Save Changes</Button>
@@ -121,6 +134,82 @@ const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditAct
       </DialogContent>
     </Dialog>
   );
+};
+
+interface ManageWeightagesDialogProps {
+  project: Project;
+  onUpdate: (updatedActivities: Activity[]) => void;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}
+
+const ManageWeightagesDialog: React.FC<ManageWeightagesDialogProps> = ({ project, onUpdate, open, setOpen }) => {
+    const [localActivities, setLocalActivities] = useState<Activity[]>([]);
+    const { toast } = useToast();
+    
+    useEffect(() => {
+        if(project?.activities) {
+             setLocalActivities(JSON.parse(JSON.stringify(project.activities)));
+        }
+    }, [project, open]);
+
+    const totalWeightage = useMemo(() => {
+        return localActivities.reduce((sum, act) => sum + (Number(act.weightage) || 0), 0);
+    }, [localActivities]);
+    
+    const handleWeightageChange = (activityId: string, newWeightage: string) => {
+        const updated = localActivities.map(act => 
+            act.id === activityId ? { ...act, weightage: Number(newWeightage) || 0 } : act
+        );
+        setLocalActivities(updated);
+    };
+
+    const handleSave = () => {
+        if (totalWeightage !== 100) {
+            toast({
+                title: "Invalid Total Weightage",
+                description: "The sum of all activity weightages must be exactly 100%.",
+                variant: "destructive",
+            });
+            return;
+        }
+        onUpdate(localActivities);
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Manage Activity Weightages</DialogTitle>
+                    <DialogDescription>Adjust the weightage for each activity. The total must equal 100%.</DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-4">
+                    {localActivities.map(activity => (
+                        <div key={activity.id} className="grid grid-cols-3 items-center gap-4">
+                            <Label htmlFor={`weightage-${activity.id}`} className="col-span-2 truncate">{activity.name}</Label>
+                            <Input 
+                                id={`weightage-${activity.id}`} 
+                                type="number" 
+                                value={activity.weightage}
+                                onChange={(e) => handleWeightageChange(activity.id, e.target.value)}
+                                className="w-full"
+                            />
+                        </div>
+                    ))}
+                </div>
+                 <DialogFooter className="sm:flex-col sm:space-y-2">
+                    <div className={cn("p-2 rounded-md text-sm font-bold text-center", totalWeightage === 100 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800')}>
+                        Total Weightage: {totalWeightage}%
+                    </div>
+                    <div className="flex justify-end gap-2">
+                        <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                        <Button onClick={handleSave}>Save Changes</Button>
+                    </div>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
 };
 
 
@@ -141,6 +230,8 @@ export default function ProjectDetailPage() {
   const [isAddActivityDialogOpen, setIsAddActivityDialogOpen] = useState(false);
   const [activityToRemove, setActivityToRemove] = useState<Activity | null>(null);
   const [activityToEdit, setActivityToEdit] = useState<Activity | null>(null);
+  const [isWeightageDialogOpen, setIsWeightageDialogOpen] = useState(false);
+
 
   const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria' | 'templateName'>) => {
     if (!project) return;
@@ -154,7 +245,7 @@ export default function ProjectDetailPage() {
     setProject(JSON.parse(JSON.stringify(getProjectById(projectId))));
   };
   
-  const handleEditActivity = (activityId: string, updatedData: { name: string; description: string }) => {
+  const handleEditActivity = (activityId: string, updatedData: { name: string; description: string, weightage: number }) => {
     if (!project) return;
     const activityToUpdate = project.activities.find(a => a.id === activityId);
     if (!activityToUpdate) return;
@@ -166,6 +257,15 @@ export default function ProjectDetailPage() {
     toast({ title: "Success", description: "Activity updated successfully." });
     setActivityToEdit(null);
   };
+
+  const handleUpdateAllWeightages = useCallback((updatedActivities: Activity[]) => {
+      if (!project) return;
+      updatedActivities.forEach(activity => {
+          updateProjectActivity(project.id, activity, 'update');
+      });
+      setProject(JSON.parse(JSON.stringify(getProjectById(project.id))));
+      toast({title: "Success", description: "Activity weightages updated."});
+  }, [project]);
 
 
   const handleRemoveActivity = (activityId: string) => {
@@ -194,6 +294,7 @@ export default function ProjectDetailPage() {
             name: template.name,
             description: template.description,
             templateName: template.name,
+            weightage: template.weightage || 0,
             criteria: template.criteria ? template.criteria.map((c, i) => ({ ...c, id: `c-${Date.now()}-${i}`, levelDescriptions: c.levelDescriptions || {} })) : [],
         };
         updateProjectActivity(projectId, newActivity, 'add');
@@ -250,9 +351,14 @@ export default function ProjectDetailPage() {
             <CardDescription>Manage or view activities for this project.</CardDescription>
           </div>
           {(role === 'Admin' || role === 'Faculty') && (
-            <Button onClick={() => setIsAddActivityDialogOpen(true)} className="w-full sm:w-auto">
-                <PlusCircle /> Add Activity
-            </Button>
+            <div className="flex flex-wrap gap-2">
+                <Button onClick={() => setIsAddActivityDialogOpen(true)} className="w-full sm:w-auto">
+                    <PlusCircle /> Add Activity
+                </Button>
+                <Button onClick={() => setIsWeightageDialogOpen(true)} variant="outline" className="w-full sm:w-auto">
+                    <BarChart /> Manage Weightages
+                </Button>
+            </div>
           )}
         </CardHeader>
         <CardContent>
@@ -288,12 +394,20 @@ export default function ProjectDetailPage() {
                         </CardTitle>
                         <CardDescription className="mt-1 text-sm whitespace-pre-wrap line-clamp-3">{activity.description}</CardDescription>
                       </div>
-                      {role === 'Student' && (activity as Activity & {studentStatus: string}).studentStatus && (
-                        <Badge variant={(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? 'default' : 'secondary'} className="capitalize whitespace-nowrap">
-                         {(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
-                          {(activity as Activity & {studentStatus: string}).studentStatus}
-                        </Badge>
-                      )}
+                      <div className="flex items-center gap-4">
+                        {(role === 'Admin' || role === 'Faculty') && (
+                          <div className="text-right">
+                              <p className="text-xs text-muted-foreground">Weightage</p>
+                              <p className="text-lg font-bold text-primary">{activity.weightage}%</p>
+                          </div>
+                        )}
+                        {role === 'Student' && (activity as Activity & {studentStatus: string}).studentStatus && (
+                          <Badge variant={(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? 'default' : 'secondary'} className="capitalize whitespace-nowrap">
+                          {(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
+                            {(activity as Activity & {studentStatus: string}).studentStatus}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                   </CardHeader>
                   {(role === 'Admin' || role === 'Faculty') && (
@@ -368,6 +482,15 @@ export default function ProjectDetailPage() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      )}
+
+      {(role === 'Admin' || role === 'Faculty') && project && (
+        <ManageWeightagesDialog
+            project={project}
+            onUpdate={handleUpdateAllWeightages}
+            open={isWeightageDialogOpen}
+            setOpen={setIsWeightageDialogOpen}
+        />
       )}
     </div>
   );

@@ -44,6 +44,7 @@ export interface Activity {
   id: string;
   name: string;
   description: string;
+  weightage: number;
   templateName?: string; // e.g., 'Site Analysis'
   criteria: Criteria[];
 }
