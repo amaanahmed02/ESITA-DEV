@@ -1,10 +1,11 @@
 
+
 "use client";
 import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getMockStudents, mockProjects, getStudentActivityStatus, getProjectAggregatedScores } from '@/data/mock';
+import { getMockStudents, mockProjects, getStudentActivityStatus, getProjectStudentScores } from '@/data/mock';
 import type { Activity, ActivityStatus, Student } from '@/types';
 import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon } from 'lucide-react';
 import Link from 'next/link';
@@ -75,11 +76,13 @@ export default function EvaluationPage() {
     
     if (type === 'project') {
       currentParams.set('projectId', id);
+      // Automatically select 'project-total' when a new project is chosen
       currentParams.set('activityId', 'project-total'); 
+      router.push(`/dashboard/evaluation?${currentParams.toString()}`);
     } else { // activity
       currentParams.set('activityId', id);
+      router.push(`/dashboard/evaluation?${currentParams.toString()}`);
     }
-    router.push(`/dashboard/evaluation?${currentParams.toString()}`);
   };
 
   const selectedProject = useMemo(() => {
@@ -87,9 +90,9 @@ export default function EvaluationPage() {
       return userProjects.find(p => p.id === selectedProjectId) || null;
   }, [selectedProjectId, userProjects]);
 
-  const projectAggregatedScores = useMemo(() => {
+  const projectStudentScores = useMemo(() => {
     if (!selectedProjectId) return null;
-    return getProjectAggregatedScores(selectedProjectId);
+    return getProjectStudentScores(selectedProjectId);
   }, [selectedProjectId]);
 
   const projectActivities = useMemo(() => {
@@ -204,8 +207,8 @@ export default function EvaluationPage() {
               </p>
             </div>
           ) : showProjectTotal ? (
-             projectAggregatedScores ? (
-                <ProjectTotalScores data={projectAggregatedScores} />
+             projectStudentScores ? (
+                <ProjectTotalScores data={projectStudentScores} />
              ) : (
                 <div className="text-center py-10">Loading project scores...</div>
              )
@@ -250,7 +253,7 @@ export default function EvaluationPage() {
                           <TableCell>{student.rollNo}</TableCell>
                           <TableCell className="font-medium">{student.name}</TableCell>
                           <TableCell className="text-center">
-                            {student.score !== undefined ? `${student.score.toFixed(2)}%` : <span className="text-muted-foreground">N/A</span>}
+                            {student.score !== undefined && student.score !== null ? `${student.score.toFixed(2)}%` : <span className="text-muted-foreground">N/A</span>}
                           </TableCell>
                           <TableCell className="text-center">
                             <Badge variant={student.status === 'Completed' ? 'default' : student.status === 'In Progress' ? 'secondary' : 'outline'} className="capitalize">

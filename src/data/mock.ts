@@ -1,6 +1,7 @@
 
+
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
-import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric } from '@/types';
+import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric, bloomsLevels } from '@/types';
 
 export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
   { name: 'Data Collection', description: 'Gathering relevant data for the project.', weightage: 10, criteria: dataCollectionRubric },
@@ -269,6 +270,50 @@ export const getProjectAggregatedScores = (projectId: string) => {
 
     return { activityScores, totalProjectScore };
 }
+
+export const getProjectStudentScores = (projectId: string) => {
+    const project = getProjectById(projectId);
+    if (!project) return null;
+
+    const students = getMockStudents(project.adminId, {
+        academicYear: project.academicYear,
+        session: project.session,
+        semester: project.semester,
+    });
+
+    const studentData = students.map(student => {
+        let totalProjectScore = 0;
+        const activityScores = project.activities.map(activity => {
+            const evaluation = getStudentEvaluation(student.id, activity.id);
+            const rawScore = evaluation?.totalScore ?? null;
+            const weightedScore = rawScore !== null ? (rawScore / 100) * activity.weightage : null;
+            
+            if (weightedScore !== null) {
+                totalProjectScore += weightedScore;
+            }
+
+            return {
+                activityId: activity.id,
+                activityName: activity.name,
+                rawScore: rawScore,
+                weightedScore: weightedScore,
+            };
+        });
+
+        return {
+            studentId: student.id,
+            rollNo: student.rollNo,
+            name: student.name,
+            activityScores: activityScores,
+            totalProjectScore: totalProjectScore,
+        };
+    });
+
+    return {
+        activities: project.activities,
+        studentData: studentData,
+    };
+};
     
 
     
