@@ -219,7 +219,7 @@ export default function ProjectsPage() {
                             <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
                                 <PlusCircle /> Add
                             </Button>
-                            <Button variant="destructive" onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
+                            <Button onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
                                 <Trash2 /> Remove
                             </Button>
                         </div>
@@ -283,5 +283,3 @@ export default function ProjectsPage() {
     </div>
   );
 }
-
-    

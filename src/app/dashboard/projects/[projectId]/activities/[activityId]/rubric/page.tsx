@@ -157,7 +157,7 @@ export default function ManageRubricPage() {
                                       <Edit className="h-4 w-4 text-primary" />
                                     </Button>
                                     <Button variant="ghost" size="icon" title="Remove Criterion" onClick={() => setCriteriaToRemove(criterion)}>
-                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                        <Trash2 className="h-4 w-4" style={{ color: '#ff3131' }} />
                                     </Button>
                                 </TableCell>
                             )}

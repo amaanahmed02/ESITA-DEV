@@ -464,7 +464,7 @@ export default function ProjectDetailPage() {
                        <Button variant="outline" size="sm" onClick={() => setActivityToEdit(activity)}>
                         <Edit3 /> Edit Activity
                       </Button>
-                      <Button style={{ backgroundColor: '#ff3131', color: 'white' }} size="sm" onClick={() => setActivityToRemove(activity)}>
+                      <Button size="sm" onClick={() => setActivityToRemove(activity)} style={{ backgroundColor: '#ff3131', color: 'white' }}>
                         <Trash2 /> Remove
                       </Button>
                     </CardFooter>
