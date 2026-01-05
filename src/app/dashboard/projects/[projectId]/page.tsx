@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Edit3, Eye, BookOpen, Loader2, CheckCircle, Clock, Save, BarChart } from 'lucide-react';
+import { PlusCircle, Trash2, Edit3, Eye, BookOpen, Loader2, CheckCircle, Clock, Save, BarChart, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -112,14 +112,6 @@ const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, project, 
       toast({ title: "Error", description: "Name, Description and Weightage are required.", variant: "destructive" });
       return;
     }
-    if (currentTotal > 100) {
-      toast({
-        title: "Weightage Exceeds 100%",
-        description: `The new total weightage would be ${currentTotal}%. Please adjust.`,
-        variant: "destructive",
-      });
-      return;
-    }
     onEditActivity(activity.id, { name, description, weightage: Number(weightage) });
     setOpen(false); // Closes the dialog
   };
@@ -127,9 +119,9 @@ const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, project, 
   const getWeightageHint = () => {
     const numWeightage = Number(weightage) || 0;
     if (numWeightage > remainingWeightage) {
-        return <p className="text-destructive">Over by {numWeightage - remainingWeightage}%. Total would be {currentTotal}%.</p>;
+        return <p className="text-destructive">Total will be {currentTotal}%. Over by {currentTotal - 100}%.</p>;
     } else {
-        return <p className="text-muted-foreground">You can use up to {remainingWeightage}% weightage.</p>
+        return <p className="text-muted-foreground">You can use up to {remainingWeightage}% weightage. Current total: {currentTotal}%</p>
     }
   }
 
@@ -262,6 +254,10 @@ export default function ProjectDetailPage() {
   const [activityToEdit, setActivityToEdit] = useState<Activity | null>(null);
   const [isWeightageDialogOpen, setIsWeightageDialogOpen] = useState(false);
 
+  const totalActivitiesWeightage = useMemo(() => {
+      return project?.activities.reduce((sum, act) => sum + (Number(act.weightage) || 0), 0) || 0;
+  }, [project]);
+
 
   const handleAddActivity = (newActivityData: Omit<Activity, 'id' | 'criteria' | 'templateName'>) => {
     if (!project) return;
@@ -371,6 +367,19 @@ export default function ProjectDetailPage() {
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-accent-foreground">{project.title}</CardTitle>
           <CardDescription className="text-sm text-accent-foreground/90">{project.description}</CardDescription>
+           {totalActivitiesWeightage !== 100 && (role === 'Admin' || role === 'Faculty') && (
+            <div className="!mt-4 p-3 rounded-md bg-red-100 dark:bg-red-900/30 border border-red-400/50">
+              <div className="flex items-center gap-3">
+                <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400 flex-shrink-0" />
+                <div>
+                  <p className="font-semibold text-red-800 dark:text-red-300">Weightage Mismatch</p>
+                  <p className="text-sm text-red-700 dark:text-red-400">
+                    The total weightage for all activities is currently {totalActivitiesWeightage}%. It must be exactly 100% for correct evaluation.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </CardHeader>
       </Card>
 
@@ -526,5 +535,3 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
-
-    
