@@ -35,7 +35,7 @@ export default function EvaluationPage() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(searchParams.get('projectId'));
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(searchParams.get('activityId'));
   
-  const { user, role } = useAuth();
+  const { role } = useAuth();
   const { academicYear, session, semester, filtersSet } = useFilters();
 
   const [studioProjects, setStudioProjects] = useState<typeof mockProjects>([]);
@@ -50,6 +50,7 @@ export default function EvaluationPage() {
             p.session === session &&
             p.semester === semester
         ));
+        // Pass undefined for facultyId to get all students for the studio
         setStudioStudents(getMockStudents(undefined, { academicYear, session, semester }));
     } else {
         setStudioProjects([]);

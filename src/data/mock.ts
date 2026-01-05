@@ -1,9 +1,7 @@
 
 
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
-import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric, bloomsLevels, predefinedActivityTemplates } from '@/types';
-
-export { predefinedActivityTemplates };
+import { evaluationLevels } from '@/types';
 
 export let mockUsers: (User & { password?: string })[] = [];
 
@@ -98,18 +96,8 @@ export let mockStudentEvaluations: StudentEvaluation[] = [];
 export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester'>, adminId: string, filters: FilterContext) => {
     const projectId = `p${Date.now()}`;
     
-    const allActivities: Activity[] = predefinedActivityTemplates.map(template => ({
-      id: `${projectId}-activity-${template.name.replace(/\s+/g, '-')}`, // Stable ID
-      name: template.name,
-      description: template.description,
-      templateName: template.name,
-      weightage: template.weightage || 0,
-      criteria: (template.criteria || []).map(crit => ({
-          ...crit,
-          id: `c-${projectId}-${template.name.replace(/\s+/g, '-')}-${Math.random()}`,
-          levelDescriptions: crit.levelDescriptions || {}
-      })),
-    }));
+    // In a real app, templates would be stored separately. Here we just create an empty list.
+    const allActivities: Activity[] = [];
 
     const newProject: Project = {
       id: projectId,
@@ -328,3 +316,4 @@ export const getProjectStudentScores = (projectId: string) => {
 
 
     
+

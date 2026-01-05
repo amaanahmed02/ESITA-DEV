@@ -152,7 +152,7 @@ export default function StudentListPage() {
     } else {
         setStudents([]);
     }
-  }, [user, academicYear, session, semester, filtersSet]);
+  }, [academicYear, session, semester, filtersSet]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
@@ -251,7 +251,7 @@ export default function StudentListPage() {
             return;
         }
         
-        setStudents(getMockStudents(user.id, { academicYear, session, semester })); 
+        setStudents(getMockStudents(undefined, { academicYear, session, semester })); 
         toast({
           title: "Import Successful",
           description: `${addedCount} new student(s) have been added.`,

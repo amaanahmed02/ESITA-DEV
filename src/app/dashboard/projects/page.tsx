@@ -146,7 +146,7 @@ export default function ProjectsPage() {
     } else {
         setProjects([]);
     }
-  }, [user, academicYear, session, semester, filtersSet]);
+  }, [academicYear, session, semester, filtersSet]);
 
 
   const handleAddProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester'>) => {
