@@ -75,13 +75,9 @@ export default function EvaluationPage() {
     
     if (type === 'project') {
       currentParams.set('projectId', id);
-      currentParams.delete('activityId'); // Reset activity when project changes
+      currentParams.set('activityId', 'project-total'); 
     } else { // activity
-      if (id === 'project-total') {
-        currentParams.delete('activityId');
-      } else {
-        currentParams.set('activityId', id);
-      }
+      currentParams.set('activityId', id);
     }
     router.push(`/dashboard/evaluation?${currentParams.toString()}`);
   };
@@ -102,22 +98,22 @@ export default function EvaluationPage() {
   }, [selectedProject]);
   
   const selectedActivity = useMemo(() => {
-    if(!selectedActivityId) return null;
+    if(!selectedActivityId || selectedActivityId === 'project-total') return null;
     return projectActivities.find(a => a.id === selectedActivityId) || null;
   }, [selectedActivityId, projectActivities]);
 
   const studentListWithStatus = useMemo(() => {
-    if (!selectedActivityId) return [];
+    if (!selectedActivity) return [];
     
     return userStudents.map(student => {
-      const statusInfo = getStudentActivityStatus(student.id, selectedActivityId);
+      const statusInfo = getStudentActivityStatus(student.id, selectedActivity.id);
       return {
         ...student,
         status: statusInfo?.status || 'Pending',
         score: statusInfo?.totalScore
       };
     });
-  }, [userStudents, selectedActivityId]);
+  }, [userStudents, selectedActivity]);
 
   const filteredStudentList = useMemo(() => {
     if (statusFilter === 'All') return studentListWithStatus;
@@ -130,6 +126,8 @@ export default function EvaluationPage() {
     { label: 'In Progress', icon: Clock },
     { label: 'Pending' }
   ];
+
+  const showProjectTotal = selectedActivityId === 'project-total';
 
   return (
     <div className="space-y-6">
@@ -165,7 +163,7 @@ export default function EvaluationPage() {
                       <Label htmlFor="activity-select" className="flex items-center text-sm font-medium">
                         <ActivityIcon className="mr-2 h-4 w-4" /> Select Activity
                       </Label>
-                      <Select onValueChange={(id) => handleProjectOrActivitySelection('activity', id)} value={selectedActivityId || "project-total"} disabled={!selectedProjectId}>
+                      <Select onValueChange={(id) => handleProjectOrActivitySelection('activity', id)} value={selectedActivityId || ""} disabled={!selectedProjectId}>
                         <SelectTrigger id="activity-select" className="w-full bg-background">
                           <SelectValue placeholder="Choose an activity..." />
                         </SelectTrigger>
@@ -191,9 +189,6 @@ export default function EvaluationPage() {
           </div>
         </CardHeader>
         <CardContent className="p-6">
-          {projectAggregatedScores && (selectedActivityId || !selectedActivityId) && (
-              <ProjectTotalScores data={projectAggregatedScores} />
-            )}
           {!filtersSet ? (
              <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
@@ -201,6 +196,19 @@ export default function EvaluationPage() {
                 Please select an academic year, session, and semester to continue.
               </p>
             </div>
+          ) : !selectedProjectId ? (
+             <div className="text-center py-10">
+              <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
+              <p className="mt-4 text-lg text-muted-foreground">
+                Please select a project to view evaluations.
+              </p>
+            </div>
+          ) : showProjectTotal ? (
+             projectAggregatedScores ? (
+                <ProjectTotalScores data={projectAggregatedScores} />
+             ) : (
+                <div className="text-center py-10">Loading project scores...</div>
+             )
           ) : selectedActivity ? (
             <div className="mt-6">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
@@ -274,7 +282,7 @@ export default function EvaluationPage() {
             <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-lg text-muted-foreground">
-                {selectedProjectId && !selectedActivityId ? "" : "Please select a project and an activity."}
+                Please select an activity.
               </p>
             </div>
           )}
