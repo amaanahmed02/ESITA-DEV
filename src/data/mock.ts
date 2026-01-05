@@ -1,7 +1,9 @@
 
 
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
-import { evaluationLevels } from '@/types';
+import { evaluationLevels, predefinedActivityTemplates } from '@/types';
+
+export { predefinedActivityTemplates };
 
 export let mockUsers: (User & { password?: string })[] = [];
 
@@ -316,4 +318,5 @@ export const getProjectStudentScores = (projectId: string) => {
 
 
     
+
 
