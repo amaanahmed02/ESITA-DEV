@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
@@ -146,8 +147,8 @@ export default function StudentListPage() {
   }, [role, router]);
 
   useEffect(() => {
-    if (user && filtersSet) {
-        setStudents(getMockStudents(user.id, { academicYear, session, semester }));
+    if (filtersSet) {
+        setStudents(getMockStudents(undefined, { academicYear, session, semester }));
     } else {
         setStudents([]);
     }
@@ -161,7 +162,7 @@ export default function StudentListPage() {
   const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => {
     if (!filtersSet) return;
     addMockStudent(newStudentData, user.id, { academicYear, session, semester });
-    setStudents(getMockStudents(user.id, { academicYear, session, semester }));
+    setStudents(getMockStudents(undefined, { academicYear, session, semester }));
   };
   
   const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => {
@@ -169,14 +170,14 @@ export default function StudentListPage() {
     if(student){
         Object.assign(student, updatedData);
     }
-    setStudents(getMockStudents(user.id, { academicYear, session, semester }));
+    setStudents(getMockStudents(undefined, { academicYear, session, semester }));
     setStudentToEdit(null);
   };
 
   const handleRemoveStudent = (studentId: string) => {
     if (!filtersSet) return;
     removeMockStudent(studentId, user.id);
-    setStudents(getMockStudents(user.id, { academicYear, session, semester }));
+    setStudents(getMockStudents(undefined, { academicYear, session, semester }));
     setStudentToRemove(null); // Close confirmation dialog
     toast({ title: "Success", description: "Student removed successfully." });
   };

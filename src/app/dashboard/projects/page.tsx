@@ -1,4 +1,5 @@
 
+
 "use client";
 import React, { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -136,9 +137,8 @@ export default function ProjectsPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user && filtersSet) {
+    if (filtersSet) {
         setProjects(mockProjects.filter(p => 
-            p.adminId === user.id &&
             p.academicYear === academicYear &&
             p.session === session &&
             p.semester === semester
@@ -153,7 +153,6 @@ export default function ProjectsPage() {
     if (!user || !filtersSet) return;
     addMockProject(newProjectData, user.id, { academicYear, session, semester });
     setProjects(mockProjects.filter(p => 
-        p.adminId === user.id &&
         p.academicYear === academicYear &&
         p.session === session &&
         p.semester === semester
@@ -164,7 +163,6 @@ export default function ProjectsPage() {
      if (!user) return;
     removeMockProject(projectId, user.id);
     setProjects(mockProjects.filter(p => 
-        p.adminId === user.id &&
         p.academicYear === academicYear &&
         p.session === session &&
         p.semester === semester

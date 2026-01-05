@@ -1,16 +1,9 @@
 
 
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
-import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric, bloomsLevels } from '@/types';
+import { evaluationLevels, dataCollectionRubric, literatureCaseStudyRubric, siteAnalysisRubric, conceptualDesignRubric, liveCaseStudyRubric, designRubric, bloomsLevels, predefinedActivityTemplates } from '@/types';
 
-export const predefinedActivityTemplates: (Omit<Activity, 'id' | 'criteria'> & {criteria?: Omit<Criteria, 'id'>[]})[] = [
-  { name: 'Data Collection', description: 'Gathering relevant data for the project.', weightage: 10, criteria: dataCollectionRubric },
-  { name: 'Literature Case Study', description: 'Conducting an in-depth study of existing literature and case studies.', weightage: 15, criteria: literatureCaseStudyRubric },
-  { name: 'Site Analysis', description: 'Evaluating the project site and its context.', weightage: 15, criteria: siteAnalysisRubric },
-  { name: 'Conceptual Design and Zoning', description: 'Developing initial design concepts and zoning plans.', weightage: 20, criteria: conceptualDesignRubric },
-  { name: 'Live Case Study', description: 'Analyzing real-world examples and scenarios.', weightage: 15, criteria: liveCaseStudyRubric },
-  { name: 'Design', description: 'Developing the final design submission.', weightage: 25, criteria: designRubric },
-];
+export { predefinedActivityTemplates };
 
 export let mockUsers: (User & { password?: string })[] = [];
 
@@ -29,22 +22,30 @@ export let mockStudents: Student[] = [];
 type FilterContext = { academicYear: string; session: SessionType; semester: string; };
 
 export const getMockStudents = (facultyId?: string, filters?: FilterContext): Student[] => {
-    if (!facultyId) return [];
-    let students = mockStudents.filter(s => s.facultyId === facultyId);
+    let students = [...mockStudents]; // Work with a copy
+    
+    // If a faculty ID is provided, filter by it. (Retaining for potential future use or single-user scenarios)
+    if (facultyId) {
+        students = students.filter(s => s.facultyId === facultyId);
+    }
+
+    // If filters are provided, this is for the shared studio model.
+    // It will return ALL students for that studio session.
     if (filters) {
-        students = students.filter(s => 
+        students = mockStudents.filter(s => 
             s.academicYear === filters.academicYear &&
             s.session === filters.session &&
             s.semester === filters.semester
         );
     }
+    
     return students;
 }
 
 export const addMockStudent = (studentData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>, facultyId: string, filters: FilterContext) => {
     const newStudent: Student = {
         id: `s${Date.now()}`,
-        facultyId: facultyId,
+        facultyId: facultyId, // The creator is still tracked
         ...studentData,
         ...filters
     };
@@ -52,15 +53,16 @@ export const addMockStudent = (studentData: Omit<Student, 'id' | 'facultyId' | '
 };
 
 export const addMockStudents = (newStudents: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>[], facultyId: string, filters: FilterContext): number => {
-  const userStudents = getMockStudents(facultyId, filters);
-  const existingRollNos = new Set(userStudents.map(s => s.rollNo.toLowerCase()));
+  // When importing, we check against all students in that studio session, not just the user's.
+  const studioStudents = getMockStudents(undefined, filters);
+  const existingRollNos = new Set(studioStudents.map(s => s.rollNo.toLowerCase()));
   let addedCount = 0;
   
   newStudents.forEach(newStudent => {
     if (!existingRollNos.has(newStudent.rollNo.toLowerCase())) {
       const studentToAdd: Student = {
         id: `s${Date.now()}${Math.random()}`,
-        facultyId: facultyId,
+        facultyId: facultyId, // Track creator
         ...newStudent,
         ...filters,
       };
@@ -78,7 +80,8 @@ export const getStudentByEmail = (email: string): Student | undefined => {
 }
 
 export const removeMockStudent = (studentId: string, facultyId: string) => {
-  const index = mockStudents.findIndex(s => s.id === studentId && s.facultyId === facultyId);
+  // Any faculty member can remove a student in the shared model, so we don't check facultyId here.
+  const index = mockStudents.findIndex(s => s.id === studentId);
   if (index > -1) {
     mockStudents.splice(index, 1);
   }
@@ -111,7 +114,7 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
     const newProject: Project = {
       id: projectId,
       ...newProjectData,
-      adminId: adminId,
+      adminId: adminId, // Still track the creator
       ...filters,
       activities: [], // Start with an empty list of activities
       allActivities: allActivities,
@@ -121,7 +124,9 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 
 };
 
 export const removeMockProject = (projectId: string, adminId: string) => {
-    const projectIndex = mockProjects.findIndex(p => p.id === projectId && p.adminId === adminId);
+    // In a shared model, any authorized faculty should be able to delete.
+    // We remove the adminId check here for simplicity in the mock setup.
+    const projectIndex = mockProjects.findIndex(p => p.id === projectId);
     if(projectIndex !== -1) {
         mockProjects.splice(projectIndex, 1);
     }
@@ -237,7 +242,7 @@ export const getProjectAggregatedScores = (projectId: string) => {
     const project = getProjectById(projectId);
     if (!project) return null;
     
-    const allStudents = getMockStudents(project.adminId, {
+    const allStudents = getMockStudents(undefined, {
       academicYear: project.academicYear,
       session: project.session,
       semester: project.semester
@@ -275,7 +280,7 @@ export const getProjectStudentScores = (projectId: string) => {
     const project = getProjectById(projectId);
     if (!project) return null;
 
-    const students = getMockStudents(project.adminId, {
+    const students = getMockStudents(undefined, {
         academicYear: project.academicYear,
         session: project.session,
         semester: project.semester,
@@ -319,3 +324,5 @@ export const getProjectStudentScores = (projectId: string) => {
     
 
     
+
+

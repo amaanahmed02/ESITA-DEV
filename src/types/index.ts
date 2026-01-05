@@ -75,7 +75,7 @@ export const bloomsLevels = [
 
 export interface Criteria {
   id: string;
-  text: string; // The main topic, e.g., "SITE ANALYSIS & CONTEXTUAL UNDERSTANDING"
+  text: string; // The main topic, e.g., "Clarity of Presentation"
   subText?: string; // The bullet points from the image, formatted as a single string.
   weightage: number;
   levelDescriptions: Partial<Record<EvaluationLevelId, string>>;
@@ -579,7 +579,48 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     }
 ];
 
+export const predefinedActivityTemplates = [
+    {
+        name: "Literature Case Study",
+        description: "Analyze and document a relevant architectural precedent from literature.",
+        weightage: 10,
+        criteria: literatureCaseStudyRubric
+    },
+    {
+        name: "Data Collection",
+        description: "Collect and present all required data for the project.",
+        weightage: 10,
+        criteria: dataCollectionRubric
+    },
+    {
+        name: "Site Analysis",
+        description: "Analyze and document the project site's conditions and context.",
+        weightage: 15,
+        criteria: siteAnalysisRubric
+    },
+    {
+        name: "Conceptual Design",
+        description: "Develop and present the initial design concept and zoning.",
+        weightage: 15,
+        criteria: conceptualDesignRubric
+    },
+    {
+        name: "Live Case Study",
+        description: "Analyze and document a relevant built project through a site visit.",
+        weightage: 10,
+        criteria: liveCaseStudyRubric
+    },
+    {
+        name: "Design Development",
+        description: "Develop the final design with detailed drawings and representations.",
+        weightage: 40,
+        criteria: designRubric
+    },
+];
     
 
     
 
+
+
+    

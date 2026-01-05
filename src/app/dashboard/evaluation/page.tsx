@@ -38,27 +38,26 @@ export default function EvaluationPage() {
   const { user, role } = useAuth();
   const { academicYear, session, semester, filtersSet } = useFilters();
 
-  const [userProjects, setUserProjects] = useState(mockProjects.filter(p => p.adminId === user?.id));
-  const [userStudents, setUserStudents] = useState(getMockStudents(user?.id));
+  const [studioProjects, setStudioProjects] = useState<typeof mockProjects>([]);
+  const [studioStudents, setStudioStudents] = useState<Student[]>([]);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   
   useEffect(() => {
-    if (user && filtersSet) {
-        setUserProjects(mockProjects.filter(p => 
-            p.adminId === user.id &&
+    if (filtersSet) {
+        setStudioProjects(mockProjects.filter(p => 
             p.academicYear === academicYear &&
             p.session === session &&
             p.semester === semester
         ));
-        setUserStudents(getMockStudents(user.id, { academicYear, session, semester }));
+        setStudioStudents(getMockStudents(undefined, { academicYear, session, semester }));
     } else {
-        setUserProjects([]);
-        setUserStudents([]);
+        setStudioProjects([]);
+        setStudioStudents([]);
         setSelectedProjectId(null);
         setSelectedActivityId(null);
     }
-  }, [user, academicYear, session, semester, filtersSet]);
+  }, [academicYear, session, semester, filtersSet]);
 
 
   useEffect(() => {
@@ -94,8 +93,8 @@ export default function EvaluationPage() {
 
   const selectedProject = useMemo(() => {
       if (!selectedProjectId) return null;
-      return userProjects.find(p => p.id === selectedProjectId) || null;
-  }, [selectedProjectId, userProjects]);
+      return studioProjects.find(p => p.id === selectedProjectId) || null;
+  }, [selectedProjectId, studioProjects]);
 
   const projectStudentScores = useMemo(() => {
     if (!selectedProjectId) return null;
@@ -115,7 +114,7 @@ export default function EvaluationPage() {
   const studentListWithStatus = useMemo(() => {
     if (!selectedActivity) return [];
     
-    return userStudents.map(student => {
+    return studioStudents.map(student => {
       const statusInfo = getStudentActivityStatus(student.id, selectedActivity.id);
       return {
         ...student,
@@ -123,7 +122,7 @@ export default function EvaluationPage() {
         score: statusInfo?.totalScore
       };
     });
-  }, [userStudents, selectedActivity]);
+  }, [studioStudents, selectedActivity]);
 
   const filteredStudentList = useMemo(() => {
     if (statusFilter === 'All') return studentListWithStatus;
@@ -256,7 +255,7 @@ export default function EvaluationPage() {
                           <SelectValue placeholder="Choose a project..." />
                         </SelectTrigger>
                         <SelectContent>
-                          {userProjects.map(project => (
+                          {studioProjects.map(project => (
                             <SelectItem key={project.id} value={project.id}>
                               {project.title}
                             </SelectItem>
