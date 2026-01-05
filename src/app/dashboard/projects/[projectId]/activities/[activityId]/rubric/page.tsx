@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Save, Lock, Unlock, Edit, Circle, Check } from 'lucide-react';
+import { PlusCircle, Trash2, Save, Lock, Unlock, Edit, Circle, Check, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
@@ -113,6 +113,19 @@ export default function ManageRubricPage() {
           <CardDescription>For project: {projectTitle}. Add, edit, or remove criteria for this activity's rubric.</CardDescription>
         </CardHeader>
         <CardContent>
+          {totalWeightage !== 100 && (
+              <div className="mb-4 p-3 rounded-md bg-red-100 dark:bg-red-900/30 border border-red-400/50">
+                <div className="flex items-center gap-3">
+                  <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400 flex-shrink-0" />
+                  <div>
+                    <p className="font-semibold text-red-800 dark:text-red-300">Weightage Mismatch</p>
+                    <p className="text-sm text-red-700 dark:text-red-400">
+                      The total weightage is currently {totalWeightage}%. It must be exactly 100% for correct evaluation.
+                    </p>
+                  </div>
+                </div>
+              </div>
+          )}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <div className="flex gap-2">
                 <Button onClick={handleOpenAddForm} disabled={isRubricLocked}>
@@ -310,7 +323,7 @@ const AddEditCriteriaDialog: React.FC<AddEditCriteriaDialogProps> = ({ onSubmit,
                     </div>
                      <div className="space-y-2">
                       <Label htmlFor="criteriaSubText">Sub-Text (Bullet points, one per line)</Label>
-                      <Textarea id="criteriaSubText" value={formData.subText} onChange={(e) => setFormData(p => ({...p, subText: e.target.value}))} placeholder="- Bullet point 1&#x0a;- Bullet point 2" rows={3}/>
+                      <Textarea id="criteriaSubText" value={formData.subText} onChange={(e) => setFormData(p => ({...p, subText: e.target.value}))} placeholder="- Bullet point 1\n- Bullet point 2" rows={3}/>
                    </div>
                 </div>
 
