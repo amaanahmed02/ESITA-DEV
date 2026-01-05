@@ -69,6 +69,7 @@ export const bloomsLevels = [
     { name: 'Analyze', description: 'Break down information, examine relationships. (e.g., compare, differentiate, organize)' },
     { name: 'Evaluate', description: 'Judge or justify decisions based on criteria. (e.g., critique, assess, recommend)' },
     { name: 'Create', description: 'Put elements together to form something new or original. (e.g., design, develop, construct)' },
+    { name: 'Not applicable', description: 'This criterion does not map to a specific Bloom\'s level.' },
 ] as const;
 
 
@@ -581,3 +582,4 @@ export const liveCaseStudyRubric: Omit<Criteria, 'id'>[] = [
     
 
     
+

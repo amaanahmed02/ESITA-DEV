@@ -139,7 +139,24 @@ export default function ManageRubricPage() {
     setEditValue('');
   };
 
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleSelectChange = (value: string) => {
+      if (!editingCell || !activity) return;
+
+      const { criteriaId, field } = editingCell;
+      
+      const newCriteria = activity.criteria.map(c => {
+        if (c.id === criteriaId && field === 'bloomsLevel') {
+          return { ...c, bloomsLevel: value };
+        }
+        return c;
+      });
+
+      setActivity({ ...activity, criteria: newCriteria });
+      setEditingCell(null);
+      setEditValue('');
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { // For textareas, Enter+Shift is newline
       e.preventDefault();
       handleUpdateCellValue();
@@ -168,8 +185,8 @@ export default function ManageRubricPage() {
         }
         if (field === 'bloomsLevel') {
             return (
-                 <Select value={editValue as string} onValueChange={(val) => { setEditValue(val); }}>
-                   <SelectTrigger onKeyDown={handleInputKeyDown} onBlur={handleUpdateCellValue} autoFocus>
+                 <Select value={editValue as string} onValueChange={handleSelectChange}>
+                   <SelectTrigger onBlur={() => setEditingCell(null)} autoFocus className="h-8">
                      <SelectValue placeholder="Select..."/>
                    </SelectTrigger>
                    <SelectContent>
@@ -365,5 +382,3 @@ const AddCriteriaDialog: React.FC<AddCriteriaDialogProps> = ({ onSubmit, open, s
     </Dialog>
   );
 };
-
-    
