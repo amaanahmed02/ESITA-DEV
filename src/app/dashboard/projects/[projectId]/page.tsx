@@ -77,12 +77,13 @@ const AddActivityForm: React.FC<AddActivityFormProps> = ({ projectId, onAddActiv
 
 interface EditActivityFormProps {
   activity: Activity;
+  project: Project;
   onEditActivity: (activityId: string, data: { name: string; description: string, weightage: number }) => void;
   open: boolean;
   setOpen: (open: boolean) => void;
 }
 
-const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditActivity, open, setOpen }) => {
+const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, project, onEditActivity, open, setOpen }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [weightage, setWeightage] = useState<number | string>('');
@@ -96,15 +97,41 @@ const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditAct
     }
   }, [activity]);
 
+  const otherActivitiesWeightage = useMemo(() => {
+    return project.activities
+      .filter(act => act.id !== activity.id)
+      .reduce((sum, act) => sum + (Number(act.weightage) || 0), 0);
+  }, [project.activities, activity.id]);
+
+  const remainingWeightage = 100 - otherActivitiesWeightage;
+  const currentTotal = otherActivitiesWeightage + (Number(weightage) || 0);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !description || weightage === '') {
       toast({ title: "Error", description: "Name, Description and Weightage are required.", variant: "destructive" });
       return;
     }
+    if (currentTotal > 100) {
+      toast({
+        title: "Weightage Exceeds 100%",
+        description: `The new total weightage would be ${currentTotal}%. Please adjust.`,
+        variant: "destructive",
+      });
+      return;
+    }
     onEditActivity(activity.id, { name, description, weightage: Number(weightage) });
     setOpen(false); // Closes the dialog
   };
+  
+  const getWeightageHint = () => {
+    const numWeightage = Number(weightage) || 0;
+    if (numWeightage > remainingWeightage) {
+        return <p className="text-destructive">Over by {numWeightage - remainingWeightage}%. Total would be {currentTotal}%.</p>;
+    } else {
+        return <p className="text-muted-foreground">You can use up to {remainingWeightage}% weightage.</p>
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -125,6 +152,9 @@ const EditActivityForm: React.FC<EditActivityFormProps> = ({ activity, onEditAct
           <div>
             <Label htmlFor="editActivityWeightage">Weightage (%)</Label>
             <Input id="editActivityWeightage" type="number" value={weightage} onChange={(e) => setWeightage(e.target.value)} />
+            <div className="text-xs pt-1 px-1">
+                {getWeightageHint()}
+            </div>
           </div>
           <DialogFooter>
             <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
@@ -454,9 +484,10 @@ export default function ProjectDetailPage() {
 
       {(role === 'Admin' || role === 'Faculty') && <AddActivityForm projectId={projectId} open={isAddActivityDialogOpen} setOpen={setIsAddActivityDialogOpen} onAddActivity={handleAddActivity} />}
       
-      {(role === 'Admin' || role === 'Faculty') && activityToEdit && (
+      {(role === 'Admin' || role === 'Faculty') && activityToEdit && project && (
         <EditActivityForm
           activity={activityToEdit}
+          project={project}
           onEditActivity={handleEditActivity}
           open={!!activityToEdit}
           setOpen={(isOpen) => {
@@ -495,3 +526,5 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
+
+    
