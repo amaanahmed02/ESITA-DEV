@@ -19,42 +19,28 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
 
 export let mockStudents: Student[] = [];
 
-type FilterContext = { academicYear: string; session: SessionType; semester: string; };
+type StudioFilter = { academicYear: string; session: SessionType; semester: string; institution: string; };
 
-export const getMockStudents = (facultyId?: string, filters?: FilterContext): Student[] => {
-    let students = [...mockStudents]; // Work with a copy
-    
-    // If a faculty ID is provided, filter by it. (Retaining for potential future use or single-user scenarios)
-    if (facultyId) {
-        students = students.filter(s => s.facultyId === facultyId);
-    }
-
-    // If filters are provided, this is for the shared studio model.
-    // It will return ALL students for that studio session.
-    if (filters) {
-        students = mockStudents.filter(s => 
-            s.academicYear === filters.academicYear &&
-            s.session === filters.session &&
-            s.semester === filters.semester
-        );
-    }
-    
-    return students;
+export const getMockStudents = (filters: StudioFilter): Student[] => {
+    return mockStudents.filter(s => 
+        s.institution === filters.institution &&
+        s.academicYear === filters.academicYear &&
+        s.session === filters.session &&
+        s.semester === filters.semester
+    );
 }
 
-export const addMockStudent = (studentData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>, facultyId: string, filters: FilterContext) => {
+export const addMockStudent = (studentData: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>, filters: StudioFilter) => {
     const newStudent: Student = {
         id: `s${Date.now()}`,
-        facultyId: facultyId, // The creator is still tracked
         ...studentData,
         ...filters
     };
     mockStudents.push(newStudent);
 };
 
-export const addMockStudents = (newStudents: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>[], facultyId: string, filters: FilterContext): number => {
-  // When importing, we check against all students in that studio session, not just the user's.
-  const studioStudents = getMockStudents(undefined, filters);
+export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>[], filters: StudioFilter): number => {
+  const studioStudents = getMockStudents(filters);
   const existingRollNos = new Set(studioStudents.map(s => s.rollNo.toLowerCase()));
   let addedCount = 0;
   
@@ -62,7 +48,6 @@ export const addMockStudents = (newStudents: Omit<Student, 'id' | 'facultyId' | 
     if (!existingRollNos.has(newStudent.rollNo.toLowerCase())) {
       const studentToAdd: Student = {
         id: `s${Date.now()}${Math.random()}`,
-        facultyId: facultyId, // Track creator
         ...newStudent,
         ...filters,
       };
@@ -79,8 +64,7 @@ export const getStudentByEmail = (email: string): Student | undefined => {
     return mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
 }
 
-export const removeMockStudent = (studentId: string, facultyId: string) => {
-  // Any faculty member can remove a student in the shared model, so we don't check facultyId here.
+export const removeMockStudent = (studentId: string) => {
   const index = mockStudents.findIndex(s => s.id === studentId);
   if (index > -1) {
     mockStudents.splice(index, 1);
@@ -95,27 +79,23 @@ export let mockStudentEvaluations: StudentEvaluation[] = [];
 
 // --- Data Manipulation Functions ---
 
-export const addMockProject = (newProjectData: Omit<Project, 'id' | 'adminId' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester'>, adminId: string, filters: FilterContext) => {
+export const addMockProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>, filters: { academicYear: string; session: SessionType; semester: string; institution: string; }) => {
     const projectId = `p${Date.now()}`;
     
-    // In a real app, templates would be stored separately. Here we just create an empty list.
     const allActivities: Activity[] = [];
 
     const newProject: Project = {
       id: projectId,
       ...newProjectData,
-      adminId: adminId, // Still track the creator
       ...filters,
-      activities: [], // Start with an empty list of activities
+      activities: [],
       allActivities: allActivities,
     };
 
     mockProjects.unshift(newProject);
 };
 
-export const removeMockProject = (projectId: string, adminId: string) => {
-    // In a shared model, any authorized faculty should be able to delete.
-    // We remove the adminId check here for simplicity in the mock setup.
+export const removeMockProject = (projectId: string) => {
     const projectIndex = mockProjects.findIndex(p => p.id === projectId);
     if(projectIndex !== -1) {
         mockProjects.splice(projectIndex, 1);
@@ -148,7 +128,6 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
     if (allActivityIndex > -1) {
       project.allActivities[allActivityIndex] = activityToUpdate;
     } else {
-        // If it's not in allActivities, it's a custom one that needs to be added/updated in both
          if (activityIndex === -1) { // It's a new custom activity
             project.activities.push(activityToUpdate);
             project.allActivities.push(activityToUpdate);
@@ -158,9 +137,7 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
     project.activities = project.activities.filter(a => a.id !== activityToUpdate.id);
   } else if (action === 'restore') {
     if (!project.activities.some(a => a.id === activityToUpdate.id)) {
-        // To maintain order, find where it should be inserted
         const allActivitiesIds = project.allActivities.map(a => a.id);
-        const originalIndex = allActivitiesIds.indexOf(activityToUpdate.id);
         project.activities.push(activityToUpdate);
         project.activities.sort((a,b) => allActivitiesIds.indexOf(a.id) - allActivitiesIds.indexOf(b.id));
     }
@@ -232,10 +209,11 @@ export const getProjectAggregatedScores = (projectId: string) => {
     const project = getProjectById(projectId);
     if (!project) return null;
     
-    const allStudents = getMockStudents(undefined, {
+    const allStudents = getMockStudents({
       academicYear: project.academicYear,
       session: project.session,
-      semester: project.semester
+      semester: project.semester,
+      institution: project.institution
     });
 
     if (allStudents.length === 0) return { activityScores: [], totalProjectScore: 0 };
@@ -270,10 +248,11 @@ export const getProjectStudentScores = (projectId: string) => {
     const project = getProjectById(projectId);
     if (!project) return null;
 
-    const students = getMockStudents(undefined, {
+    const students = getMockStudents({
         academicYear: project.academicYear,
         session: project.session,
         semester: project.semester,
+        institution: project.institution
     });
 
     const studentData = students.map(student => {
@@ -318,4 +297,5 @@ export const getProjectStudentScores = (projectId: string) => {
 
 
     
+
 

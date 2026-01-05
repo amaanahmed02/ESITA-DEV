@@ -26,7 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import Image from 'next/image';
 import { useFilters } from '@/contexts/FilterContext';
 
-const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const { toast } = useToast();
@@ -137,8 +137,9 @@ export default function ProjectsPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (filtersSet) {
+    if (filtersSet && user?.institution) {
         setProjects(mockProjects.filter(p => 
+            p.institution === user.institution &&
             p.academicYear === academicYear &&
             p.session === session &&
             p.semester === semester
@@ -146,13 +147,14 @@ export default function ProjectsPage() {
     } else {
         setProjects([]);
     }
-  }, [academicYear, session, semester, filtersSet]);
+  }, [academicYear, session, semester, filtersSet, user?.institution]);
 
 
-  const handleAddProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester'>) => {
-    if (!user || !filtersSet) return;
-    addMockProject(newProjectData, { academicYear, session, semester });
+  const handleAddProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>) => {
+    if (!user || !filtersSet || !user.institution) return;
+    addMockProject(newProjectData, { academicYear, session, semester, institution: user.institution });
     setProjects(mockProjects.filter(p => 
+        p.institution === user.institution &&
         p.academicYear === academicYear &&
         p.session === session &&
         p.semester === semester
@@ -160,9 +162,10 @@ export default function ProjectsPage() {
   };
   
   const handleRemoveProject = (projectId: string) => {
-     if (!user) return;
+     if (!user || !user.institution) return;
     removeMockProject(projectId);
     setProjects(mockProjects.filter(p => 
+        p.institution === user.institution &&
         p.academicYear === academicYear &&
         p.session === session &&
         p.semester === semester
@@ -180,7 +183,7 @@ export default function ProjectsPage() {
 
   const pageTitle = (role === 'Admin' || role === 'Faculty') ? 'Project Management' : 'My Projects';
   const pageDescription = (role === 'Admin' || role === 'Faculty') 
-    ? 'Create and manage projects for the selected studio session. All projects created here are shared and accessible to all faculty members assigned to this academic session, ensuring seamless collaboration.'
+    ? "Create and manage projects. All projects are shared within your institution for the selected academic session, ensuring seamless collaboration."
     : 'View your assigned projects and their activities.';
 
   return (

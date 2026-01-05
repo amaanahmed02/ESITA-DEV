@@ -4,23 +4,21 @@ export type UserRole = 'Admin' | 'Student' | 'Faculty';
 export type SessionType = 'Odd' | 'Even' | '';
 
 export interface User {
-  id: string; // Firebase UID
-  name: string | null; // Firebase displayName
-  email: string | null; // Firebase email
-  role: UserRole; // App-specific role
-  // These fields are app-specific and would typically be stored in a separate user profile DB (e.g., Firestore)
+  id: string;
+  name: string | null;
+  email: string | null;
+  role: UserRole;
   institution?: string;
   department?: string;
 }
 
 export interface Student {
   id: string;
-  facultyId: string; // ID of the faculty user who created this student
   rollNo: string;
   name: string;
   userId?: string; // Link to User if student is also a user
   email?: string;
-  institution?: string;
+  institution: string;
   department?: string;
   academicYear: string;
   session: SessionType;
@@ -32,7 +30,7 @@ export interface Project {
   id:string;
   title: string;
   description: string;
-  adminId: string; // User ID of the admin/faculty who created it
+  institution: string;
   academicYear: string;
   session: SessionType;
   semester: string;
@@ -624,3 +622,4 @@ export const predefinedActivityTemplates = [
 
 
     
+

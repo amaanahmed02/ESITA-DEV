@@ -35,7 +35,7 @@ export default function EvaluationPage() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(searchParams.get('projectId'));
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(searchParams.get('activityId'));
   
-  const { role } = useAuth();
+  const { user, role } = useAuth();
   const { academicYear, session, semester, filtersSet } = useFilters();
 
   const [studioProjects, setStudioProjects] = useState<typeof mockProjects>([]);
@@ -44,21 +44,21 @@ export default function EvaluationPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   
   useEffect(() => {
-    if (filtersSet) {
+    if (filtersSet && user?.institution) {
         setStudioProjects(mockProjects.filter(p => 
+            p.institution === user.institution &&
             p.academicYear === academicYear &&
             p.session === session &&
             p.semester === semester
         ));
-        // Pass undefined for facultyId to get all students for the studio
-        setStudioStudents(getMockStudents(undefined, { academicYear, session, semester }));
+        setStudioStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
     } else {
         setStudioProjects([]);
         setStudioStudents([]);
         setSelectedProjectId(null);
         setSelectedActivityId(null);
     }
-  }, [academicYear, session, semester, filtersSet]);
+  }, [academicYear, session, semester, filtersSet, user?.institution]);
 
 
   useEffect(() => {

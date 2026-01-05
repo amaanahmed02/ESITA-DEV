@@ -29,7 +29,7 @@ import * as XLSX from 'xlsx';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useFilters } from '@/contexts/FilterContext';
 
-const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStudent: (student: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState('');
   const [rollNo, setRollNo] = useState('');
   const { toast } = useToast();
@@ -77,7 +77,7 @@ const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStude
 AddStudentForm.displayName = 'AddStudentForm';
 
 
-const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
+const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: { student: Student, onEditStudent: (studentId: string, updatedData: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [name, setName] = useState(student.name);
   const [rollNo, setRollNo] = useState(student.rollNo);
   const { toast } = useToast();
@@ -147,37 +147,37 @@ export default function StudentListPage() {
   }, [role, router]);
 
   useEffect(() => {
-    if (filtersSet) {
-        setStudents(getMockStudents(undefined, { academicYear, session, semester }));
+    if (filtersSet && user?.institution) {
+        setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
     } else {
         setStudents([]);
     }
-  }, [academicYear, session, semester, filtersSet]);
+  }, [academicYear, session, semester, filtersSet, user?.institution]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
   }
   if (!user) return null;
 
-  const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => {
-    if (!filtersSet) return;
-    addMockStudent(newStudentData, user.id, { academicYear, session, semester });
-    setStudents(getMockStudents(undefined, { academicYear, session, semester }));
+  const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>) => {
+    if (!filtersSet || !user.institution) return;
+    addMockStudent(newStudentData, { academicYear, session, semester, institution: user.institution });
+    setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
   };
   
-  const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>) => {
+  const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>) => {
     const student = students.find(s => s.id === studentId);
     if(student){
         Object.assign(student, updatedData);
     }
-    setStudents(getMockStudents(undefined, { academicYear, session, semester }));
+    setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution! }));
     setStudentToEdit(null);
   };
 
   const handleRemoveStudent = (studentId: string) => {
-    if (!filtersSet) return;
-    removeMockStudent(studentId, user.id);
-    setStudents(getMockStudents(undefined, { academicYear, session, semester }));
+    if (!filtersSet || !user.institution) return;
+    removeMockStudent(studentId);
+    setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
     setStudentToRemove(null); // Close confirmation dialog
     toast({ title: "Success", description: "Student removed successfully." });
   };
@@ -200,7 +200,7 @@ export default function StudentListPage() {
       toast({ title: "No file selected", variant: "destructive" });
       return;
     }
-     if (!filtersSet) {
+     if (!filtersSet || !user.institution) {
       toast({ title: "Filters Not Set", description: "Please select academic year, session, and semester before importing.", variant: "destructive" });
       if (event.target) event.target.value = '';
       return;
@@ -234,7 +234,7 @@ export default function StudentListPage() {
           return;
         }
 
-        const newStudents: Omit<Student, 'id' | 'facultyId' | 'academicYear' | 'session' | 'semester'>[] = data.map((row: any) => ({
+        const newStudents: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>[] = data.map((row: any) => ({
           name: row[nameHeader]?.toString().trim() || '',
           rollNo: row[rollNoHeader]?.toString().trim() || '',
         })).filter(student => student.name && student.rollNo);
@@ -244,14 +244,14 @@ export default function StudentListPage() {
             return;
         }
 
-        const addedCount = addMockStudents(newStudents, user.id, { academicYear, session, semester });
+        const addedCount = addMockStudents(newStudents, { academicYear, session, semester, institution: user.institution! });
         
         if (addedCount === 0) {
             toast({ title: "No New Students Added", description: "All students from the file already exist for this academic session." });
             return;
         }
         
-        setStudents(getMockStudents(undefined, { academicYear, session, semester })); 
+        setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution! })); 
         toast({
           title: "Import Successful",
           description: `${addedCount} new student(s) have been added.`,
