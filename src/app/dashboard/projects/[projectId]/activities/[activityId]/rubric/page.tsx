@@ -135,7 +135,7 @@ export default function ManageRubricPage() {
                         <TableHead className="w-[50px] align-middle">Sl.No.</TableHead>
                         {!isRubricLocked && <TableHead className="w-[120px] text-center align-middle border-l">Actions</TableHead>}
                         <TableHead className="sticky left-0 bg-card min-w-[300px] align-middle border-l z-10">Criteria</TableHead>
-                        <TableHead className="w-[150px] align-middle border-l">Bloom's Level</TableHead>
+                        <TableHead className="w-[250px] align-middle border-l">Bloom's Level</TableHead>
                         <TableHead className="w-[100px] text-center align-middle border-l">Weightage</TableHead>
                         {evaluationLevels.map(level => (
                             <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top">
@@ -174,8 +174,13 @@ export default function ManageRubricPage() {
                                     </ul>
                                 )}
                             </TableCell>
-                            <TableCell className="align-middle border-l p-3">
-                              {bloom && <Badge variant="secondary">{bloom.name}</Badge>}
+                            <TableCell className="align-top border-l p-3">
+                              {bloom && (
+                                <div>
+                                  <Badge variant="secondary" className="whitespace-nowrap mb-1">{bloom.name}</Badge>
+                                  <p className="text-xs text-muted-foreground">{bloom.description}</p>
+                                </div>
+                              )}
                             </TableCell>
                             <TableCell className="text-center align-middle border-l">{criterion.weightage}%</TableCell>
                             {evaluationLevels.map(level => (
@@ -303,10 +308,10 @@ const AddEditCriteriaDialog: React.FC<AddEditCriteriaDialogProps> = ({ onSubmit,
                         <Label htmlFor="criteriaText">Criterion Text</Label>
                         <Input id="criteriaText" value={formData.text} onChange={(e) => setFormData(p => ({...p, text: e.target.value}))} placeholder="e.g., Clarity of Presentation" />
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
-                        <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => setFormData(p => ({...p, weightage: Number(e.target.value)}))} placeholder="e.g., 20" />
-                    </div>
+                     <div className="space-y-2">
+                      <Label htmlFor="criteriaSubText">Sub-Text (Bullet points, one per line)</Label>
+                      <Textarea id="criteriaSubText" value={formData.subText} onChange={(e) => setFormData(p => ({...p, subText: e.target.value}))} placeholder="- Bullet point 1&#x0a;- Bullet point 2" rows={3}/>
+                   </div>
                 </div>
 
                 {/* Right Column */}
@@ -329,10 +334,10 @@ const AddEditCriteriaDialog: React.FC<AddEditCriteriaDialogProps> = ({ onSubmit,
                            </SelectContent>
                         </Select>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="criteriaSubText">Sub-Text (Bullet points, one per line)</Label>
-                      <Textarea id="criteriaSubText" value={formData.subText} onChange={(e) => setFormData(p => ({...p, subText: e.target.value}))} placeholder="- Bullet point 1&#x0a;- Bullet point 2" rows={3}/>
-                   </div>
+                   <div className="space-y-2">
+                        <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
+                        <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => setFormData(p => ({...p, weightage: Number(e.target.value)}))} placeholder="e.g., 20" />
+                    </div>
                 </div>
             </div>
 

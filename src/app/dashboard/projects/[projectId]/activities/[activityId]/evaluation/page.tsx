@@ -166,7 +166,7 @@ export default function ManageRubricPage() {
                               </ul>
                           )}
                         </TableCell>
-                        <TableCell className="align-middle border-l p-3">
+                        <TableCell className="align-top border-l p-3">
                            {bloom && (
                               <div>
                                   <Badge variant="secondary" className="whitespace-nowrap mb-1">
@@ -206,5 +206,3 @@ export default function ManageRubricPage() {
     </div>
   );
 }
-
-    
