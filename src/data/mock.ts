@@ -184,8 +184,16 @@ export const getActivityById = (activityId: string): Activity | undefined => {
 };
 export const getStudentById = (studentId: string): Student | undefined => mockStudents.find(s => s.id === studentId);
 
-export const getStudentActivityStatus = (studentId: string, activityId: string): ActivityStatus | undefined => 
-  mockActivityStatuses.find(as => as.studentId === studentId && as.activityId === activityId);
+export const getStudentActivityStatus = (studentId: string, activityId: string): ActivityStatus | undefined => {
+    const status = mockActivityStatuses.find(as => as.studentId === studentId && as.activityId === activityId);
+    if(status && status.totalScore === undefined) {
+        const evaluation = getStudentEvaluation(studentId, activityId);
+        if (evaluation?.totalScore !== undefined) {
+            status.totalScore = evaluation.totalScore;
+        }
+    }
+    return status;
+}
 
 export const getStudentEvaluation = (studentId: string, activityId: string): StudentEvaluation | undefined =>
   mockStudentEvaluations.find(se => se.studentId === studentId && se.activityId === activityId);
@@ -225,3 +233,4 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
 };
 
     
+

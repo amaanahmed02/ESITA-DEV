@@ -4,9 +4,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { getMockStudents, mockProjects, getStudentActivityStatus } from '@/data/mock';
-import { ClipboardCheck, CheckCircle, Clock, Edit, FileDown, Filter, UserCheck, Folder, Activity as ActivityIcon } from 'lucide-react';
+import { getMockStudents, mockProjects, getStudentEvaluation } from '@/data/mock';
+import { ClipboardCheck, CheckCircle, Clock, Edit, FileDown, UserCheck, Folder, Activity as ActivityIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -18,15 +17,15 @@ import * as XLSX from 'xlsx';
 import Image from 'next/image';
 import { Label } from '@/components/ui/label';
 import { useFilters } from '@/contexts/FilterContext';
+import { cn } from '@/lib/utils';
+import type { Activity } from '@/types';
 
 export default function EvaluationPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
   
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
-  const [filter, setFilter] = useState('All');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(searchParams.get('projectId'));
   const { user, role } = useAuth();
   const { academicYear, session, semester, filtersSet } = useFilters();
   
@@ -48,7 +47,6 @@ export default function EvaluationPage() {
     }
   }, [user, academicYear, session, semester, filtersSet]);
 
-
   useEffect(() => {
     if (role && role !== 'Admin' && role !== 'Faculty') {
       router.replace('/dashboard');
@@ -57,132 +55,118 @@ export default function EvaluationPage() {
 
   useEffect(() => {
     const projectId = searchParams.get('projectId');
-    const activityId = searchParams.get('activityId');
-    
     setSelectedProjectId(projectId);
-
-    if (projectId && activityId) {
-        const project = userProjects.find(p => p.id === projectId);
-        if (project?.activities.some(a => a.id === activityId)) {
-            setSelectedActivityId(activityId);
-        } else {
-            setSelectedActivityId(null);
-        }
-    } else {
-        setSelectedActivityId(null);
-    }
-  }, [searchParams, userProjects]);
+  }, [searchParams]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. Only Admins or Faculty can view this page.</div>;
   }
   
-  const activitiesForSelectedProject = useMemo(() => {
-    if (!selectedProjectId) return [];
-    const project = userProjects.find(p => p.id === selectedProjectId);
-    return project?.activities || [];
-  }, [selectedProjectId, userProjects]);
-
-  const studentProgressData = useMemo(() => {
-    if (!selectedActivityId) return [];
-
-    let studentsWithStatus = userStudents.map(student => {
-      const statusRecord = getStudentActivityStatus(student.id, selectedActivityId);
-      return {
-        ...student,
-        status: statusRecord?.status || 'Pending',
-        score: statusRecord?.totalScore,
-      };
-    });
-    
-    if (filter !== 'All') {
-        studentsWithStatus = studentsWithStatus.filter(s => s.status === filter);
-    }
-
-    return studentsWithStatus;
-  }, [selectedActivityId, filter, userStudents]);
-
-  const selectedProject = userProjects.find(p => p.id === selectedProjectId);
-  const selectedActivity = activitiesForSelectedProject.find(a => a.id === selectedActivityId);
-  
   const handleProjectSelection = (projectId: string) => {
       router.push(`/dashboard/evaluation?projectId=${projectId}`);
   };
 
-  const handleActivitySelection = (activityId: string) => {
-      if (!selectedProjectId) return;
-      router.push(`/dashboard/evaluation?projectId=${selectedProjectId}&activityId=${activityId}`);
-  };
+  const selectedProject = useMemo(() => {
+      if (!selectedProjectId) return null;
+      return userProjects.find(p => p.id === selectedProjectId) || null;
+  }, [selectedProjectId, userProjects]);
+
+  const projectActivities = useMemo(() => {
+      if (!selectedProject) return [];
+      return selectedProject.activities;
+  }, [selectedProject]);
+  
+  const cumulativeMarkSheet = useMemo(() => {
+    if (!selectedProject || !userStudents.length || !projectActivities.length) return [];
+    
+    return userStudents.map(student => {
+      let cumulativeScore = 0;
+      const activityScores: Record<string, number | undefined> = {};
+
+      projectActivities.forEach(activity => {
+        const evaluation = getStudentEvaluation(student.id, activity.id);
+        const score = evaluation?.totalScore;
+        activityScores[activity.id] = score;
+
+        if (score !== undefined && activity.weightage > 0) {
+          cumulativeScore += (score / 100) * activity.weightage;
+        }
+      });
+
+      return {
+        studentId: student.id,
+        studentName: student.name,
+        rollNo: student.rollNo,
+        activityScores,
+        cumulativeScore: parseFloat(cumulativeScore.toFixed(2)),
+      };
+    });
+  }, [selectedProject, userStudents, projectActivities]);
 
   const handleExport = (format: 'Excel' | 'PDF') => {
-      if (!selectedProject || !selectedActivity || studentProgressData.length === 0) {
+      if (!selectedProject || cumulativeMarkSheet.length === 0) {
         toast({
             title: "Cannot Export",
-            description: "There is no data to export. Please select a project and activity with student data.",
+            description: "There is no data to export. Please select a project with activities and student data.",
             variant: "destructive"
         });
         return;
       }
+      
+      const activityNames = projectActivities.map(a => a.name);
+      const headers = ["Sl. No.", "Roll No.", "Student Name", ...activityNames, "Cumulative Score (%)"];
 
       if (format === 'PDF') {
-        const doc = new jsPDF();
+        const doc = new jsPDF({ orientation: 'landscape' });
 
         doc.setFontSize(18);
-        doc.text(`Student Evaluation Report`, 14, 22);
+        doc.text(`Project Evaluation Mark Sheet`, 14, 22);
         doc.setFontSize(11);
         doc.setTextColor(100);
         doc.text(`Project: ${selectedProject.title}`, 14, 30);
-        doc.text(`Activity: ${selectedActivity.name}`, 14, 36);
 
-        const tableColumns = ["Sl. No.", "Roll No.", "Student Name", "Score", "Status"];
-        const tableRows = studentProgressData.map((student, index) => [
+        const tableRows = cumulativeMarkSheet.map((row, index) => [
             index + 1,
-            student.rollNo,
-            student.name,
-            student.score !== undefined ? `${student.score}%` : 'N/A',
-            student.status,
+            row.rollNo,
+            row.studentName,
+            ...projectActivities.map(a => row.activityScores[a.id]?.toFixed(2) ?? 'N/A'),
+            row.cumulativeScore.toFixed(2),
         ]);
 
         autoTable(doc, {
-            head: [tableColumns],
+            head: [headers],
             body: tableRows,
             startY: 40,
         });
 
-        doc.save(`evaluation_${selectedProject.title.replace(/\s+/g, '_')}_${selectedActivity.name.replace(/\s+/g, '_')}.pdf`);
+        doc.save(`mark_sheet_${selectedProject.title.replace(/\s+/g, '_')}.pdf`);
         
-        toast({
-            title: "PDF Exported",
-            description: "The evaluation report has been downloaded."
-        });
+        toast({ title: "PDF Exported", description: "The mark sheet has been downloaded." });
 
       } else if (format === 'Excel') {
-        const dataToExport = studentProgressData.map((student, index) => ({
-            'Sl. No.': index + 1,
-            'Roll No.': student.rollNo,
-            'Student Name': student.name,
-            'Score (%)': student.score !== undefined ? student.score : 'N/A',
-            'Status': student.status,
-        }));
-
-        const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Evaluations");
-
-        worksheet['!cols'] = [
-            { wch: 8 }, 
-            { wch: 15 },
-            { wch: 30 },
-            { wch: 10 },
-            { wch: 15 },
-        ];
-
-        XLSX.writeFile(workbook, `evaluation_${selectedProject.title.replace(/\s+/g, '_')}_${selectedActivity.name.replace(/\s+/g, '_')}.xlsx`);
-
-        toast({
-            title: "Excel Exported",
-            description: "The evaluation report has been downloaded."
+        const dataToExport = cumulativeMarkSheet.map((row, index) => {
+            const excelRow: Record<string, any> = {
+                'Sl. No.': index + 1,
+                'Roll No.': row.rollNo,
+                'Student Name': row.studentName,
+            };
+            projectActivities.forEach(activity => {
+                excelRow[activity.name] = row.activityScores[activity.id]?.toFixed(2) ?? 'N/A';
+            });
+            excelRow['Cumulative Score (%)'] = row.cumulativeScore.toFixed(2);
+            return excelRow;
         });
+
+        const worksheet = XLSX.utils.json_to_sheet(dataToExport, { header: headers });
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Mark Sheet");
+        
+        const colWidths = headers.map(h => ({ wch: h.length > 20 ? h.length : 20 }));
+        worksheet['!cols'] = [{wch: 8}, {wch: 15}, {wch: 30}, ...colWidths.slice(3)];
+        
+        XLSX.writeFile(workbook, `mark_sheet_${selectedProject.title.replace(/\s+/g, '_')}.xlsx`);
+
+        toast({ title: "Excel Exported", description: "The mark sheet has been downloaded." });
       }
   }
 
@@ -193,13 +177,13 @@ export default function EvaluationPage() {
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="flex-1 space-y-2">
                 <CardTitle className="text-2xl font-bold text-accent-foreground flex items-center">
-                    <UserCheck className="mr-3 h-6 w-6" /> Student Evaluation
+                    <UserCheck className="mr-3 h-6 w-6" /> Project Mark Sheet
                 </CardTitle>
                 <CardDescription className="text-accent-foreground/80">
-                    Begin by selecting a project and its corresponding activity to access detailed student progress, review submissions, and carry out structured evaluations.
+                    Select a project to view the cumulative mark sheet for all students and activities.
                 </CardDescription>
-                 <div className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
+                 <div className="pt-4">
+                    <div className="space-y-2 max-w-md">
                       <Label htmlFor="project-select" className="flex items-center text-sm font-medium">
                         <Folder className="mr-2 h-4 w-4" /> Select Project
                       </Label>
@@ -211,24 +195,6 @@ export default function EvaluationPage() {
                           {userProjects.map(project => (
                             <SelectItem key={project.id} value={project.id}>
                               {project.title}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="activity-select" className="flex items-center text-sm font-medium">
-                        <ActivityIcon className="mr-2 h-4 w-4" /> Select Activity
-                      </Label>
-                      <Select onValueChange={handleActivitySelection} value={selectedActivityId || ""} disabled={!selectedProjectId}>
-                        <SelectTrigger id="activity-select" className="w-full bg-background">
-                          <SelectValue placeholder={!selectedProjectId ? "Select a project first" : "Choose an activity..."} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {activitiesForSelectedProject.map(activity => (
-                            <SelectItem key={activity.id} value={activity.id}>
-                              {activity.name}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -255,64 +221,58 @@ export default function EvaluationPage() {
                 Please select an academic year, session, and semester to continue.
               </p>
             </div>
-          ) : selectedActivityId && selectedActivity && selectedProject ? (
+          ) : selectedProject ? (
             <div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                   <div>
-                    <h3 className="text-lg font-semibold">Student List for: <span className="text-primary">{selectedActivity.name}</span></h3>
-                    <p className="text-sm text-muted-foreground">Project: {selectedProject.title}</p>
+                    <h3 className="text-lg font-semibold">Mark Sheet for: <span className="text-primary">{selectedProject.title}</span></h3>
                   </div>
-                   <div className="flex flex-wrap gap-2">
-                     <Button onClick={() => setFilter('All')} variant={filter === 'All' ? 'default' : 'outline'} size="sm"><Filter className="mr-2 h-4 w-4"/>All</Button>
-                     <Button onClick={() => setFilter('Completed')} variant={filter === 'Completed' ? 'default' : 'outline'} size="sm">Completed</Button>
-                     <Button onClick={() => setFilter('In Progress')} variant={filter === 'In Progress' ? 'default' : 'outline'} size="sm">In Progress</Button>
-                     <Button onClick={() => setFilter('Pending')} variant={filter === 'Pending' ? 'default' : 'outline'} size="sm">Pending</Button>
-                   </div>
               </div>
               <div className="overflow-x-auto rounded-md border">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
-                      <TableHead>Roll No.</TableHead>
-                      <TableHead>Student Name</TableHead>
-                      <TableHead className="text-center">Score</TableHead>
-                      <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-center">Actions</TableHead>
+                      <TableHead className="w-[80px] text-center sticky left-0 bg-background z-10">Sl. No.</TableHead>
+                      <TableHead className="sticky left-[80px] bg-background z-10">Roll No.</TableHead>
+                      <TableHead className="sticky left-[230px] bg-background z-10 min-w-[200px]">Student Name</TableHead>
+                      {projectActivities.map(activity => (
+                        <TableHead key={activity.id} className="text-center min-w-[150px]">
+                            {activity.name}
+                            <span className="text-xs font-normal text-muted-foreground block">({activity.weightage}%)</span>
+                        </TableHead>
+                      ))}
+                      <TableHead className="text-center font-bold text-primary min-w-[150px] sticky right-0 bg-background z-10">Cumulative Score</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {studentProgressData.length > 0 ? (
-                      studentProgressData.map((student, index) => (
-                        <TableRow key={student.id}>
-                          <TableCell className="text-center">{index + 1}</TableCell>
-                          <TableCell>{student.rollNo}</TableCell>
-                          <TableCell className="font-medium">{student.name}</TableCell>
-                          <TableCell className="text-center font-semibold">
-                            {student.score !== undefined ? `${student.score}%` : 'N/A'}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <Badge 
-                                variant={student.status === 'Completed' ? 'default' : (student.status === 'In Progress' ? 'secondary' : 'outline')} 
-                                className="capitalize"
-                            >
-                              {student.status === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
-                              {student.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <Button asChild size="sm" style={{ backgroundColor: '#ff751f', color: 'white' }}>
-                              <Link href={`/dashboard/evaluation/${selectedActivityId}/${student.id}`}>
-                                <Edit className="mr-2 h-4 w-4" /> Evaluate
-                              </Link>
-                            </Button>
-                          </TableCell>
+                    {cumulativeMarkSheet.length > 0 ? (
+                      cumulativeMarkSheet.map((row, index) => (
+                        <TableRow key={row.studentId}>
+                          <TableCell className="text-center sticky left-0 bg-card z-10">{index + 1}</TableCell>
+                          <TableCell className="sticky left-[80px] bg-card z-10">{row.rollNo}</TableCell>
+                          <TableCell className="font-medium sticky left-[230px] bg-card z-10">{row.studentName}</TableCell>
+                          {projectActivities.map(activity => {
+                              const score = row.activityScores[activity.id];
+                              return (
+                                <TableCell key={activity.id} className="text-center">
+                                    <div className="flex items-center justify-center gap-2">
+                                        {score !== undefined ? `${score.toFixed(2)}%` : <span className="text-muted-foreground">-</span>}
+                                        <Button asChild size="icon" variant="ghost" className="h-7 w-7">
+                                          <Link href={`/dashboard/evaluation/${activity.id}/${row.studentId}`}>
+                                            <Edit className="h-4 w-4 text-muted-foreground" />
+                                          </Link>
+                                        </Button>
+                                    </div>
+                                </TableCell>
+                              )
+                          })}
+                           <TableCell className="text-center font-bold text-primary sticky right-0 bg-card z-10">{row.cumulativeScore.toFixed(2)}%</TableCell>
                         </TableRow>
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-center h-24">
-                          No students found for the selected filter.
+                        <TableCell colSpan={3 + projectActivities.length + 1} className="text-center h-24">
+                          No students found for the selected academic session.
                         </TableCell>
                       </TableRow>
                     )}
@@ -324,12 +284,12 @@ export default function EvaluationPage() {
             <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-lg text-muted-foreground">
-                {selectedProjectId ? "Please select an activity to continue." : "Please select a project to begin."}
+                Please select a project to view the mark sheet.
               </p>
             </div>
           )}
         </CardContent>
-         {selectedActivityId && filtersSet && (
+         {selectedProject && filtersSet && (
             <CardFooter className="border-t pt-6 justify-end space-x-2">
                 <Button variant="outline" onClick={() => handleExport('PDF')}>
                     <FileDown className="mr-2 h-4 w-4" /> Export as PDF
