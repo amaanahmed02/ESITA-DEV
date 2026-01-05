@@ -273,7 +273,7 @@ export default function EvaluationPage() {
                           <SelectValue placeholder="Choose an activity..." />
                         </SelectTrigger>
                         <SelectContent>
-                           <SelectItem value="project-total">Project Total</SelectItem>
+                           <SelectItem value="project-total">PROJECT TOTAL</SelectItem>
                            {projectActivities.map(activity => (
                                 <SelectItem key={activity.id} value={activity.id}>{activity.name}</SelectItem>
                            ))}
