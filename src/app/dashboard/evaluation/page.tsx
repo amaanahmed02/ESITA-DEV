@@ -71,14 +71,19 @@ export default function EvaluationPage() {
   }
   
   const handleProjectOrActivitySelection = (type: 'project' | 'activity', id: string) => {
-    let newQuery = `?`;
-    if(type === 'project'){
-      newQuery += `projectId=${id}`;
-      setSelectedActivityId(null); // Reset activity when project changes
+    const currentParams = new URLSearchParams(searchParams.toString());
+    
+    if (type === 'project') {
+      currentParams.set('projectId', id);
+      currentParams.delete('activityId'); // Reset activity when project changes
     } else { // activity
-      newQuery += `projectId=${selectedProjectId}&activityId=${id}`;
+      if (id === 'project-total') {
+        currentParams.delete('activityId');
+      } else {
+        currentParams.set('activityId', id);
+      }
     }
-    router.push(`/dashboard/evaluation${newQuery}`);
+    router.push(`/dashboard/evaluation?${currentParams.toString()}`);
   };
 
   const selectedProject = useMemo(() => {
@@ -160,11 +165,12 @@ export default function EvaluationPage() {
                       <Label htmlFor="activity-select" className="flex items-center text-sm font-medium">
                         <ActivityIcon className="mr-2 h-4 w-4" /> Select Activity
                       </Label>
-                      <Select onValueChange={(id) => handleProjectOrActivitySelection('activity', id)} value={selectedActivityId || ""} disabled={!selectedProjectId}>
+                      <Select onValueChange={(id) => handleProjectOrActivitySelection('activity', id)} value={selectedActivityId || "project-total"} disabled={!selectedProjectId}>
                         <SelectTrigger id="activity-select" className="w-full bg-background">
                           <SelectValue placeholder="Choose an activity..." />
                         </SelectTrigger>
                         <SelectContent>
+                           <SelectItem value="project-total">Project Total</SelectItem>
                            {projectActivities.map(activity => (
                                 <SelectItem key={activity.id} value={activity.id}>{activity.name}</SelectItem>
                            ))}
@@ -185,7 +191,7 @@ export default function EvaluationPage() {
           </div>
         </CardHeader>
         <CardContent className="p-6">
-          {projectAggregatedScores && (
+          {projectAggregatedScores && (selectedActivityId || !selectedActivityId) && (
               <ProjectTotalScores data={projectAggregatedScores} />
             )}
           {!filtersSet ? (
@@ -268,7 +274,7 @@ export default function EvaluationPage() {
             <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-lg text-muted-foreground">
-                {selectedProjectId ? "Please select an activity to view the student list." : "Please select a project and an activity."}
+                {selectedProjectId && !selectedActivityId ? "" : "Please select a project and an activity."}
               </p>
             </div>
           )}
@@ -277,7 +283,3 @@ export default function EvaluationPage() {
     </div>
   );
 }
-
-    
-
-    
