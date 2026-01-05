@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getMockStudents, mockProjects, getStudentActivityStatus } from '@/data/mock';
+import { getMockStudents, mockProjects, getStudentActivityStatus, getProjectAggregatedScores } from '@/data/mock';
 import type { Activity, ActivityStatus, Student } from '@/types';
 import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon } from 'lucide-react';
 import Link from 'next/link';
@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { useFilters } from '@/contexts/FilterContext';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import ProjectTotalScores from '@/components/charts/ProjectTotalScores';
 
 type StatusFilter = ActivityStatus['status'] | 'All';
 
@@ -84,6 +85,11 @@ export default function EvaluationPage() {
       if (!selectedProjectId) return null;
       return userProjects.find(p => p.id === selectedProjectId) || null;
   }, [selectedProjectId, userProjects]);
+
+  const projectAggregatedScores = useMemo(() => {
+    if (!selectedProjectId) return null;
+    return getProjectAggregatedScores(selectedProjectId);
+  }, [selectedProjectId]);
 
   const projectActivities = useMemo(() => {
       if (!selectedProject) return [];
@@ -179,6 +185,9 @@ export default function EvaluationPage() {
           </div>
         </CardHeader>
         <CardContent className="p-6">
+          {projectAggregatedScores && (
+              <ProjectTotalScores data={projectAggregatedScores} />
+            )}
           {!filtersSet ? (
              <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
@@ -187,7 +196,7 @@ export default function EvaluationPage() {
               </p>
             </div>
           ) : selectedActivity ? (
-            <div>
+            <div className="mt-6">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                   <div>
                     <h3 className="text-lg font-semibold">Student List for: <span className="text-primary">{selectedActivity.name}</span></h3>
@@ -268,5 +277,7 @@ export default function EvaluationPage() {
     </div>
   );
 }
+
+    
 
     

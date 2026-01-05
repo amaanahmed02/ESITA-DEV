@@ -232,5 +232,45 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
     }
 };
 
+export const getProjectAggregatedScores = (projectId: string) => {
+    const project = getProjectById(projectId);
+    if (!project) return null;
+    
+    const allStudents = getMockStudents(project.adminId, {
+      academicYear: project.academicYear,
+      session: project.session,
+      semester: project.semester
+    });
+
+    if (allStudents.length === 0) return { activityScores: [], totalProjectScore: 0 };
+
+    const activityScores = project.activities.map(activity => {
+        const evaluations = mockStudentEvaluations.filter(
+            e => e.activityId === activity.id && allStudents.some(s => s.id === e.studentId)
+        );
+
+        let averageScore = 0;
+        if (evaluations.length > 0) {
+            const totalScore = evaluations.reduce((sum, e) => sum + (e.totalScore || 0), 0);
+            averageScore = totalScore / evaluations.length;
+        }
+
+        const weightedScore = (averageScore / 100) * activity.weightage;
+
+        return {
+            activityName: activity.name,
+            averageScore: averageScore,
+            weightage: activity.weightage,
+            weightedScore: weightedScore
+        };
+    });
+
+    const totalProjectScore = activityScores.reduce((sum, a) => sum + a.weightedScore, 0);
+
+    return { activityScores, totalProjectScore };
+}
     
 
+    
+
+    
