@@ -11,172 +11,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableCaption } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { PlusCircle, Trash2, Save, Lock, Unlock, Edit3, Circle } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { PlusCircle, Trash2, Save, Lock, Unlock, Edit, Circle, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
-
-interface CriteriaFormProps {
-  onSubmit: (criteria: Criteria) => void;
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  existingCriteria?: Criteria | null;
-  activity: Activity;
-}
-
-const CriteriaForm: React.FC<CriteriaFormProps> = ({ onSubmit, open, setOpen, existingCriteria, activity }) => {
-  const [formData, setFormData] = useState<Criteria>({
-    id: existingCriteria?.id || `c${Date.now()}`,
-    text: existingCriteria?.text || '',
-    subText: existingCriteria?.subText || '',
-    weightage: existingCriteria?.weightage || 0,
-    bloomsLevel: existingCriteria?.bloomsLevel || '',
-    levelDescriptions: existingCriteria?.levelDescriptions || {},
-  });
-  const { toast } = useToast();
-
-  useEffect(() => {
-    if (existingCriteria) {
-      setFormData(JSON.parse(JSON.stringify(existingCriteria)));
-    } else {
-      setFormData({
-        id: `c${Date.now()}`, text: '', subText: '', weightage: 0, bloomsLevel: '', levelDescriptions: {},
-      });
-    }
-  }, [existingCriteria, open]);
-
-  const handleFieldChange = (field: keyof Omit<Criteria, 'levelDescriptions' | 'id' | 'bloomsLevel'>, value: string | number) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleLevelDescChange = (levelId: (typeof evaluationLevels)[number]['id'], value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      levelDescriptions: {
-        ...prev.levelDescriptions,
-        [levelId]: value,
-      },
-    }));
-  };
-  
-  const handleBloomsLevelChange = (value: string) => {
-      setFormData(prev => ({ ...prev, bloomsLevel: value }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.text || formData.weightage === 0) {
-      toast({ title: "Error", description: "Criterion text and weightage are required.", variant: "destructive" });
-      return;
-    }
-    const numWeightage = Number(formData.weightage);
-    if (isNaN(numWeightage) || numWeightage <= 0 || numWeightage > 100) {
-      toast({ title: "Error", description: "Weightage must be a number between 1 and 100.", variant: "destructive" });
-      return;
-    }
-
-    const currentTotal = activity.criteria
-      .filter(c => c.id !== formData.id)
-      .reduce((sum, crit) => sum + crit.weightage, 0);
-
-    if (currentTotal + numWeightage > 100) {
-        toast({ title: "Error", description: `Adding this weightage exceeds the total of 100%. Current total is ${currentTotal}%.`, variant: "destructive" });
-        return;
-    }
-    
-    onSubmit(formData);
-    setOpen(false);
-  };
-  
-  const selectedBlooms = bloomsLevels.find(b => b.name === formData.bloomsLevel);
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="w-[95vw] max-w-4xl h-auto md:h-[90vh] flex flex-col p-0">
-        <DialogHeader className="p-6 pb-2 flex-shrink-0">
-          <DialogTitle className={cn(existingCriteria && "text-primary")}>
-            {existingCriteria ? 'Edit Criterion' : 'Add New Criterion'}
-          </DialogTitle>
-          <DialogDescription>{existingCriteria ? `Editing "${existingCriteria.text}"` : 'Define a new evaluation criterion for this activity.'}</DialogDescription>
-        </DialogHeader>
-        <ScrollArea className="flex-grow px-6">
-            <form id="criteria-form" onSubmit={handleSubmit} className="space-y-4 py-4 pr-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <Label htmlFor="criteriaText">Criterion Text</Label>
-                    <Input id="criteriaText" value={formData.text} onChange={(e) => handleFieldChange('text', e.target.value)} placeholder="e.g., Clarity of Presentation" className="bg-white dark:bg-gray-950" />
-                  </div>
-                   <div className="space-y-1">
-                    <Label htmlFor="bloomsLevel">Bloom's Taxonomy Level</Label>
-                     <Select onValueChange={handleBloomsLevelChange} value={formData.bloomsLevel}>
-                       <SelectTrigger id="bloomsLevel" className="bg-white dark:bg-gray-950 h-auto min-h-10">
-                         <SelectValue placeholder="Select a level...">
-                           {selectedBlooms && (
-                            <div className="flex flex-col items-start text-left">
-                              <span className="font-semibold">{selectedBlooms.name}</span>
-                              <span className="text-xs text-muted-foreground line-clamp-1">{selectedBlooms.description}</span>
-                            </div>
-                           )}
-                           {!selectedBlooms && "Select a level..."}
-                         </SelectValue>
-                       </SelectTrigger>
-                       <SelectContent>
-                           {bloomsLevels.map(option => (
-                               <SelectItem key={option.name} value={option.name}>
-                                 <div className="flex flex-col">
-                                    <span className="font-semibold">{option.name}</span>
-                                    <span className="text-xs text-muted-foreground whitespace-normal">{option.description}</span>
-                                 </div>
-                                </SelectItem>
-                           ))}
-                       </SelectContent>
-                    </Select>
-                  </div>
-                   <div className="space-y-1">
-                    <Label htmlFor="criteriaWeightage">Weightage (%)</Label>
-                    <Input id="criteriaWeightage" type="number" value={formData.weightage} onChange={(e) => handleFieldChange('weightage', Number(e.target.value))} placeholder="e.g., 20" className="bg-white dark:bg-gray-950" />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="subText">Sub-Text (Bullet points, one per line)</Label>
-                    <Textarea id="subText" value={formData.subText} onChange={(e) => handleFieldChange('subText', e.target.value)} placeholder="e.g., - Point one&#10;- Point two" rows={3} className="bg-white dark:bg-gray-950" />
-                  </div>
-                </div>
-
-                <div className="space-y-2 pt-4">
-                  <h3 className="font-semibold">Level Descriptions</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {evaluationLevels.map(level => (
-                      <div key={level.id} className="space-y-1">
-                        <Label htmlFor={`level-${level.id}`}>{level.name}</Label>
-                        <Textarea
-                          id={`level-${level.id}`}
-                          value={formData.levelDescriptions[level.id] || ''}
-                          onChange={(e) => handleLevelDescChange(level.id, e.target.value)}
-                          placeholder={level.description}
-                          rows={3}
-                          className="bg-white dark:bg-gray-950"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-            </form>
-        </ScrollArea>
-        <DialogFooter className="mt-auto p-6 pt-4 border-t flex-shrink-0">
-          <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-          <Button type="submit" form="criteria-form">Save Criterion</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+// Represents the cell currently being edited
+type EditingCell = {
+  criteriaId: string;
+  field: keyof Criteria | `level_${string}`;
 };
-
 
 export default function ManageRubricPage() {
   const params = useParams();
@@ -189,6 +37,16 @@ export default function ManageRubricPage() {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [projectTitle, setProjectTitle] = useState<string>('');
   const [isRubricLocked, setIsRubricLocked] = useState(false);
+  
+  // State for in-line editing
+  const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
+  const [editValue, setEditValue] = useState<string | number>('');
+
+  // State for dialogs
+  const [isAddCriteriaFormOpen, setIsAddCriteriaFormOpen] = useState(false);
+  const [criteriaToRemove, setCriteriaToRemove] = useState<Criteria | null>(null);
+  
+  const totalWeightage = activity?.criteria.reduce((sum, crit) => sum + Number(crit.weightage), 0) || 0;
 
   useEffect(() => {
     if (role && role !== 'Admin' && role !== 'Faculty') {
@@ -201,44 +59,32 @@ export default function ManageRubricPage() {
     const act = getActivityById(activityId);
     if (proj && act) {
         setProjectTitle(proj.title);
+        // Deep copy for safe local mutations before saving
         setActivity(JSON.parse(JSON.stringify(act)));
     } else {
         setActivity(null);
     }
   }, [projectId, activityId]);
 
-  const [isCriteriaFormOpen, setIsCriteriaFormOpen] = useState(false);
-  const [editingCriteria, setEditingCriteria] = useState<Criteria | null>(null);
-  const [criteriaToRemove, setCriteriaToRemove] = useState<Criteria | null>(null);
-  
-  const totalWeightage = activity?.criteria.reduce((sum, crit) => sum + crit.weightage, 0) || 0;
-
   const handleOpenAddForm = () => {
-    setEditingCriteria(null);
-    setIsCriteriaFormOpen(true);
+    setIsAddCriteriaFormOpen(true);
   };
   
-  const handleOpenEditForm = (criteria: Criteria) => {
-    setEditingCriteria(criteria);
-    setIsCriteriaFormOpen(true);
-  };
-
-  const handleFormSubmit = (criteriaData: Criteria) => {
+  const handleAddNewCriteria = (newCriteriaData: Omit<Criteria, 'id'>) => {
     if (!activity) return;
-    const existingIndex = activity.criteria.findIndex(c => c.id === criteriaData.id);
-
-    let updatedCriteria: Criteria[];
-    if (existingIndex > -1) {
-      // Update existing
-      updatedCriteria = [...activity.criteria];
-      updatedCriteria[existingIndex] = criteriaData;
-      toast({ title: "Success", description: "Criterion updated." });
-    } else {
-      // Add new
-      updatedCriteria = [...activity.criteria, criteriaData];
-      toast({ title: "Success", description: "Criterion added." });
+    
+    const currentTotal = activity.criteria.reduce((sum, crit) => sum + Number(crit.weightage), 0);
+    if(currentTotal + Number(newCriteriaData.weightage) > 100){
+        toast({ title: "Warning", description: `Adding this weightage exceeds 100%.`, variant: "destructive" });
     }
-    setActivity(prev => prev ? { ...prev, criteria: updatedCriteria } : null);
+
+    const newCriterion: Criteria = {
+        id: `c${Date.now()}`,
+        ...newCriteriaData,
+    };
+
+    setActivity(prev => prev ? { ...prev, criteria: [...prev.criteria, newCriterion] } : null);
+    toast({ title: "Success", description: "New criterion added. Save changes to finalize." });
   };
   
   const handleRemoveCriteria = (criteriaId: string) => {
@@ -260,6 +106,96 @@ export default function ManageRubricPage() {
     }
   };
 
+  const handleCellDoubleClick = (criteriaId: string, field: EditingCell['field'], currentValue: string | number) => {
+    if (isRubricLocked) return;
+    setEditingCell({ criteriaId, field });
+    setEditValue(currentValue);
+  };
+
+  const handleUpdateCellValue = () => {
+    if (!editingCell || !activity) return;
+
+    const { criteriaId, field } = editingCell;
+    const isLevelDescription = field.startsWith('level_');
+    
+    const newCriteria = activity.criteria.map(c => {
+      if (c.id === criteriaId) {
+        const updatedCriterion = { ...c };
+        if (isLevelDescription) {
+          const levelId = field.substring(6);
+          updatedCriterion.levelDescriptions = { ...updatedCriterion.levelDescriptions, [levelId]: editValue as string };
+        } else {
+          // Handle weightage as a number
+          const valueToSet = field === 'weightage' ? Number(editValue) : editValue;
+          (updatedCriterion as any)[field] = valueToSet;
+        }
+        return updatedCriterion;
+      }
+      return c;
+    });
+
+    setActivity({ ...activity, criteria: newCriteria });
+    setEditingCell(null);
+    setEditValue('');
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) { // For textareas, Enter+Shift is newline
+      e.preventDefault();
+      handleUpdateCellValue();
+    }
+    if (e.key === 'Escape') {
+      setEditingCell(null);
+      setEditValue('');
+    }
+  };
+  
+  const renderCellContent = (criterion: Criteria, field: keyof Criteria | `level_${string}`) => {
+    const cellIdentifier = { criteriaId: criterion.id, field };
+    const isEditing = editingCell?.criteriaId === cellIdentifier.criteriaId && editingCell?.field === cellIdentifier.field;
+    
+    let displayValue: any;
+    if (field.startsWith('level_')) {
+        const levelId = field.substring(6);
+        displayValue = criterion.levelDescriptions[levelId] || '';
+    } else {
+        displayValue = criterion[field as keyof Criteria] || '';
+    }
+
+    if(isEditing){
+        if (field === 'weightage') {
+            return <Input type="number" value={editValue} onChange={e => setEditValue(e.target.value)} onKeyDown={handleInputKeyDown} onBlur={handleUpdateCellValue} autoFocus className="h-8"/>
+        }
+        if (field === 'bloomsLevel') {
+            return (
+                 <Select value={editValue as string} onValueChange={(val) => { setEditValue(val); }}>
+                   <SelectTrigger onKeyDown={handleInputKeyDown} onBlur={handleUpdateCellValue} autoFocus>
+                     <SelectValue placeholder="Select..."/>
+                   </SelectTrigger>
+                   <SelectContent>
+                       {bloomsLevels.map(option => ( <SelectItem key={option.name} value={option.name}>{option.name}</SelectItem> ))}
+                   </SelectContent>
+                </Select>
+            )
+        }
+        return <Textarea value={editValue as string} onChange={e => setEditValue(e.target.value)} onKeyDown={handleInputKeyDown} onBlur={handleUpdateCellValue} autoFocus rows={4}/>
+    }
+    
+    if(field === 'bloomsLevel' && displayValue) {
+        const bloom = bloomsLevels.find(b => b.name === displayValue);
+        return bloom ? <Badge variant="secondary">{bloom.name}</Badge> : null;
+    }
+
+    return (
+      <div 
+        onDoubleClick={() => handleCellDoubleClick(criterion.id, field, displayValue)} 
+        className="w-full min-h-[4rem] p-2 whitespace-pre-wrap text-xs"
+      >
+        {field === 'weightage' ? `${displayValue}%` : displayValue}
+      </div>
+    )
+  }
+
   if (!activity) {
     return <div className="p-4 text-center">Activity not found or loading...</div>;
   }
@@ -269,7 +205,7 @@ export default function ManageRubricPage() {
        <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="text-2xl font-headline text-primary">Manage Rubric: {activity.name}</CardTitle>
-          <CardDescription>For project: {projectTitle}. Define criteria and evaluation standards for this activity.</CardDescription>
+          <CardDescription>For project: {projectTitle}. Double-click a cell to edit. Press Enter or click away to save. Press Esc to cancel.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
@@ -293,67 +229,43 @@ export default function ManageRubricPage() {
                     <TableRow>
                         <TableHead className="w-[50px] align-middle text-left">Sl.No.</TableHead>
                         <TableHead className="sticky left-0 bg-card min-w-[300px] align-middle text-left border-l z-10">Criteria</TableHead>
-                        <TableHead className="w-[250px] text-left align-middle border-l">Bloom's Level</TableHead>
-                        <TableHead className="w-[150px] text-left align-middle border-l">Weightage</TableHead>
+                        <TableHead className="w-[150px] text-left align-middle border-l">Bloom's Level</TableHead>
+                        <TableHead className="w-[100px] text-left align-middle border-l">Weightage</TableHead>
                         {evaluationLevels.map(level => (
                             <TableHead key={level.id} className="min-w-[250px] border-l p-3 align-top text-left">
                                 <p className="font-bold text-foreground">{level.name}</p>
-                                <p className="font-normal text-xs text-muted-foreground mt-1">{level.description}</p>
                             </TableHead>
                         ))}
-                        {!isRubricLocked && <TableHead className="w-[150px] text-center align-middle border-l">Actions</TableHead>}
+                        {!isRubricLocked && <TableHead className="w-[100px] text-center align-middle border-l">Actions</TableHead>}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {activity.criteria.length > 0 ? (
-                    activity.criteria.map((criterion, index) => {
-                        const bloom = bloomsLevels.find(b => b.name === criterion.bloomsLevel);
-                        return (
+                    activity.criteria.map((criterion, index) => (
                         <TableRow key={criterion.id}>
-                            <TableCell className="align-middle text-left">{index + 1}</TableCell>
-                            <TableCell className="sticky left-0 bg-card font-medium align-top text-left border-l">
-                                <p className="font-semibold text-primary">{criterion.text}</p>
-                                {criterion.subText && (
-                                    <ul className="mt-2 space-y-1.5">
-                                    {criterion.subText.split('\n').filter(line => line.trim() !== '').map((line, i) => (
-                                        <li key={i} className="flex items-start gap-2">
-                                            <Circle className="h-2 w-2 mt-[5px] flex-shrink-0 fill-current text-muted-foreground" />
-                                            <span className="text-xs text-muted-foreground">{line.replace(/^-/, '').trim()}</span>
-                                        </li>
-                                    ))}
-                                    </ul>
-                                )}
+                            <TableCell className="align-top text-left pt-5">{index + 1}</TableCell>
+                            <TableCell className="sticky left-0 bg-card font-medium align-top text-left border-l p-0">
+                                {renderCellContent(criterion, 'text')}
+                                <div className="border-t p-0">
+                                    {renderCellContent(criterion, 'subText')}
+                                </div>
                             </TableCell>
-                             <TableCell className="align-middle border-l p-3">
-                                {bloom && (
-                                  <div>
-                                      <Badge variant="secondary" className="whitespace-nowrap mb-1">
-                                          {bloom.name}
-                                      </Badge>
-                                      <p className="text-xs text-muted-foreground">{bloom.description}</p>
-                                  </div>
-                                )}
-                            </TableCell>
-                            <TableCell className="text-left align-middle border-l">
-                                <div className="font-semibold">{criterion.weightage}%</div>
-                            </TableCell>
+                            <TableCell className="align-middle border-l p-0">{renderCellContent(criterion, 'bloomsLevel')}</TableCell>
+                            <TableCell className="text-left align-middle border-l p-0">{renderCellContent(criterion, 'weightage')}</TableCell>
                             {evaluationLevels.map(level => (
-                                <TableCell key={level.id} className="border-l align-top text-xs p-3">
-                                    {criterion.levelDescriptions[level.id] || ''}
+                                <TableCell key={level.id} className="border-l align-top text-xs p-0">
+                                    {renderCellContent(criterion, `level_${level.id}`)}
                                 </TableCell>
                             ))}
                             {!isRubricLocked && (
                                 <TableCell className="text-center align-middle border-l">
-                                    <Button variant="ghost" size="icon" title="Edit Criterion" onClick={() => handleOpenEditForm(criterion)}>
-                                        <Edit3 className="h-4 w-4" />
-                                    </Button>
                                     <Button variant="ghost" size="icon" title="Remove Criterion" onClick={() => setCriteriaToRemove(criterion)}>
-                                        <Trash2 className="h-4 w-4" style={{ color: '#ff3131' }} />
+                                        <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
                                 </TableCell>
                             )}
                         </TableRow>
-                    )})
+                    ))
                     ) : (
                     <TableRow>
                         <TableCell colSpan={4 + evaluationLevels.length + (isRubricLocked ? 0 : 1)} className="text-center h-24">
@@ -375,13 +287,11 @@ export default function ManageRubricPage() {
           </CardFooter>
       </Card>
 
-      {isCriteriaFormOpen && activity && (
-        <CriteriaForm 
-            open={isCriteriaFormOpen} 
-            setOpen={setIsCriteriaFormOpen} 
-            onSubmit={handleFormSubmit}
-            existingCriteria={editingCriteria}
-            activity={activity}
+      {isAddCriteriaFormOpen && (
+        <AddCriteriaDialog 
+            open={isAddCriteriaFormOpen} 
+            setOpen={setIsAddCriteriaFormOpen} 
+            onSubmit={handleAddNewCriteria}
         />
       )}
       
@@ -399,5 +309,61 @@ export default function ManageRubricPage() {
     </div>
   );
 }
+
+
+// A separate component for the Add Criteria Dialog to keep the main component clean
+interface AddCriteriaDialogProps {
+  onSubmit: (criteria: Omit<Criteria, 'id'>) => void;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}
+
+const AddCriteriaDialog: React.FC<AddCriteriaDialogProps> = ({ onSubmit, open, setOpen }) => {
+  const [formData, setFormData] = useState<Omit<Criteria, 'id'>>({
+    text: '',
+    subText: '',
+    weightage: 0,
+    bloomsLevel: '',
+    levelDescriptions: {},
+  });
+  const { toast } = useToast();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.text || !formData.weightage) {
+      toast({ title: "Error", description: "Criterion text and weightage are required.", variant: "destructive" });
+      return;
+    }
+    onSubmit(formData);
+    setOpen(false);
+  };
+  
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Add New Criterion</DialogTitle>
+          <DialogDescription>Define a new evaluation criterion. You can edit details in the table later.</DialogDescription>
+        </DialogHeader>
+        <form id="add-criteria-form" onSubmit={handleSubmit} className="space-y-4 pt-4">
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label htmlFor="newCriteriaText">Criterion Text</Label>
+                <Input id="newCriteriaText" value={formData.text} onChange={(e) => setFormData(p => ({...p, text: e.target.value}))} placeholder="e.g., Clarity of Presentation" />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="newCriteriaWeightage">Weightage (%)</Label>
+                <Input id="newCriteriaWeightage" type="number" value={formData.weightage} onChange={(e) => setFormData(p => ({...p, weightage: Number(e.target.value)}))} placeholder="e.g., 20" />
+              </div>
+           </div>
+        </form>
+         <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" form="add-criteria-form">Add Criterion</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
     
