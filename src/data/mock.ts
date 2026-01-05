@@ -1,15 +1,43 @@
 
-
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
 import { evaluationLevels, predefinedActivityTemplates } from '@/types';
 
 export { predefinedActivityTemplates };
 
-export let mockUsers: (User & { password?: string })[] = [];
+// --- Data Storage ---
+// Helper function to safely get data from localStorage
+const loadFromStorage = <T>(key: string, defaultValue: T): T => {
+    if (typeof window === 'undefined') {
+        return defaultValue;
+    }
+    try {
+        const storedValue = localStorage.getItem(key);
+        return storedValue ? JSON.parse(storedValue) : defaultValue;
+    } catch (error) {
+        console.error(`Failed to parse ${key} from localStorage`, error);
+        return defaultValue;
+    }
+};
 
+// Helper function to safely save data to localStorage
+const saveToStorage = <T>(key: string, value: T) => {
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(key, JSON.stringify(value));
+    }
+};
+
+export let mockUsers: (User & { password?: string })[] = loadFromStorage('mock-users-storage', []);
+export let mockStudents: Student[] = loadFromStorage('mock-students-storage', []);
+export let mockProjects: Project[] = loadFromStorage('mock-projects-storage', []);
+export let mockActivityStatuses: ActivityStatus[] = loadFromStorage('mock-activity-statuses-storage', []);
+export let mockStudentEvaluations: StudentEvaluation[] = loadFromStorage('mock-student-evaluations-storage', []);
+
+
+// --- User Management ---
 export const addMockUser = (user: User, password?: string) => {
     if (!mockUsers.some(u => u.email === user.email)) {
         mockUsers.push({ ...user, password });
+        saveToStorage('mock-users-storage', mockUsers);
     }
 };
 
@@ -17,8 +45,8 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
     return mockUsers.find(u => u.email?.toLowerCase() === email.toLowerCase());
 };
 
-export let mockStudents: Student[] = [];
 
+// --- Student Management ---
 type StudioFilter = { academicYear: string; session: SessionType; semester: string; institution: string; };
 
 export const getMockStudents = (filters: StudioFilter): Student[] => {
@@ -37,6 +65,7 @@ export const addMockStudent = (studentData: Omit<Student, 'id' | 'institution' |
         ...filters
     };
     mockStudents.push(newStudent);
+    saveToStorage('mock-students-storage', mockStudents);
 };
 
 export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>[], filters: StudioFilter): number => {
@@ -57,48 +86,40 @@ export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' 
     }
   });
 
+  if (addedCount > 0) {
+    saveToStorage('mock-students-storage', mockStudents);
+  }
   return addedCount;
 };
-
-export const getStudentByEmail = (email: string): Student | undefined => {
-    return mockStudents.find(s => s.email?.toLowerCase() === email.toLowerCase());
-}
 
 export const removeMockStudent = (studentId: string) => {
   const index = mockStudents.findIndex(s => s.id === studentId);
   if (index > -1) {
     mockStudents.splice(index, 1);
+    saveToStorage('mock-students-storage', mockStudents);
   }
 };
 
-export let mockProjects: Project[] = [];
 
-export let mockActivityStatuses: ActivityStatus[] = [];
-
-export let mockStudentEvaluations: StudentEvaluation[] = [];
-
-// --- Data Manipulation Functions ---
-
+// --- Project and Activity Management ---
 export const addMockProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>, filters: { academicYear: string; session: SessionType; semester: string; institution: string; }) => {
     const projectId = `p${Date.now()}`;
-    
-    const allActivities: Activity[] = [];
-
     const newProject: Project = {
       id: projectId,
       ...newProjectData,
       ...filters,
       activities: [],
-      allActivities: allActivities,
+      allActivities: [],
     };
-
     mockProjects.unshift(newProject);
+    saveToStorage('mock-projects-storage', mockProjects);
 };
 
 export const removeMockProject = (projectId: string) => {
     const projectIndex = mockProjects.findIndex(p => p.id === projectId);
     if(projectIndex !== -1) {
         mockProjects.splice(projectIndex, 1);
+        saveToStorage('mock-projects-storage', mockProjects);
     }
 };
 
@@ -142,8 +163,8 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
         project.activities.sort((a,b) => allActivitiesIds.indexOf(a.id) - allActivitiesIds.indexOf(b.id));
     }
   }
+  saveToStorage('mock-projects-storage', mockProjects);
 };
-
 
 // --- Data Retrieval Functions ---
 export const getProjectById = (projectId: string): Project | undefined => mockProjects.find(p => p.id === projectId);
@@ -171,8 +192,8 @@ export const getStudentActivityStatus = (studentId: string, activityId: string):
 export const getStudentEvaluation = (studentId: string, activityId: string): StudentEvaluation | undefined =>
   mockStudentEvaluations.find(se => se.studentId === studentId && se.activityId === activityId);
 
-export const getEvaluationLevelById = (levelId: EvaluationLevelId) => evaluationLevels.find(el => el.id === levelId);
 
+// --- Evaluation and Status Management ---
 export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>, status: ActivityStatus['status']) => {
     const existingIndex = mockStudentEvaluations.findIndex(
         e => e.studentId === evaluationData.studentId && e.activityId === evaluationData.activityId
@@ -187,6 +208,7 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         };
         mockStudentEvaluations.push(newEvaluation);
     }
+    saveToStorage('mock-student-evaluations-storage', mockStudentEvaluations);
     
     const statusIndex = mockActivityStatuses.findIndex(
         s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
@@ -203,47 +225,11 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
             totalScore: evaluationData.totalScore
         });
     }
+    saveToStorage('mock-activity-statuses-storage', mockActivityStatuses);
 };
 
-export const getProjectAggregatedScores = (projectId: string) => {
-    const project = getProjectById(projectId);
-    if (!project) return null;
-    
-    const allStudents = getMockStudents({
-      academicYear: project.academicYear,
-      session: project.session,
-      semester: project.semester,
-      institution: project.institution
-    });
 
-    if (allStudents.length === 0) return { activityScores: [], totalProjectScore: 0 };
-
-    const activityScores = project.activities.map(activity => {
-        const evaluations = mockStudentEvaluations.filter(
-            e => e.activityId === activity.id && allStudents.some(s => s.id === e.studentId)
-        );
-
-        let averageScore = 0;
-        if (evaluations.length > 0) {
-            const totalScore = evaluations.reduce((sum, e) => sum + (e.totalScore || 0), 0);
-            averageScore = totalScore / evaluations.length;
-        }
-
-        const weightedScore = (averageScore / 100) * activity.weightage;
-
-        return {
-            activityName: activity.name,
-            averageScore: averageScore,
-            weightage: activity.weightage,
-            weightedScore: weightedScore
-        };
-    });
-
-    const totalProjectScore = activityScores.reduce((sum, a) => sum + a.weightedScore, 0);
-
-    return { activityScores, totalProjectScore };
-}
-
+// --- Aggregation Functions ---
 export const getProjectStudentScores = (projectId: string) => {
     const project = getProjectById(projectId);
     if (!project) return null;
@@ -289,13 +275,3 @@ export const getProjectStudentScores = (projectId: string) => {
     };
 };
     
-
-    
-
-    
-
-
-
-    
-
-
