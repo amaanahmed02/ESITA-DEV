@@ -566,9 +566,9 @@ export default function SignupPage() {
                         {institutions.map((inst) => (
                             <CommandItem
                             key={inst.code}
-                            value={inst.name}
+                            value={inst.name + " " + inst.code}
                             onSelect={(currentValue) => {
-                                const selectedName = institutions.find(i => i.name.toLowerCase() === currentValue.toLowerCase())?.name || ""
+                                const selectedName = institutions.find(i => (i.name + " " + i.code).toLowerCase() === currentValue.toLowerCase())?.name || ""
                                 setInstitution(selectedName === institution ? "" : selectedName)
                                 setPopoverOpen(false)
                             }}
@@ -623,6 +623,9 @@ export default function SignupPage() {
       </Card>
   );
 }
+
+
+    
 
 
     
