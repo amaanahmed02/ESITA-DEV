@@ -137,8 +137,10 @@ export default function StudentListPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { user, role } = useAuth();
-  const { academicYear, session, semester, filtersSet } = useFilters();
+  const { academicYear, session, semester, institution, filtersSet } = useFilters();
   const router = useRouter();
+
+  const effectiveInstitution = role === 'Admin' ? institution : user?.institution;
   
   useEffect(() => {
     if (role && role !== 'Admin' && role !== 'Faculty') {
@@ -147,12 +149,12 @@ export default function StudentListPage() {
   }, [role, router]);
 
   useEffect(() => {
-    if (filtersSet && user?.institution) {
-        setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
+    if (filtersSet && effectiveInstitution && role) {
+        setStudents(getMockStudents({ academicYear, session, semester, institution: effectiveInstitution }, role));
     } else {
         setStudents([]);
     }
-  }, [academicYear, session, semester, filtersSet, user?.institution]);
+  }, [academicYear, session, semester, effectiveInstitution, filtersSet, role]);
 
   if (role !== 'Admin' && role !== 'Faculty') {
     return <div className="p-4">Access Denied. You must be an Admin or Faculty to view this page.</div>;
@@ -160,9 +162,9 @@ export default function StudentListPage() {
   if (!user) return null;
 
   const handleAddStudent = (newStudentData: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>) => {
-    if (!filtersSet || !user.institution) return;
-    addMockStudent(newStudentData, { academicYear, session, semester, institution: user.institution });
-    setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
+    if (!filtersSet || !effectiveInstitution || !role) return;
+    addMockStudent(newStudentData, { academicYear, session, semester, institution: effectiveInstitution });
+    setStudents(getMockStudents({ academicYear, session, semester, institution: effectiveInstitution }, role));
   };
   
   const handleEditStudent = (studentId: string, updatedData: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>) => {
@@ -170,14 +172,14 @@ export default function StudentListPage() {
     if(student){
         Object.assign(student, updatedData);
     }
-    setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution! }));
+    setStudents(getMockStudents({ academicYear, session, semester, institution: effectiveInstitution! }, role!));
     setStudentToEdit(null);
   };
 
   const handleRemoveStudent = (studentId: string) => {
-    if (!filtersSet || !user.institution) return;
+    if (!filtersSet || !effectiveInstitution || !role) return;
     removeMockStudent(studentId);
-    setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
+    setStudents(getMockStudents({ academicYear, session, semester, institution: effectiveInstitution }, role));
     setStudentToRemove(null); // Close confirmation dialog
     toast({ title: "Success", description: "Student removed successfully." });
   };
@@ -200,8 +202,8 @@ export default function StudentListPage() {
       toast({ title: "No file selected", variant: "destructive" });
       return;
     }
-     if (!filtersSet || !user.institution) {
-      toast({ title: "Filters Not Set", description: "Please select academic year, session, and semester before importing.", variant: "destructive" });
+     if (!filtersSet || !effectiveInstitution) {
+      toast({ title: "Filters Not Set", description: "Please select all filters before importing.", variant: "destructive" });
       if (event.target) event.target.value = '';
       return;
     }
@@ -244,14 +246,14 @@ export default function StudentListPage() {
             return;
         }
 
-        const addedCount = addMockStudents(newStudents, { academicYear, session, semester, institution: user.institution! });
+        const addedCount = addMockStudents(newStudents, { academicYear, session, semester, institution: effectiveInstitution! });
         
         if (addedCount === 0) {
             toast({ title: "No New Students Added", description: "All students from the file already exist for this academic session." });
             return;
         }
         
-        setStudents(getMockStudents({ academicYear, session, semester, institution: user.institution! })); 
+        setStudents(getMockStudents({ academicYear, session, semester, institution: effectiveInstitution! }, role!)); 
         toast({
           title: "Import Successful",
           description: `${addedCount} new student(s) have been added.`,
@@ -353,7 +355,7 @@ export default function StudentListPage() {
                 <div className="text-center py-16">
                     <Users className="mx-auto h-12 w-12 text-muted-foreground" />
                     <p className="mt-4 text-lg text-muted-foreground">
-                        Please select an academic year, session, and semester to view students.
+                        Please select all filters to view students.
                     </p>
                 </div>
            ) : (
@@ -364,6 +366,7 @@ export default function StudentListPage() {
                     <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
                     <TableHead>Roll No.</TableHead>
                     <TableHead>Student Name</TableHead>
+                    {role === 'Admin' && <TableHead>Institution</TableHead>}
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -374,6 +377,7 @@ export default function StudentListPage() {
                         <TableCell className="text-center">{index + 1}</TableCell>
                         <TableCell>{student.rollNo}</TableCell>
                         <TableCell className="font-medium">{student.name}</TableCell>
+                         {role === 'Admin' && <TableCell>{student.institution}</TableCell>}
                         <TableCell className="flex items-center justify-end space-x-1 sm:space-x-2">
                           <Button variant="ghost" size="icon" asChild title="View Profile">
                              <Link href={`/dashboard/students/${student.id}`}>
@@ -391,8 +395,8 @@ export default function StudentListPage() {
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center h-24">
-                        No students found for this academic session.
+                      <TableCell colSpan={role === 'Admin' ? 5 : 4} className="text-center h-24">
+                        No students found for the selected criteria.
                       </TableCell>
                     </TableRow>
                   )}

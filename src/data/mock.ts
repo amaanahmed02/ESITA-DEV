@@ -1,4 +1,5 @@
 
+
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
 import { evaluationLevels, predefinedActivityTemplates } from '@/types';
 
@@ -26,7 +27,17 @@ const saveToStorage = <T>(key: string, value: T) => {
     }
 };
 
-export let mockUsers: (User & { password?: string })[] = loadFromStorage('mock-users-storage', []);
+let mockUsers: (User & { password?: string })[] = loadFromStorage('mock-users-storage', [
+    // Add a default Admin user if one doesn't exist
+    ...(loadFromStorage('mock-users-storage', []) as (User & { password?: string })[]).some(u => u.role === 'Admin') ? [] : [{
+        id: 'admin-user',
+        name: 'Host Admin',
+        email: 'admin@esita.com',
+        role: 'Admin',
+        password: 'password' // In a real app, this would be securely handled
+    }]
+]);
+
 export let mockStudents: Student[] = loadFromStorage('mock-students-storage', []);
 export let mockProjects: Project[] = loadFromStorage('mock-projects-storage', []);
 export let mockActivityStatuses: ActivityStatus[] = loadFromStorage('mock-activity-statuses-storage', []);
@@ -49,7 +60,19 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
 // --- Student Management ---
 type StudioFilter = { academicYear: string; session: SessionType; semester: string; institution: string; };
 
-export const getMockProjects = (filters: StudioFilter): Project[] => {
+export const getMockProjects = (filters: Partial<StudioFilter>, userRole: UserRole): Project[] => {
+    // Admin sees all projects that match the academic filters, ignoring institution
+    if (userRole === 'Admin') {
+        return mockProjects.filter(p =>
+            (!filters.academicYear || p.academicYear === filters.academicYear) &&
+            (!filters.session || p.session === filters.session) &&
+            (!filters.semester || p.semester === filters.semester) &&
+            (!filters.institution || p.institution === filters.institution)
+        );
+    }
+    
+    // Faculty sees only their institution's projects
+    if (!filters.institution || !filters.academicYear || !filters.session || !filters.semester) return [];
     return mockProjects.filter(p =>
         p.institution === filters.institution &&
         p.academicYear === filters.academicYear &&
@@ -58,7 +81,19 @@ export const getMockProjects = (filters: StudioFilter): Project[] => {
     );
 };
 
-export const getMockStudents = (filters: StudioFilter): Student[] => {
+export const getMockStudents = (filters: Partial<StudioFilter>, userRole: UserRole): Student[] => {
+    // Admin sees all students that match the academic filters, ignoring institution
+    if (userRole === 'Admin') {
+         return mockStudents.filter(s => 
+            (!filters.academicYear || s.academicYear === filters.academicYear) &&
+            (!filters.session || s.session === filters.session) &&
+            (!filters.semester || s.semester === filters.semester) &&
+            (!filters.institution || s.institution === filters.institution)
+        );
+    }
+    
+    // Faculty sees only their institution's students
+    if (!filters.institution || !filters.academicYear || !filters.session || !filters.semester) return [];
     return mockStudents.filter(s => 
         s.institution === filters.institution &&
         s.academicYear === filters.academicYear &&
@@ -78,7 +113,7 @@ export const addMockStudent = (studentData: Omit<Student, 'id' | 'institution' |
 };
 
 export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>[], filters: StudioFilter): number => {
-  const studioStudents = getMockStudents(filters);
+  const studioStudents = getMockStudents(filters, 'Faculty'); // Use faculty role to get institution-specific students
   const existingRollNos = new Set(studioStudents.map(s => s.rollNo.toLowerCase()));
   let addedCount = 0;
   
@@ -178,6 +213,11 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
 // --- Data Retrieval Functions ---
 export const getProjectById = (projectId: string): Project | undefined => mockProjects.find(p => p.id === projectId);
 
+export const getAllInstitutions = (): string[] => {
+    const institutions = new Set(mockProjects.map(p => p.institution));
+    return Array.from(institutions);
+};
+
 export const getActivityById = (activityId: string): Activity | undefined => {
     for (const project of mockProjects) {
         const activity = project.allActivities.find(a => a.id === activityId);
@@ -248,7 +288,7 @@ export const getProjectStudentScores = (projectId: string) => {
         session: project.session,
         semester: project.semester,
         institution: project.institution
-    });
+    }, 'Faculty'); // Use faculty role to get institution-specific students
 
     const studentData = students.map(student => {
         let totalProjectScore = 0;

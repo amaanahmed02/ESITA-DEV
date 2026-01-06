@@ -1,10 +1,13 @@
 
+
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useFilters } from '@/contexts/FilterContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { getAllInstitutions } from '@/data/mock';
 
 export default function GlobalFilters() {
   const {
@@ -14,7 +17,17 @@ export default function GlobalFilters() {
     setSession,
     semester,
     setSemester,
+    institution,
+    setInstitution,
   } = useFilters();
+  const { role } = useAuth();
+  
+  const institutions = useMemo(() => {
+    if (role === 'Admin') {
+      return getAllInstitutions();
+    }
+    return [];
+  }, [role]);
 
   const semesterNumberOptions = useMemo(() => {
     if (session === 'Odd') {
@@ -34,6 +47,19 @@ export default function GlobalFilters() {
   
   return (
     <div className="flex flex-col sm:flex-row items-end gap-2 sm:gap-4 w-full sm:w-auto">
+        {role === 'Admin' && (
+            <div className="w-full sm:w-auto space-y-1.5">
+                <Label htmlFor="institution-filter" className="text-xs px-1">Institution</Label>
+                <Select value={institution} onValueChange={setInstitution} disabled={!academicYear}>
+                    <SelectTrigger id="institution-filter" className="w-full sm:w-auto min-w-[150px] bg-background border-border"><SelectValue placeholder="Select Institution..."/></SelectTrigger>
+                    <SelectContent>
+                        {institutions.map(inst => (
+                            <SelectItem key={inst} value={inst}>{inst}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+        )}
         <div className="w-full sm:w-auto space-y-1.5">
             <Label htmlFor="academic-year-filter" className="text-xs px-1">Academic Year</Label>
             <Select value={academicYear} onValueChange={setAcademicYear}>

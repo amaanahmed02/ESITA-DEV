@@ -36,29 +36,31 @@ export default function EvaluationPage() {
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(searchParams.get('activityId'));
   
   const { user, role } = useAuth();
-  const { academicYear, session, semester, filtersSet } = useFilters();
+  const { academicYear, session, semester, institution, filtersSet } = useFilters();
 
   const [studioProjects, setStudioProjects] = useState<Project[]>([]);
   const [studioStudents, setStudioStudents] = useState<Student[]>([]);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   
+  const effectiveInstitution = role === 'Admin' ? institution : user?.institution;
+  
   useEffect(() => {
-    if (filtersSet && user?.institution) {
+    if (filtersSet && effectiveInstitution && role) {
         setStudioProjects(getMockProjects({
             academicYear, 
             session, 
             semester, 
-            institution: user.institution 
-        }));
-        setStudioStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
+            institution: effectiveInstitution 
+        }, role));
+        setStudioStudents(getMockStudents({ academicYear, session, semester, institution: effectiveInstitution }, role));
     } else {
         setStudioProjects([]);
         setStudioStudents([]);
         setSelectedProjectId(null);
         setSelectedActivityId(null);
     }
-  }, [academicYear, session, semester, filtersSet, user?.institution]);
+  }, [academicYear, session, semester, effectiveInstitution, filtersSet, role]);
 
 
   useEffect(() => {
@@ -298,7 +300,7 @@ export default function EvaluationPage() {
              <div className="text-center py-10">
               <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-lg text-muted-foreground">
-                Please select an academic year, session, and semester to continue.
+                Please select all filters to continue.
               </p>
             </div>
           ) : !selectedProjectId ? (

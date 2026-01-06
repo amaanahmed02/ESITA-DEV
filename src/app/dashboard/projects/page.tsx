@@ -129,37 +129,39 @@ const RemoveProjectDialog = ({ open, setOpen, projects, onRemoveProject }: {
 
 export default function ProjectsPage() {
   const { user, role } = useAuth();
-  const { academicYear, session, semester, filtersSet } = useFilters();
+  const { academicYear, session, semester, institution, filtersSet } = useFilters();
   const [projects, setProjects] = useState<Project[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddProjectDialogOpen, setIsAddProjectDialogOpen] = useState(false);
   const [isRemoveProjectDialogOpen, setIsRemoveProjectDialogOpen] = useState(false);
   const { toast } = useToast();
+  
+  const effectiveInstitution = role === 'Admin' ? institution : user?.institution;
 
   useEffect(() => {
-    if (filtersSet && user?.institution) {
+    if (filtersSet && effectiveInstitution && role) {
         setProjects(getMockProjects({ 
             academicYear, 
             session, 
             semester, 
-            institution: user.institution 
-        }));
+            institution: effectiveInstitution 
+        }, role));
     } else {
         setProjects([]);
     }
-  }, [academicYear, session, semester, filtersSet, user?.institution]);
+  }, [academicYear, session, semester, effectiveInstitution, filtersSet, role]);
 
 
   const handleAddProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>) => {
-    if (!user || !filtersSet || !user.institution) return;
-    addMockProject(newProjectData, { academicYear, session, semester, institution: user.institution });
-    setProjects(getMockProjects({ academicYear, session, semester, institution: user.institution }));
+    if (!filtersSet || !effectiveInstitution || !role) return;
+    addMockProject(newProjectData, { academicYear, session, semester, institution: effectiveInstitution });
+    setProjects(getMockProjects({ academicYear, session, semester, institution: effectiveInstitution }, role));
   };
   
   const handleRemoveProject = (projectId: string) => {
-     if (!user || !user.institution) return;
+     if (!filtersSet || !effectiveInstitution || !role) return;
     removeMockProject(projectId);
-    setProjects(getMockProjects({ academicYear, session, semester, institution: user.institution }));
+    setProjects(getMockProjects({ academicYear, session, semester, institution: effectiveInstitution }, role));
     toast({ title: "Success", description: "Project removed successfully." });
   };
 
@@ -226,7 +228,7 @@ export default function ProjectsPage() {
             <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
               <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
               <p className="mt-4 text-lg text-muted-foreground">
-                Please select an academic year, session, and semester to view or add projects.
+                Please select all filters to view or add projects.
               </p>
             </div>
         ) : displayedProjects.length > 0 ? (
@@ -238,9 +240,12 @@ export default function ProjectsPage() {
                     <CardDescription className="text-sm line-clamp-3 h-[3.75rem]">{project.description}</CardDescription>
                   </CardHeader>
                   <CardFooter className="flex justify-between items-center border-t pt-4 mt-auto">
-                    <p className="text-xs text-muted-foreground">
-                      {project.activities.length} {project.activities.length === 1 ? 'activity' : 'activities'}
-                    </p>
+                     <div>
+                        <p className="text-xs text-muted-foreground">
+                          {project.activities.length} {project.activities.length === 1 ? 'activity' : 'activities'}
+                        </p>
+                        {role === 'Admin' && <p className="text-xs text-muted-foreground font-bold">{project.institution}</p>}
+                    </div>
                     <Button asChild size="sm">
                       <Link href={`/dashboard/projects/${project.id}`}>
                         <Eye /> View
