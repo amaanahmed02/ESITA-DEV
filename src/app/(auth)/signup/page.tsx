@@ -13,12 +13,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import React, { useState, FormEvent } from 'react';
-import { Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { Loader2, UserPlus, Eye, EyeOff, Check, ChevronsUpDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import Image from "next/image";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+
 
 const institutions = [
   "Dept. of Architecture, Andhra University",
@@ -406,6 +408,8 @@ export default function SignupPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { signup } = useAuth();
   const { toast } = useToast();
+  
+  const [popoverOpen, setPopoverOpen] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -537,16 +541,49 @@ export default function SignupPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="institution">Institution</Label>
-               <Select onValueChange={setInstitution} value={institution}>
-                <SelectTrigger id="institution">
-                  <SelectValue placeholder="Select an institution..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {institutions.map((inst) => (
-                    <SelectItem key={inst} value={inst}>{inst}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+               <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={popoverOpen}
+                    className="w-full justify-between"
+                  >
+                    {institution
+                      ? institutions.find((inst) => inst === institution)
+                      : "Select an institution..."}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-full p-0" style={{ minWidth: 'var(--radix-popover-trigger-width)' }}>
+                  <Command>
+                    <CommandInput placeholder="Search institution..." />
+                    <CommandEmpty>No institution found.</CommandEmpty>
+                    <CommandList>
+                        <CommandGroup>
+                        {institutions.map((inst) => (
+                            <CommandItem
+                            key={inst}
+                            value={inst}
+                            onSelect={(currentValue) => {
+                                setInstitution(currentValue === institution ? "" : currentValue)
+                                setPopoverOpen(false)
+                            }}
+                            >
+                            <Check
+                                className={cn(
+                                "mr-2 h-4 w-4",
+                                institution === inst ? "opacity-100" : "opacity-0"
+                                )}
+                            />
+                            {inst}
+                            </CommandItem>
+                        ))}
+                        </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
             </div>
             <div className="space-y-2">
               <Label htmlFor="department">Department</Label>
