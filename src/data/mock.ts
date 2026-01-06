@@ -49,6 +49,15 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
 // --- Student Management ---
 type StudioFilter = { academicYear: string; session: SessionType; semester: string; institution: string; };
 
+export const getMockProjects = (filters: StudioFilter): Project[] => {
+    return mockProjects.filter(p =>
+        p.institution === filters.institution &&
+        p.academicYear === filters.academicYear &&
+        p.session === filters.session &&
+        p.semester === filters.semester
+    );
+};
+
 export const getMockStudents = (filters: StudioFilter): Student[] => {
     return mockStudents.filter(s => 
         s.institution === filters.institution &&

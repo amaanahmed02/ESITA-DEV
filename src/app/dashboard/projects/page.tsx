@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardFooter, CardTitle } from '@/components/ui/card';
 import { FolderKanban, PlusCircle, Search, Eye, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { mockProjects, addMockProject, removeMockProject } from '@/data/mock';
+import { getMockProjects, addMockProject, removeMockProject } from '@/data/mock';
 import type { Project } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -138,12 +138,12 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     if (filtersSet && user?.institution) {
-        setProjects(mockProjects.filter(p => 
-            p.institution === user.institution &&
-            p.academicYear === academicYear &&
-            p.session === session &&
-            p.semester === semester
-        ));
+        setProjects(getMockProjects({ 
+            academicYear, 
+            session, 
+            semester, 
+            institution: user.institution 
+        }));
     } else {
         setProjects([]);
     }
@@ -153,23 +153,13 @@ export default function ProjectsPage() {
   const handleAddProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>) => {
     if (!user || !filtersSet || !user.institution) return;
     addMockProject(newProjectData, { academicYear, session, semester, institution: user.institution });
-    setProjects(mockProjects.filter(p => 
-        p.institution === user.institution &&
-        p.academicYear === academicYear &&
-        p.session === session &&
-        p.semester === semester
-    ));
+    setProjects(getMockProjects({ academicYear, session, semester, institution: user.institution }));
   };
   
   const handleRemoveProject = (projectId: string) => {
      if (!user || !user.institution) return;
     removeMockProject(projectId);
-    setProjects(mockProjects.filter(p => 
-        p.institution === user.institution &&
-        p.academicYear === academicYear &&
-        p.session === session &&
-        p.semester === semester
-    ));
+    setProjects(getMockProjects({ academicYear, session, semester, institution: user.institution }));
     toast({ title: "Success", description: "Project removed successfully." });
   };
 

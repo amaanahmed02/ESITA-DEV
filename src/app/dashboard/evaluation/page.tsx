@@ -5,8 +5,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getMockStudents, mockProjects, getStudentActivityStatus, getProjectStudentScores } from '@/data/mock';
-import type { Activity, ActivityStatus, Student } from '@/types';
+import { getMockStudents, getMockProjects, getStudentActivityStatus, getProjectStudentScores } from '@/data/mock';
+import type { Activity, ActivityStatus, Student, Project } from '@/types';
 import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon, FileDown } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -38,19 +38,19 @@ export default function EvaluationPage() {
   const { user, role } = useAuth();
   const { academicYear, session, semester, filtersSet } = useFilters();
 
-  const [studioProjects, setStudioProjects] = useState<typeof mockProjects>([]);
+  const [studioProjects, setStudioProjects] = useState<Project[]>([]);
   const [studioStudents, setStudioStudents] = useState<Student[]>([]);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   
   useEffect(() => {
     if (filtersSet && user?.institution) {
-        setStudioProjects(mockProjects.filter(p => 
-            p.institution === user.institution &&
-            p.academicYear === academicYear &&
-            p.session === session &&
-            p.semester === semester
-        ));
+        setStudioProjects(getMockProjects({
+            academicYear, 
+            session, 
+            semester, 
+            institution: user.institution 
+        }));
         setStudioStudents(getMockStudents({ academicYear, session, semester, institution: user.institution }));
     } else {
         setStudioProjects([]);
