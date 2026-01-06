@@ -466,3 +466,5 @@ function ActivityDetailDialog({ open, onOpenChange, activityId, activityName, st
         </Dialog>
     );
 }
+
+    

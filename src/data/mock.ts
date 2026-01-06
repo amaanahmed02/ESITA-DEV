@@ -377,3 +377,5 @@ export const getActivityClassAverages = (activityId: string, studioFilters: Stud
         criteriaAverages: criteriaAverages,
     };
 };
+
+    
