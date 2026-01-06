@@ -4,7 +4,7 @@
 import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Calculator, ArrowUpDown } from 'lucide-react';
+import { Calculator, ArrowUpDown, BarChart2 } from 'lucide-react';
 import type { Activity } from '@/types';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -27,11 +27,12 @@ interface ProjectTotalScoresProps {
         activities: Activity[];
         studentData: StudentScoreData[];
     };
+    onViewActivityDetails: (activityId: string, activityName: string) => void;
 }
 
 type SortDirection = 'asc' | 'desc' | null;
 
-const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data }) => {
+const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data, onViewActivityDetails }) => {
     const [sortDirection, setSortDirection] = useState<SortDirection>(null);
     
     if (!data || !data.activities || !data.studentData) return null;
@@ -82,8 +83,15 @@ const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data }) => {
                                 <TableHead>Name</TableHead>
                                 {activities.map(activity => (
                                     <React.Fragment key={activity.id}>
-                                        <TableHead className="text-center">{activity.name} (/100)</TableHead>
-                                        <TableHead className="text-center">{activity.name} (Weighted score)</TableHead>
+                                        <TableHead className="text-center">
+                                            <div className="flex flex-col items-center justify-center gap-1">
+                                                <span>{activity.name}</span>
+                                                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => onViewActivityDetails(activity.id, activity.name)}>
+                                                    <BarChart2 className="mr-1 h-3 w-3" />
+                                                    Details
+                                                </Button>
+                                            </div>
+                                        </TableHead>
                                     </React.Fragment>
                                 ))}
                                 <TableHead className="text-center">
@@ -103,9 +111,6 @@ const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data }) => {
                                         const score = student.activityScores.find(s => s.activityId === activity.id);
                                         return (
                                             <React.Fragment key={`${student.studentId}-${activity.id}`}>
-                                                <TableCell className="text-center">
-                                                    {score?.rawScore !== null && score?.rawScore !== undefined ? score.rawScore.toFixed(2) : 'N/A'}
-                                                </TableCell>
                                                 <TableCell className="text-center">
                                                     {score?.weightedScore !== null && score?.weightedScore !== undefined ? `${score.weightedScore.toFixed(2)} / ${activity.weightage}` : 'N/A'}
                                                 </TableCell>
@@ -127,4 +132,3 @@ const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data }) => {
 
 export default ProjectTotalScores;
     
-

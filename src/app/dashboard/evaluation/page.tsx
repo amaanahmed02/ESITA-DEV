@@ -5,9 +5,9 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getMockStudents, getMockProjects, getStudentActivityStatus, getProjectStudentScores } from '@/data/mock';
-import type { Activity, ActivityStatus, Student, Project } from '@/types';
-import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon, FileDown } from 'lucide-react';
+import { getMockStudents, getMockProjects, getStudentActivityStatus, getProjectStudentScores, getActivityClassAverages } from '@/data/mock';
+import type { Activity, ActivityStatus, Student, Project, SessionType } from '@/types';
+import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon, FileDown, BarChart2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,6 +23,8 @@ import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import CriteriaPerformanceChart from '@/components/charts/CriteriaPerformanceChart';
 
 
 type StatusFilter = ActivityStatus['status'] | 'All';
@@ -44,6 +46,8 @@ export default function EvaluationPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   
   const effectiveInstitution = role === 'Admin' ? institution : user?.institution;
+
+  const [activityDetail, setActivityDetail] = useState<{ activityId: string, activityName: string } | null>(null);
   
   useEffect(() => {
     if (filtersSet && effectiveInstitution && role) {
@@ -317,7 +321,7 @@ export default function EvaluationPage() {
                       <Button variant="outline" size="sm" onClick={() => handleExport('pdf')}><FileDown/> Export PDF</Button>
                       <Button variant="outline" size="sm" onClick={() => handleExport('excel')}><FileDown/> Export Excel</Button>
                   </div>
-                  <ProjectTotalScores data={projectStudentScores} />
+                  <ProjectTotalScores data={projectStudentScores} onViewActivityDetails={(activityId, activityName) => setActivityDetail({ activityId, activityName })} />
                 </>
              ) : (
                 <div className="text-center py-10">Loading project scores...</div>
@@ -405,6 +409,61 @@ export default function EvaluationPage() {
           )}
         </CardContent>
       </Card>
+      
+      {activityDetail && filtersSet && effectiveInstitution && (
+         <ActivityDetailDialog
+            open={!!activityDetail}
+            onOpenChange={() => setActivityDetail(null)}
+            activityId={activityDetail.activityId}
+            activityName={activityDetail.activityName}
+            studioFilters={{ academicYear, session: session as SessionType, semester, institution: effectiveInstitution }}
+        />
+      )}
     </div>
   );
 }
+
+interface ActivityDetailDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    activityId: string;
+    activityName: string;
+    studioFilters: { academicYear: string; session: SessionType; semester: string; institution: string; };
+}
+
+function ActivityDetailDialog({ open, onOpenChange, activityId, activityName, studioFilters }: ActivityDetailDialogProps) {
+    const [chartData, setChartData] = useState<any>(null);
+
+    useEffect(() => {
+        if (open) {
+            const data = getActivityClassAverages(activityId, studioFilters);
+            setChartData(data);
+        }
+    }, [open, activityId, studioFilters]);
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-w-4xl">
+                <DialogHeader>
+                    <DialogTitle>Class Performance: {activityName}</DialogTitle>
+                    <DialogDescription>
+                        This chart shows the average class performance for each evaluation criterion in this activity.
+                        {chartData && (
+                            <span className="font-bold text-primary ml-2">Class Average: {chartData.classAverage}%</span>
+                        )}
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    {chartData ? (
+                        <CriteriaPerformanceChart data={chartData.criteriaAverages} />
+                    ) : (
+                        <div className="h-80 flex items-center justify-center text-muted-foreground">
+                            Loading chart data...
+                        </div>
+                    )}
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+

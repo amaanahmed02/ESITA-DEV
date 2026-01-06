@@ -324,3 +324,56 @@ export const getProjectStudentScores = (projectId: string) => {
     };
 };
     
+export const getActivityClassAverages = (activityId: string, studioFilters: StudioFilter) => {
+    const activity = getActivityById(activityId);
+    const students = getMockStudents(studioFilters, 'Faculty');
+    
+    if (!activity || students.length === 0 || activity.criteria.length === 0) {
+        return null;
+    }
+
+    let totalActivityScore = 0;
+    const criteriaTotals: Record<string, { totalAchieved: number; count: number }> = {};
+
+    activity.criteria.forEach(c => {
+        criteriaTotals[c.id] = { totalAchieved: 0, count: 0 };
+    });
+
+    students.forEach(student => {
+        const evaluation = getStudentEvaluation(student.id, activityId);
+        if (evaluation) {
+            totalActivityScore += evaluation.totalScore || 0;
+
+            evaluation.criteriaEvaluations.forEach(critEval => {
+                const criterion = activity.criteria.find(c => c.id === critEval.criteriaId);
+                if (criterion && criterion.weightage > 0) {
+                    const maxScore = Math.max(...evaluationLevels.map(l => l.score));
+                    const achievedPercentage = (critEval.score / maxScore) * 100;
+                    
+                    if (criteriaTotals[critEval.criteriaId]) {
+                        criteriaTotals[critEval.criteriaId].totalAchieved += achievedPercentage;
+                        criteriaTotals[critEval.criteriaId].count += 1;
+                    }
+                }
+            });
+        }
+    });
+
+    const evaluatedStudentsCount = mockStudentEvaluations.filter(e => e.activityId === activityId).length;
+    const classAverageScore = evaluatedStudentsCount > 0 ? totalActivityScore / evaluatedStudentsCount : 0;
+    
+    const criteriaAverages = activity.criteria.map(criterion => {
+        const total = criteriaTotals[criterion.id];
+        const average = total && total.count > 0 ? total.totalAchieved / total.count : 0;
+        return {
+            name: criterion.text,
+            performance: parseFloat(average.toFixed(2)),
+        };
+    });
+
+    return {
+        activityName: activity.name,
+        classAverage: parseFloat(classAverageScore.toFixed(2)),
+        criteriaAverages: criteriaAverages,
+    };
+};
