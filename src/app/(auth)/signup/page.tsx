@@ -18,6 +18,111 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import Image from "next/image";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const institutions = [
+  "Dept. of Architecture, Andhra University",
+  "ANU College of Architecture & Planning, Acharya Nagarjuna University",
+  "School of Architecture, GITAM",
+  "School of Planning and Architecture, Vijayawada",
+  "M.R.K. College of Architecture",
+  "Dept. of Architecture, K.L.E.F. University",
+  "Chadalawada Aruna School of Architecture",
+  "School of Architecture, Dr. YSR Architecture and Fine Arts University",
+  "Guwahati College of Architecture",
+  "Royal School of Architecture",
+  "HAM-AK College of Architecture, Planning and Design",
+  "Dept. of Architecture, National Institute of Technology, Patna",
+  "School of Architecture, Gaya College of Engineering",
+  "Dept. of Architecture, National Institute of Technology, Raipur",
+  "Amity School of Architecture and Planning",
+  "Chandigarh College of Architecture",
+  "School of Planning and Architecture, Delhi",
+  "College of Architecture Vastu Kala Academy",
+  "Faculty of Architecture and Ekistics, Jamia Millia Islamia",
+  "University School of Architecture & Planning, GGSIPU",
+  "MBS School of Planning and Architecture",
+  "Dept. of Architecture, Indira Gandhi Delhi Technical University for Women",
+  "Dept. of Architecture and Planning, Netaji Subhas University of Tech.",
+  "Goa College of Architecture, Panaji",
+  "Faculty of Architecture, M.S. University of Baroda",
+  "Faculty of Architecture, CEPT University",
+  "D.C. Patel School of Architecture, APIED",
+  "Faculty of Architecture, Sarvajanik College of Engineering & Tech.",
+  "College of Architecture, SVIT Vasad",
+  "Indubhai Parekh School of Architecture",
+  "Institute of Architecture, HNGU",
+  "G.C. Patel Institute of Architecture (VNSGU)",
+  "School of Architecture, Anant National University",
+  "School of Design and Architecture, Navrachana University",
+  "Faculty of Architecture, Parul University",
+  "Institute of Design, Environment and Architecture, Indus University",
+  "Bhagwan Mahavir College of Architecture",
+  "L.J. School of Architecture",
+  "Raman Bhakta School of Architecture",
+  "Institute of Architecture & Planning, Nirma University",
+  "Swarrnim Institute of Design",
+  "Sal School of Architecture",
+  "Institute of Architecture, Ganpat University",
+  "P.P. Savani School of Architecture",
+  "Manjushree Institute of Design",
+  "Dept. of Architecture, National Institute of Technology, Hamirpur",
+  "Rajiv Gandhi Govt. Engineering College Kangra",
+  "Sushant School of Art and Architecture",
+  "Deen Bandhu Chhotu Ram University of Science & Tech.",
+  "Gateway College of Architecture & Design",
+  "Lingayas University School of Architecture",
+  "Ganga Institute of Architecture & Town Planning",
+  "Amity School of Architecture & Planning, Gurgaon",
+  "Hindu College of Design, Architecture & Planning",
+  "Dept. of Planning and Architecture, DLC SUPVA",
+  "School of Architecture & Planning, K.R. Mangalam University",
+  "Delhi Institute of Architecture & Planning",
+  "World School of Planning and Architecture",
+  "Jindal School of Design and Architecture",
+  "St. Andrews College of Architecture & Planning",
+  "CCLS College of Architecture & Design",
+  "Dept. of Architecture, National Institute of Technology, Kurukshetra",
+  "Dept. of Architecture & Planning, BIT Mesra",
+  "School of Architecture and Landscaping, SMVD University",
+  "School of Architecture, GCET Jammu",
+  "School of Architecture-Kashmir",
+  "Dept. of Architecture, Islamic University of Science & Tech.",
+  "School of Architecture, UVCE",
+  "Manipal School of Architecture and Planning",
+  "School of Design and Architecture, Manipal University (Dubai)",
+  "BMS College of Architecture",
+  "School of Architecture, KLE Technological University",
+  "Poojya Dr. Shivakumar Swamiji School of Architecture",
+  "Dayananda Sagar College of Architecture",
+  "School of Architecture, BLDEA’s College of Eng. & Tech.",
+  "Malik Sandal Institute of Art & Architecture",
+  "School of Architecture, M.S. Ramaiah Institute of Tech.",
+  "R.V. College of Architecture",
+  "School of Architecture, Siddaganga Institute of Tech.",
+  "School of Architecture, Gogte Institute of Tech.",
+  "School of Planning and Architecture, University of Mysore",
+  "Acharya's NRV School of Architecture",
+  "BMS School of Architecture",
+  "The Oxford School of Architecture",
+  "School of Architecture, Srinivas Institute of Tech.",
+  "School of Architecture, DSATM",
+  "SJB School of Architecture and Planning",
+  "IMPACT School of Architecture",
+  "Gopalan School of Architecture and Planning",
+  "Mysore School of Architecture",
+  "Bearys Enviro-Architecture Design School",
+  "Nitte Institute of Architecture",
+  "K.S. School of Architecture",
+  "Wadiyar Centre For Architecture",
+  "Aditya Academy of Architecture and Design",
+  "School of Architecture, Reva University",
+  "School of Architecture, CMR University",
+  "Sri Siddhartha School of Architecture",
+  "Faculty of Architecture, PES University",
+  "Nitte School of Architecture Planning and Design",
+];
+
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -163,12 +268,16 @@ export default function SignupPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="institution">Institution</Label>
-              <Input
-                id="institution"
-                value={institution}
-                onChange={(e) => setInstitution(e.target.value)}
-                required
-              />
+               <Select onValueChange={setInstitution} value={institution}>
+                <SelectTrigger id="institution">
+                  <SelectValue placeholder="Select an institution..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {institutions.map((inst) => (
+                    <SelectItem key={inst} value={inst}>{inst}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="department">Department</Label>
