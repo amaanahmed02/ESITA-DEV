@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getMockStudents, getMockProjects, getStudentActivityStatus, getProjectStudentScores, getActivityClassAverages } from '@/data/mock';
 import type { Activity, ActivityStatus, Student, Project, SessionType } from '@/types';
-import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon, FileDown, BarChart2 } from 'lucide-react';
+import { ClipboardCheck, CheckCircle, Clock, Edit, UserCheck, Folder, Activity as ActivityIcon, FileDown, BarChart2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -25,6 +25,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import CriteriaPerformanceChart from '@/components/charts/CriteriaPerformanceChart';
+import html2canvas from 'html2canvas';
 
 
 type StatusFilter = ActivityStatus['status'] | 'All';
@@ -42,6 +43,7 @@ export default function EvaluationPage() {
 
   const [studioProjects, setStudioProjects] = useState<Project[]>([]);
   const [studioStudents, setStudioStudents] = useState<Student[]>([]);
+  const [isExporting, setIsExporting] = useState(false);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   
@@ -153,11 +155,13 @@ export default function EvaluationPage() {
     }
   };
 
-  const exportProjectTotal = (format: 'pdf' | 'excel') => {
+  const exportProjectTotal = async (format: 'pdf' | 'excel') => {
     if (!projectStudentScores) return;
     const { activities, studentData } = projectStudentScores;
     const project = selectedProject;
     if (!project) return;
+    
+    setIsExporting(true);
     
     const dataForExport = studentData.map(student => {
       const row: any = { 'Roll No': student.rollNo, 'Name': student.name };
@@ -200,14 +204,67 @@ export default function EvaluationPage() {
       });
 
       autoTable(doc, { head, body, startY: 25 });
+      
+      let yPos = (doc as any).lastAutoTable.finalY + 10;
+      
+      // Add charts for each activity
+      const chartContainer = document.getElementById('pdf-chart-container');
+      if (chartContainer) {
+        for (const activity of activities) {
+          const chartData = getActivityClassAverages(activity.id, { academicYear, session: session as SessionType, semester, institution: effectiveInstitution! });
+          if (!chartData || !chartData.criteriaAverages || chartData.criteriaAverages.length === 0) continue;
+
+          if (yPos > 150) { // Check for page break
+              doc.addPage();
+              yPos = 20;
+          }
+
+          doc.setFontSize(14);
+          doc.text(`Class Performance: ${activity.name}`, 14, yPos);
+          yPos += 5;
+          doc.setFontSize(11);
+          doc.setTextColor(100);
+          doc.text(`Class Average: ${chartData.classAverage}%`, 14, yPos);
+          yPos += 8;
+          
+          chartContainer.innerHTML = '';
+          const chartElement = document.createElement('div');
+          chartElement.style.width = '800px';
+          chartElement.style.height = '400px';
+          chartElement.style.backgroundColor = 'white';
+          chartElement.style.padding = '1rem';
+          chartContainer.appendChild(chartElement);
+          
+          const tempRoot = require('react-dom/client').createRoot(chartElement);
+          tempRoot.render(<CriteriaPerformanceChart data={chartData.criteriaAverages} />);
+          
+          await new Promise(resolve => setTimeout(resolve, 500)); // Wait for render
+          
+          try {
+              const canvas = await html2canvas(chartElement, { scale: 1.5 });
+              const imgData = canvas.toDataURL('image/png');
+              const imgWidth = 280;
+              const imgHeight = (canvas.height * imgWidth) / canvas.width;
+              doc.addImage(imgData, 'PNG', 14, yPos, imgWidth, imgHeight);
+              yPos += imgHeight + 15;
+          } catch(e) {
+              console.error("Error rendering chart to canvas", e);
+          }
+           tempRoot.unmount();
+        }
+        chartContainer.innerHTML = ''; // Clean up
+      }
+
       doc.save(`Project_Total_Scores_${project.title.replace(/\s+/g, '_')}.pdf`);
     }
 
+    setIsExporting(false);
     toast({ title: "Export Successful", description: `Project total scores have been exported.` });
   };
 
   const exportStudentList = (format: 'pdf' | 'excel') => {
     if (!selectedActivity || filteredStudentList.length === 0) return;
+    setIsExporting(true);
 
     const dataForExport = filteredStudentList.map((student, index) => ({
       'Sl. No.': index + 1,
@@ -237,189 +294,205 @@ export default function EvaluationPage() {
 
       doc.save(`Student_List_${selectedActivity.name.replace(/\s+/g, '_')}.pdf`);
     }
+    setIsExporting(false);
     toast({ title: "Export Successful", description: `Student list for ${selectedActivity.name} has been exported.` });
   };
 
   return (
-    <div className="space-y-6">
-      <Card className="shadow-xl">
-        <CardHeader className="bg-accent/50 p-6">
-          <div className="flex flex-col md:flex-row items-center gap-8">
-            <div className="flex-1 space-y-2">
-                <CardTitle className="text-2xl font-bold text-accent-foreground flex items-center">
-                    <UserCheck className="mr-3 h-6 w-6" /> Student Evaluation
-                </CardTitle>
-                <CardDescription className="text-accent-foreground/80">
-                    Begin by selecting a project and its corresponding activity to access detailed student progress, review submissions, and carry out structured evaluations.
-                </CardDescription>
-                 <div className="pt-4 flex flex-col md:flex-row gap-4">
-                    <div className="space-y-2 flex-1">
-                      <Label htmlFor="project-select" className="flex items-center text-sm font-medium">
-                        <Folder className="mr-2 h-4 w-4" /> Select Project
-                      </Label>
-                      <Select onValueChange={(id) => handleProjectOrActivitySelection('project', id)} value={selectedProjectId || ""} disabled={!filtersSet}>
-                        <SelectTrigger id="project-select" className="w-full bg-background">
-                          <SelectValue placeholder="Choose a project..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {studioProjects.map(project => (
-                            <SelectItem key={project.id} value={project.id}>
-                              {project.title}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+    <>
+      <div className="space-y-6">
+        <Card className="shadow-xl">
+          <CardHeader className="bg-accent/50 p-6">
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="flex-1 space-y-2">
+                  <CardTitle className="text-2xl font-bold text-accent-foreground flex items-center">
+                      <UserCheck className="mr-3 h-6 w-6" /> Student Evaluation
+                  </CardTitle>
+                  <CardDescription className="text-accent-foreground/80">
+                      Begin by selecting a project and its corresponding activity to access detailed student progress, review submissions, and carry out structured evaluations.
+                  </CardDescription>
+                   <div className="pt-4 flex flex-col md:flex-row gap-4">
+                      <div className="space-y-2 flex-1">
+                        <Label htmlFor="project-select" className="flex items-center text-sm font-medium">
+                          <Folder className="mr-2 h-4 w-4" /> Select Project
+                        </Label>
+                        <Select onValueChange={(id) => handleProjectOrActivitySelection('project', id)} value={selectedProjectId || ""} disabled={!filtersSet}>
+                          <SelectTrigger id="project-select" className="w-full bg-background">
+                            <SelectValue placeholder="Choose a project..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {studioProjects.map(project => (
+                              <SelectItem key={project.id} value={project.id}>
+                                {project.title}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                       <div className="space-y-2 flex-1">
+                        <Label htmlFor="activity-select" className="flex items-center text-sm font-medium">
+                          <ActivityIcon className="mr-2 h-4 w-4" /> Select Activity
+                        </Label>
+                        <Select onValueChange={(id) => handleProjectOrActivitySelection('activity', id)} value={selectedActivityId || ""} disabled={!selectedProjectId}>
+                          <SelectTrigger id="activity-select" className="w-full bg-background">
+                            <SelectValue placeholder="Choose an activity..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                             <SelectItem value="project-total">PROJECT TOTAL</SelectItem>
+                             {projectActivities.map(activity => (
+                                  <SelectItem key={activity.id} value={activity.id}>{activity.name}</SelectItem>
+                             ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
-                     <div className="space-y-2 flex-1">
-                      <Label htmlFor="activity-select" className="flex items-center text-sm font-medium">
-                        <ActivityIcon className="mr-2 h-4 w-4" /> Select Activity
-                      </Label>
-                      <Select onValueChange={(id) => handleProjectOrActivitySelection('activity', id)} value={selectedActivityId || ""} disabled={!selectedProjectId}>
-                        <SelectTrigger id="activity-select" className="w-full bg-background">
-                          <SelectValue placeholder="Choose an activity..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                           <SelectItem value="project-total">PROJECT TOTAL</SelectItem>
-                           {projectActivities.map(activity => (
-                                <SelectItem key={activity.id} value={activity.id}>{activity.name}</SelectItem>
-                           ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-            </div>
-             <div className="flex-shrink-0">
-                 <Image 
-                    src="/images/Evaluation.png"
-                    alt="Teacher evaluating student's work"
-                    width={200}
-                    height={160}
-                    className="hidden md:block rounded-md"
-                 />
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-6">
-          {!filtersSet ? (
-             <div className="text-center py-10">
-              <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg text-muted-foreground">
-                Please select all filters to continue.
-              </p>
-            </div>
-          ) : !selectedProjectId ? (
-             <div className="text-center py-10">
-              <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg text-muted-foreground">
-                Please select a project to view evaluations.
-              </p>
-            </div>
-          ) : showProjectTotal ? (
-             projectStudentScores ? (
-                <>
-                  <div className="flex justify-end gap-2 mb-4">
-                      <Button variant="outline" size="sm" onClick={() => handleExport('pdf')}><FileDown/> Export PDF</Button>
-                      <Button variant="outline" size="sm" onClick={() => handleExport('excel')}><FileDown/> Export Excel</Button>
-                  </div>
-                  <ProjectTotalScores data={projectStudentScores} onViewActivityDetails={(activityId, activityName) => setActivityDetail({ activityId, activityName })} />
-                </>
-             ) : (
-                <div className="text-center py-10">Loading project scores...</div>
-             )
-          ) : selectedActivity ? (
-            <div className="mt-6">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold">Student List for: <span className="text-primary">{selectedActivity.name}</span></h3>
-                    <p className="text-sm text-muted-foreground">Project: {selectedProject?.title}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={() => handleExport('pdf')}><FileDown/> Export PDF</Button>
-                    <Button variant="outline" size="sm" onClick={() => handleExport('excel')}><FileDown/> Export Excel</Button>
-                  </div>
               </div>
-               <div className="flex items-center justify-end gap-1 p-1 rounded-md bg-muted mb-4">
-                  {statusButtons.map(({ label }) => (
-                      <Button 
-                          key={label} 
-                          variant={statusFilter === label ? "default" : "ghost"} 
-                          size="sm"
-                          onClick={() => setStatusFilter(label)}
-                          className={cn("h-8 px-3", statusFilter === label && "shadow-sm")}
-                      >
-                        {label}
+               <div className="flex-shrink-0">
+                   <Image 
+                      src="/images/Evaluation.png"
+                      alt="Teacher evaluating student's work"
+                      width={200}
+                      height={160}
+                      className="hidden md:block rounded-md"
+                   />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6">
+            {!filtersSet ? (
+               <div className="text-center py-10">
+                <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
+                <p className="mt-4 text-lg text-muted-foreground">
+                  Please select all filters to continue.
+                </p>
+              </div>
+            ) : !selectedProjectId ? (
+               <div className="text-center py-10">
+                <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
+                <p className="mt-4 text-lg text-muted-foreground">
+                  Please select a project to view evaluations.
+                </p>
+              </div>
+            ) : showProjectTotal ? (
+               projectStudentScores ? (
+                  <>
+                    <div className="flex justify-end gap-2 mb-4">
+                        <Button variant="outline" size="sm" onClick={() => handleExport('pdf')} disabled={isExporting}>
+                          {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <FileDown className="mr-2 h-4 w-4"/>}
+                          Export PDF
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => handleExport('excel')} disabled={isExporting}>
+                           {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <FileDown className="mr-2 h-4 w-4"/>}
+                           Export Excel
+                        </Button>
+                    </div>
+                    <ProjectTotalScores data={projectStudentScores} onViewActivityDetails={(activityId, activityName) => setActivityDetail({ activityId, activityName })} />
+                  </>
+               ) : (
+                  <div className="text-center py-10">Loading project scores...</div>
+               )
+            ) : selectedActivity ? (
+              <div className="mt-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                    <div>
+                      <h3 className="text-lg font-semibold">Student List for: <span className="text-primary">{selectedActivity.name}</span></h3>
+                      <p className="text-sm text-muted-foreground">Project: {selectedProject?.title}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" onClick={() => handleExport('pdf')} disabled={isExporting}>
+                        {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <FileDown className="mr-2 h-4 w-4"/>}
+                        Export PDF
                       </Button>
-                  ))}
-              </div>
-              <div className="overflow-x-auto rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[80px]">Sl. No.</TableHead>
-                      <TableHead>Roll No.</TableHead>
-                      <TableHead>Student Name</TableHead>
-                      <TableHead className="text-center">Score</TableHead>
-                      <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredStudentList.length > 0 ? (
-                      filteredStudentList.map((student, index) => (
-                        <TableRow key={student.id}>
-                          <TableCell>{index + 1}</TableCell>
-                          <TableCell>{student.rollNo}</TableCell>
-                          <TableCell className="font-medium">{student.name}</TableCell>
-                          <TableCell className="text-center">
-                            {student.score !== undefined && student.score !== null ? `${student.score.toFixed(2)}%` : <span className="text-muted-foreground">N/A</span>}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <Badge variant={student.status === 'Completed' ? 'default' : student.status === 'In Progress' ? 'secondary' : 'outline'} className="capitalize">
-                               {student.status === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
-                                {student.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button asChild style={{ backgroundColor: '#ff751f', color: 'white' }}>
-                              <Link href={`/dashboard/evaluation/${selectedActivityId}/${student.id}`}>
-                                <Edit className="mr-2 h-4 w-4" /> Evaluate
-                              </Link>
-                            </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleExport('excel')} disabled={isExporting}>
+                        {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <FileDown className="mr-2 h-4 w-4"/>}
+                        Export Excel
+                      </Button>
+                    </div>
+                </div>
+                 <div className="flex items-center justify-end gap-1 p-1 rounded-md bg-muted mb-4">
+                    {statusButtons.map(({ label }) => (
+                        <Button 
+                            key={label} 
+                            variant={statusFilter === label ? "default" : "ghost"} 
+                            size="sm"
+                            onClick={() => setStatusFilter(label)}
+                            className={cn("h-8 px-3", statusFilter === label && "shadow-sm")}
+                        >
+                          {label}
+                        </Button>
+                    ))}
+                </div>
+                <div className="overflow-x-auto rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-[80px]">Sl. No.</TableHead>
+                        <TableHead>Roll No.</TableHead>
+                        <TableHead>Student Name</TableHead>
+                        <TableHead className="text-center">Score</TableHead>
+                        <TableHead className="text-center">Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredStudentList.length > 0 ? (
+                        filteredStudentList.map((student, index) => (
+                          <TableRow key={student.id}>
+                            <TableCell>{index + 1}</TableCell>
+                            <TableCell>{student.rollNo}</TableCell>
+                            <TableCell className="font-medium">{student.name}</TableCell>
+                            <TableCell className="text-center">
+                              {student.score !== undefined && student.score !== null ? `${student.score.toFixed(2)}%` : <span className="text-muted-foreground">N/A</span>}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <Badge variant={student.status === 'Completed' ? 'default' : student.status === 'In Progress' ? 'secondary' : 'outline'} className="capitalize">
+                                 {student.status === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
+                                  {student.status}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button asChild style={{ backgroundColor: '#ff751f', color: 'white' }}>
+                                <Link href={`/dashboard/evaluation/${selectedActivityId}/${student.id}`}>
+                                  <Edit className="mr-2 h-4 w-4" /> Evaluate
+                                </Link>
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center h-24">
+                            No students match the current filter.
                           </TableCell>
                         </TableRow>
-                      ))
-                    ) : (
-                      <TableRow>
-                        <TableCell colSpan={6} className="text-center h-24">
-                          No students match the current filter.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="text-center py-10">
-              <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg text-muted-foreground">
-                Please select an activity.
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-      
-      {activityDetail && filtersSet && effectiveInstitution && (
-         <ActivityDetailDialog
-            open={!!activityDetail}
-            onOpenChange={() => setActivityDetail(null)}
-            activityId={activityDetail.activityId}
-            activityName={activityDetail.activityName}
-            studioFilters={{ academicYear, session: session as SessionType, semester, institution: effectiveInstitution }}
-        />
-      )}
-    </div>
+            ) : (
+              <div className="text-center py-10">
+                <ClipboardCheck className="mx-auto h-12 w-12 text-muted-foreground" />
+                <p className="mt-4 text-lg text-muted-foreground">
+                  Please select an activity.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+        
+        {activityDetail && filtersSet && effectiveInstitution && (
+           <ActivityDetailDialog
+              open={!!activityDetail}
+              onOpenChange={() => setActivityDetail(null)}
+              activityId={activityDetail.activityId}
+              activityName={activityDetail.activityName}
+              studioFilters={{ academicYear, session: session as SessionType, semester, institution: effectiveInstitution }}
+          />
+        )}
+      </div>
+      <div id="pdf-chart-container" className="fixed top-[-9999px] left-[-9999px] z-[-1]"></div>
+    </>
   );
 }
 
