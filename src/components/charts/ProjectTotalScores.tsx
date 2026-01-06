@@ -131,4 +131,3 @@ const ProjectTotalScores: React.FC<ProjectTotalScoresProps> = ({ data, onViewAct
 };
 
 export default ProjectTotalScores;
-    

@@ -112,4 +112,3 @@ const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ dat
 };
 
 export default CriteriaPerformanceChart;
-
