@@ -26,6 +26,7 @@ import autoTable from 'jspdf-autotable';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import CriteriaPerformanceChart from '@/components/charts/CriteriaPerformanceChart';
 import html2canvas from 'html2canvas';
+import { createRoot } from 'react-dom/client';
 
 
 type StatusFilter = ActivityStatus['status'] | 'All';
@@ -235,7 +236,7 @@ export default function EvaluationPage() {
           chartElement.style.padding = '1rem';
           chartContainer.appendChild(chartElement);
           
-          const tempRoot = require('react-dom/client').createRoot(chartElement);
+          const tempRoot = createRoot(chartElement);
           tempRoot.render(<CriteriaPerformanceChart data={chartData.criteriaAverages} />);
           
           await new Promise(resolve => setTimeout(resolve, 500)); // Wait for render
