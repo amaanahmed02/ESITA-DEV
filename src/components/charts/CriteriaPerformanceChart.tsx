@@ -2,9 +2,9 @@
 
 "use client"
 
-import React, { useMemo } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
-import { useTheme } from 'next-themes';
+import React from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ChartData {
     name: string;
@@ -16,105 +16,59 @@ interface CriteriaPerformanceChartProps {
     forPdf?: boolean;
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="p-2 bg-card border rounded-md shadow-lg text-sm">
-        <p className="font-bold mb-1">{label}</p>
-        <p style={{ color: 'hsl(var(--primary))' }}>{`Class Average: ${payload[0].value.toFixed(2)}%`}</p>
-      </div>
-    );
-  }
-  return null;
+const getHeatmapColor = (performance: number): string => {
+    if (performance < 40) return 'bg-red-500';
+    if (performance < 70) return 'bg-yellow-500';
+    return 'bg-green-500';
 };
 
-const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ data, forPdf = false }) => {
-    const { theme } = useTheme();
+const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ data }) => {
 
-    const { bestIndex, worstIndex } = useMemo(() => {
-        if (!data || data.length === 0) {
-            return { bestIndex: -1, worstIndex: -1 };
-        }
-        
-        const scores = data.map(d => d.performance);
-
-        let bestIndex = -1;
-        let worstIndex = -1;
-        let maxScore = -1;
-        let minScore = 101;
-        
-        scores.forEach((score, index) => {
-            if (score > maxScore) {
-                maxScore = score;
-                bestIndex = index;
-            }
-            if (score < minScore) {
-                minScore = score;
-                worstIndex = index;
-            }
-        });
-        
-        // If all scores are the same, don't highlight any
-        if (maxScore === minScore) {
-            return { bestIndex: -1, worstIndex: -1 };
-        }
-
-        return { bestIndex, worstIndex };
-
-    }, [data]);
+    if (!data || data.length === 0) {
+        return (
+            <div className="flex items-center justify-center h-full text-muted-foreground">
+                No performance data available for this activity.
+            </div>
+        );
+    }
     
-    const primaryColor = 'hsl(var(--primary))';
-    const destructiveColor = theme === 'dark' ? '#ef4444' : '#f87171'; // red-500, red-400
-    const bestColor = theme === 'dark' ? '#4ade80' : '#22c55e'; // green-400, green-600
+    const midPoint = Math.ceil(data.length / 2);
+    const firstHalf = data.slice(0, midPoint);
+    const secondHalf = data.slice(midPoint);
 
-    const chartMargin = forPdf ? { top: 5, right: 20, left: -10, bottom: 150 } : { top: 5, right: 20, left: -10, bottom: 80 };
-    const xAxisHeight = forPdf ? 160 : 100;
+    const renderColumn = (columnData: ChartData[]) => (
+         <div className="flex-1 space-y-2">
+            {columnData.map(({ name, performance }) => (
+                <TooltipProvider key={name} delayDuration={100}>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Card className="flex items-center p-3 transition-shadow hover:shadow-md">
+                                <div className={`w-8 h-8 rounded-md mr-4 ${getHeatmapColor(performance)}`}/>
+                                <div className="flex-1">
+                                    <p className="text-sm font-medium leading-tight">{name}</p>
+                                </div>
+                                <div className="ml-4 text-lg font-bold">
+                                    {performance.toFixed(1)}%
+                                </div>
+                            </Card>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="center">
+                            <p>Class Average: {performance.toFixed(1)}%</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            ))}
+        </div>
+    );
 
     return (
-        <div style={{ width: '100%', height: forPdf ? 450 : 350 }}>
-            <ResponsiveContainer>
-                <BarChart
-                    data={data}
-                    margin={chartMargin}
-                >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false}/>
-                    <XAxis 
-                      dataKey="name" 
-                      angle={-40} 
-                      textAnchor="end" 
-                      height={xAxisHeight} 
-                      interval={0} 
-                      tick={{ fontSize: 11 }} 
-                    />
-                    <YAxis
-                      domain={[0, 100]}
-                      tickFormatter={(value) => `${value}%`}
-                    />
-                    <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
-                    <Legend 
-                        verticalAlign="top" 
-                        wrapperStyle={{paddingBottom: '20px'}}
-                        payload={[
-                            { value: 'Best Performing', type: 'square', color: bestColor },
-                            { value: 'Worst Performing', type: 'square', color: destructiveColor },
-                            { value: 'Other', type: 'square', color: primaryColor }
-                        ]}
-                    />
-                    <Bar dataKey="performance" name="Performance" barSize={30}>
-                        {data.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={
-                                index === bestIndex ? bestColor :
-                                index === worstIndex ? destructiveColor :
-                                primaryColor
-                            }/>
-                        ))}
-                    </Bar>
-                </BarChart>
-            </ResponsiveContainer>
+        <div className="w-full">
+            <div className="flex flex-col md:flex-row gap-4">
+               {renderColumn(firstHalf)}
+               {renderColumn(secondHalf)}
+            </div>
         </div>
     );
 };
 
 export default CriteriaPerformanceChart;
-
-    
