@@ -13,6 +13,7 @@ interface ChartData {
 
 interface CriteriaPerformanceChartProps {
     data: ChartData[];
+    forPdf?: boolean;
 }
 
 const CustomTooltip = ({ active, payload, label }: any) => {
@@ -27,7 +28,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ data }) => {
+const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ data, forPdf = false }) => {
     const { theme } = useTheme();
 
     const { bestIndex, worstIndex } = useMemo(() => {
@@ -66,19 +67,22 @@ const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ dat
     const destructiveColor = theme === 'dark' ? '#ef4444' : '#f87171'; // red-500, red-400
     const bestColor = theme === 'dark' ? '#4ade80' : '#22c55e'; // green-400, green-600
 
+    const chartMargin = forPdf ? { top: 5, right: 20, left: -10, bottom: 150 } : { top: 5, right: 20, left: -10, bottom: 80 };
+    const xAxisHeight = forPdf ? 160 : 100;
+
     return (
-        <div style={{ width: '100%', height: 350 }}>
+        <div style={{ width: '100%', height: forPdf ? 450 : 350 }}>
             <ResponsiveContainer>
                 <BarChart
                     data={data}
-                    margin={{ top: 5, right: 20, left: -10, bottom: 80 }}
+                    margin={chartMargin}
                 >
                     <CartesianGrid strokeDasharray="3 3" vertical={false}/>
                     <XAxis 
                       dataKey="name" 
                       angle={-40} 
                       textAnchor="end" 
-                      height={100} 
+                      height={xAxisHeight} 
                       interval={0} 
                       tick={{ fontSize: 11 }} 
                     />

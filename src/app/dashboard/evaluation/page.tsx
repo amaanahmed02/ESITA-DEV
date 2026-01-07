@@ -198,7 +198,7 @@ export default function EvaluationPage() {
         activities.forEach(activity => {
           const score = student.activityScores.find(s => s.activityId === activity.id);
           row.push(score?.rawScore?.toFixed(2) ?? 'N/A');
-          row.push(score?.weightedScore?.toFixed(2) ?? 'N/A');
+          row.push(score?.weightedScore?.toFixed(2) ?? 'NA');
         });
         row.push(student.totalProjectScore.toFixed(2));
         return row;
@@ -231,13 +231,13 @@ export default function EvaluationPage() {
           chartContainer.innerHTML = '';
           const chartElement = document.createElement('div');
           chartElement.style.width = '800px';
-          chartElement.style.height = '400px';
+          chartElement.style.height = '450px';
           chartElement.style.backgroundColor = 'white';
           chartElement.style.padding = '1rem';
           chartContainer.appendChild(chartElement);
           
           const tempRoot = createRoot(chartElement);
-          tempRoot.render(<CriteriaPerformanceChart data={chartData.criteriaAverages} />);
+          tempRoot.render(<CriteriaPerformanceChart data={chartData.criteriaAverages} forPdf={true} />);
           
           await new Promise(resolve => setTimeout(resolve, 500)); // Wait for render
           
