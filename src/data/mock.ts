@@ -1,9 +1,8 @@
 
 
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
-import { evaluationLevels, predefinedActivityTemplates } from '@/types';
+import { evaluationLevels } from '@/types';
 
-export { predefinedActivityTemplates };
 
 // --- Data Storage ---
 // Helper function to safely get data from localStorage
