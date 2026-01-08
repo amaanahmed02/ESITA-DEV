@@ -1,19 +1,16 @@
 
 "use client";
 
-import type { User, UserRole, SessionType } from '@/types';
+import type { User, UserRole } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { addMockUser, getUserByEmail, addMockStudent, mockStudents } from '@/data/mock';
 import { useToast } from '@/hooks/use-toast';
 
 // Extend the signup data type to include optional registerNumber
-type SignupData = Omit<User, 'id'> & { 
+type SignupData = Omit<User, 'id' | 'academicYear' | 'session' | 'semester'> & { 
   password: string;
   registerNumber?: string;
-  academicYear: string;
-  session: SessionType;
-  semester: string;
 };
 
 interface AuthContextType {
@@ -50,7 +47,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
   
   const signup = useCallback(async (userData: SignupData) => {
-    const { password, role, registerNumber, academicYear, session, semester, ...newUserProfile } = userData;
+    const { password, role, registerNumber, ...newUserProfile } = userData;
 
     if (!role) {
       throw new Error("Role is not specified.");
@@ -64,9 +61,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         id: `user-${Date.now()}`,
         role: role,
         ...newUserProfile,
-        academicYear,
-        session,
-        semester,
     };
     
     addMockUser(newUser, password);
@@ -85,9 +79,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             id: `s${Date.now()}`,
             ...studentRecord,
             institution: newUser.institution || '',
-            academicYear,
-            session,
-            semester
+            // Academic details are now set post-login
+            academicYear: '',
+            session: '',
+            semester: ''
         };
         mockStudents.push(studentToAdd);
     }
@@ -156,3 +151,5 @@ export const useAuth = () => {
   }
   return context;
 };
+
+    

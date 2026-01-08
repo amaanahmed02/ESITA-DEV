@@ -20,7 +20,7 @@ import Link from 'next/link';
 import Image from "next/image";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import type { UserRole, SessionType } from '@/types';
+import type { UserRole } from '@/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
@@ -411,33 +411,22 @@ export default function SignupPage() {
   const [department, setDepartment] = useState('');
   const [role, setRole] = useState<UserRole>('Faculty');
   
-  // New state for academic filters
-  const [academicYear, setAcademicYear] = useState('');
-  const [session, setSession] = useState<SessionType>('');
-  const [semester, setSemester] = useState('');
-
   const [isLoading, setIsLoading] = useState(false);
   const { signup } = useAuth();
   const { toast } = useToast();
   
   const [popoverOpen, setPopoverOpen] = useState(false);
 
-  const semesterOptions = React.useMemo(() => {
-    if (session === 'Odd') return ['1', '3', '5', '7', '9'];
-    if (session === 'Even') return ['2', '4', '6', '8', '10'];
-    return [];
-  }, [session]);
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    const allFieldsFilled = name && email && password && confirmPassword && institution && department && academicYear && session && semester;
+    const allFieldsFilled = name && email && password && confirmPassword && institution && department;
     const studentFieldsFilled = role === 'Student' ? !!registerNumber : true;
 
     if (!allFieldsFilled || !studentFieldsFilled) {
       toast({
         title: 'Signup Error',
-        description: 'Please fill out all required fields, including academic details.',
+        description: 'Please fill out all required fields.',
         variant: 'destructive',
       });
       return;
@@ -462,9 +451,6 @@ export default function SignupPage() {
           password,
           role,
           registerNumber,
-          academicYear,
-          session,
-          semester,
       });
     } catch (error) {
       toast({
@@ -630,44 +616,6 @@ export default function SignupPage() {
                   <Input id="department" value={department} onChange={(e) => setDepartment(e.target.value)} required />
                 </div>
             </div>
-
-            <div className="pt-4">
-                <Label className="mb-3 block font-semibold">Finally, set your current studio session</Label>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="academic-year">Academic Year</Label>
-                        <Select value={academicYear} onValueChange={setAcademicYear}>
-                            <SelectTrigger id="academic-year"><SelectValue placeholder="Select..."/></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="2024-2025">2024-2025</SelectItem>
-                                <SelectItem value="2025-2026">2025-2026</SelectItem>
-                                <SelectItem value="2026-2027">2026-2027</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="session">Session</Label>
-                         <Select value={session} onValueChange={(value: SessionType) => { setSession(value); setSemester(''); }}>
-                            <SelectTrigger id="session"><SelectValue placeholder="Select..."/></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Odd">Odd</SelectItem>
-                                <SelectItem value="Even">Even</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="semester">Semester</Label>
-                         <Select value={semester} onValueChange={setSemester} disabled={!session}>
-                            <SelectTrigger id="semester"><SelectValue placeholder="Select..."/></SelectTrigger>
-                            <SelectContent>
-                                {semesterOptions.map(option => (
-                                    <SelectItem key={option} value={option}>{option}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-            </div>
             
             <div className="pt-4">
                 <Button
@@ -690,5 +638,7 @@ export default function SignupPage() {
       </Card>
   );
 }
+
+    
 
     
