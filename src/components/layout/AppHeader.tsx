@@ -60,9 +60,9 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
             <span className="text-2xl font-bold font-headline text-primary">ESITA</span>
           </div>
 
-          {/* Center: Filters for non-students */}
+          {/* Center: Filters */}
           <div className="hidden md:flex flex-1 justify-center">
-             {role !== 'Student' && <GlobalFilters />}
+             <GlobalFilters />
           </div>
 
 
@@ -101,11 +101,9 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
           </div>
         </div>
          {/* Mobile filters below header */}
-        {role !== 'Student' && (
-          <div className="md:hidden container px-4 pb-2 border-b">
-            <GlobalFilters />
-          </div>
-        )}
+        <div className="md:hidden container px-4 pb-2 border-b">
+          <GlobalFilters />
+        </div>
       </header>
       
       <AlertDialog open={showLogoutAlert} onOpenChange={setShowLogoutAlert}>
