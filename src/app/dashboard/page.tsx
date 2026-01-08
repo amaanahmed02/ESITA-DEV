@@ -2,7 +2,7 @@
 "use client";
 
 import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { Activity as ActivityIcon, Folder, Users, BadgeCheck, CircleUser, ExternalLink } from 'lucide-react';
 import { getHistoryItems, type HistoryItem } from '@/lib/history';
