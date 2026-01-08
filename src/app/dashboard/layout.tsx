@@ -179,6 +179,19 @@ export default function DashboardLayout({
     }
   }, [pathname, user, role, navItems]);
 
+  const isDashboard = pathname === '/dashboard';
+  
+  const welcomeMessage = React.useMemo(() => {
+    if (!user) return '';
+    if (isDashboard) {
+      if (role === 'Student' && studentRecord) {
+        return `Welcome back, ${user.name} (${studentRecord.rollNo})!`;
+      }
+      return `Welcome back, ${user.name}!`;
+    }
+    return '';
+  }, [user, role, studentRecord, isDashboard]);
+
   if (isLoading || !user) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
@@ -193,19 +206,7 @@ export default function DashboardLayout({
   
   const showBackButton = !mainNavLinks.includes(pathname) && !isStudentOnOwnReport;
 
-  const isDashboard = pathname === '/dashboard';
   const pageTitle = getPageTitle(pathname, role, user.id);
-  
-  const welcomeMessage = React.useMemo(() => {
-    if (!user) return '';
-    if (isDashboard) {
-      if (role === 'Student' && studentRecord) {
-        return `Welcome back, ${user.name} (${studentRecord.rollNo})!`;
-      }
-      return `Welcome back, ${user.name}!`;
-    }
-    return '';
-  }, [user, role, studentRecord, isDashboard]);
 
   return (
     <FilterProvider>
