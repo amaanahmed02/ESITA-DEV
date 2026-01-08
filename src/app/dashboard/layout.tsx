@@ -69,6 +69,7 @@ const getPageTitle = (pathname: string, role: string | null, userId?: string): s
   const parts = pathname.split('/').filter(Boolean); // e.g., ['dashboard', 'projects', 'p16...', 'activities', 'a16...', 'rubric']
 
   if (pathname === '/dashboard') return null;
+  if (pathname === '/dashboard/my-progress') return 'My Progress';
   
   // Handle student's own reports page title
   if (role === 'Student' && parts[1] === 'students' && parts.length === 3) {
