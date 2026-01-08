@@ -59,7 +59,22 @@ export default function StudentProfilePage() {
   const evaluatedActivitiesData = useMemo(() => {
     if (!studentId) return [];
 
-    let activities = mockProjects.flatMap(project => project.allActivities);
+    const userDomain = student?.email?.split('@')[1];
+    if (role === 'Student' && !userDomain) return [];
+
+    let activities = mockProjects.flatMap(project => {
+        // If student, filter projects by matching email domain
+        if (role === 'Student') {
+            const projectUser = mockUsers.find(u => u.institution === project.institution);
+            const projectDomain = projectUser?.email?.split('@')[1];
+            if (projectDomain === userDomain) {
+                return project.allActivities;
+            }
+            return [];
+        }
+        // For faculty/admin, include all activities
+        return project.allActivities;
+    });
     
     if (activityIdFromQuery) {
         activities = activities.filter(act => act.id === activityIdFromQuery);
@@ -109,7 +124,7 @@ export default function StudentProfilePage() {
           })),
         };
       }).filter(item => item !== null) as { name: string, totalAchieved: number, maxPossible: number, overallComment?: string, criteria: any[] }[];
-  }, [studentId, activityIdFromQuery]);
+  }, [studentId, activityIdFromQuery, student, role]);
 
   const handleExportPdf = async () => {
     if (!student || evaluatedActivitiesData.length === 0) {
@@ -286,3 +301,5 @@ export default function StudentProfilePage() {
     </div>
   );
 }
+
+    
