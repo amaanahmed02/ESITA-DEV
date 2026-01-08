@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import GlobalFilters from './GlobalFilters';
 
 
 interface AppHeaderProps {
@@ -35,7 +36,7 @@ interface AppHeaderProps {
 }
 
 export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, role } = useAuth();
   const [showLogoutAlert, setShowLogoutAlert] = useState(false);
   const isMobile = useIsMobile();
 
@@ -58,6 +59,12 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
             )}
             <span className="text-2xl font-bold font-headline text-primary">ESITA</span>
           </div>
+
+          {/* Center: Filters for non-students */}
+          <div className="hidden md:flex flex-1 justify-center">
+             {role !== 'Student' && <GlobalFilters />}
+          </div>
+
 
           {/* Right side: Theme and User icon */}
           <div className="flex items-center gap-2 md:gap-4 ml-auto">

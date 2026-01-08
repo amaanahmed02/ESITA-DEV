@@ -244,23 +244,22 @@ export default function DashboardLayout({
           />
           <main className="flex-1">
               <div className="container mx-auto max-w-7xl px-4 py-2 md:p-6">
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                      <div className="flex items-center gap-2">
-                          {showBackButton && (
-                          <Button variant="outline" size="sm" onClick={() => router.back()}>
-                              <ArrowLeft className="mr-2 h-4 w-4" />
-                              Back
-                          </Button>
-                          )}
-                          {isDashboard ? (
-                            <h1 className="text-3xl font-bold">Welcome, {user.name}!</h1>
-                          ) : (
-                             pageTitle && <h1 className="text-xl md:text-2xl font-bold">{pageTitle}</h1>
-                          )}
-                      </div>
-                      <div className="w-full md:w-auto">
-                          {role !== 'Student' && <GlobalFilters />}
-                      </div>
+                 {/* Mobile filters */}
+                  <div className="md:hidden w-full mb-4">
+                      {role !== 'Student' && <GlobalFilters />}
+                  </div>
+                  <div className="flex items-center gap-2 mb-6">
+                      {showBackButton && (
+                      <Button variant="outline" size="sm" onClick={() => router.back()}>
+                          <ArrowLeft className="mr-2 h-4 w-4" />
+                          Back
+                      </Button>
+                      )}
+                      {isDashboard ? (
+                        <h1 className="text-3xl font-bold">Welcome, {user.name}!</h1>
+                      ) : (
+                          pageTitle && <h1 className="text-xl md:text-2xl font-bold">{pageTitle}</h1>
+                      )}
                   </div>
                   <div className="bg-background rounded-lg shadow-sm p-4 md:p-6">
                       {children}
