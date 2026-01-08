@@ -140,6 +140,12 @@ export default function DashboardLayout({
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const isMobile = useIsMobile();
   
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace('/login');
+    }
+  }, [user, isLoading, router]);
+
   const studentRecord = React.useMemo(() => {
     if (role === 'Student' && user) {
         return mockStudents.find(s => s.userId === user.id);
@@ -156,12 +162,6 @@ export default function DashboardLayout({
 
   const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
 
-  React.useEffect(() => {
-    if (!isLoading && !user) {
-      router.replace('/login');
-    }
-  }, [user, isLoading, router]);
-  
   React.useEffect(() => {
     if (pathname === '/dashboard' || !user) {
         return;
