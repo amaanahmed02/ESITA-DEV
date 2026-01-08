@@ -285,6 +285,7 @@ export default function DashboardLayout({
           <AppHeader
             userName={user.name || ''}
             onMenuButtonClick={() => setIsMobileSheetOpen(true)}
+            studentRecord={studentRecord}
           />
           <header className="sticky top-16 z-20 w-full bg-background/95 backdrop-blur-sm">
              {!isDashboard && (

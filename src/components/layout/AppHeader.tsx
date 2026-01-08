@@ -27,14 +27,17 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import type { Student } from '@/types';
+import { Badge } from '../ui/badge';
 
 
 interface AppHeaderProps {
   userName: string;
   onMenuButtonClick?: () => void;
+  studentRecord?: Student;
 }
 
-export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProps) {
+export default function AppHeader({ userName, onMenuButtonClick, studentRecord }: AppHeaderProps) {
   const { user, logout, logoutAndClearData } = useAuth();
   const [showClearDataAlert, setShowClearDataAlert] = useState(false);
   const isMobile = useIsMobile();
@@ -63,6 +66,7 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
 
           {/* Right side: Theme and User icon */}
           <div className="flex items-center gap-2 md:gap-4 ml-auto">
+             {studentRecord && <Badge variant="outline" className="hidden sm:inline-flex">{studentRecord.rollNo}</Badge>}
             <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
