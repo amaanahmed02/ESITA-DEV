@@ -150,7 +150,7 @@ export default function DashboardLayout({
   }, [user, isLoading, router]);
   
   React.useEffect(() => {
-    if (pathname === '/dashboard' || !user || role === 'Student') {
+    if (pathname === '/dashboard' || !user) {
         return;
     }
       
@@ -274,7 +274,7 @@ export default function DashboardLayout({
                           </Button>
                           )}
                           {isDashboard ? (
-                            <h1 className="text-3xl font-bold">Welcome, {user.name}!</h1>
+                            <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>
                           ) : (
                               pageTitle && <h1 className="text-xl md:text-2xl font-bold">{pageTitle}</h1>
                           )}

@@ -66,27 +66,24 @@ export default function DashboardPage() {
   const [recentActivities, setRecentActivities] = React.useState<HistoryItem[]>([]);
 
   React.useEffect(() => {
-    if (user && role !== 'Student') {
+    if (user) {
         setRecentActivities(getHistoryItems(user.id));
     }
-  }, [user, role]);
+  }, [user]);
 
   if (!user) {
     return null; // Or a loading state, though layout handles redirect
   }
   
   if (role === 'Student') {
-    const studentRecord = mockStudents.find(s => s.userId === user.id);
-    const myReportsLink = studentRecord ? `/dashboard/students/${studentRecord.id}` : '#';
-
     return (
         <div className="space-y-6">
             <Card className="shadow-lg bg-accent/50 border-0">
                 <CardContent className="p-6 flex flex-col md:flex-row items-center gap-8">
                     <div className="flex-1 space-y-2">
-                        <h2 className="text-2xl font-bold text-accent-foreground">Welcome to Your Student Dashboard</h2>
-                        <p className="text-accent-foreground/80 text-base">
-                            Here you can view your assigned projects, track your progress, and access detailed feedback on your evaluations. Use the "Projects" link to get started.
+                        <h2 className="text-2xl font-bold text-accent-foreground">ESITA - Enhanced Studio Index for Tracking Assessments</h2>
+                         <p className="text-accent-foreground/80 text-base">
+                            Welcome to your student dashboard. Here you can view your assigned projects, track your progress, and access detailed feedback on your evaluations. Use the "Projects" link in the sidebar to get started.
                         </p>
                     </div>
                     <div className="flex-shrink-0">
@@ -100,21 +97,23 @@ export default function DashboardPage() {
                     </div>
                 </CardContent>
             </Card>
-
-            <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center"><Folder className="mr-3" /> Assigned Projects</CardTitle>
-                        <CardDescription>View all the projects and activities assigned to you for the current semester and access your evaluation feedback.</CardDescription>
-                    </CardHeader>
-                    <CardFooter>
-                         <Button asChild>
-                            <Link href="/dashboard/projects">
-                               <ExternalLink className="mr-2 h-4 w-4" /> Go to Projects
-                            </Link>
-                        </Button>
-                    </CardFooter>
-                </Card>
+            
+            <div className="mt-6">
+                <h2 className="text-2xl font-bold mb-4">Your recent activities</h2>
+                {recentActivities.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                        {recentActivities.map((activity, index) => (
+                        <ActivityCard key={`${activity.href}-${index}`} title={activity.title} type={activity.type} href={activity.href} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-10 rounded-lg border-2 border-dashed border-border">
+                        <ActivityIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+                        <p className="mt-4 text-lg text-muted-foreground">
+                        Your recent activities will appear here as you navigate the app.
+                        </p>
+                    </div>
+                )}
             </div>
         </div>
     );
