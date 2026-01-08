@@ -100,6 +100,12 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
             </DropdownMenu>
           </div>
         </div>
+         {/* Mobile filters below header */}
+        {role !== 'Student' && (
+          <div className="md:hidden container px-4 pb-2 border-b">
+            <GlobalFilters />
+          </div>
+        )}
       </header>
       
       <AlertDialog open={showLogoutAlert} onOpenChange={setShowLogoutAlert}>
