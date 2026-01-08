@@ -1,5 +1,4 @@
 
-
 "use client";
 import React, { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -175,37 +174,58 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-6">
-       <Card className="shadow-sm">
+       <Card className="shadow-lg bg-accent/50 border-0">
+        <CardContent className="p-6 flex flex-col md:flex-row items-center gap-8">
+             <div className="flex-shrink-0">
+                <Image
+                    src="/images/Projects.png"
+                    alt="Project Management Illustration"
+                    width={180}
+                    height={180}
+                    className="hidden md:block rounded-md"
+                />
+            </div>
+            <div className="flex-1 space-y-4">
+                <h2 className="text-2xl font-bold text-accent-foreground">Project Management</h2>
+                <p className="text-accent-foreground/80">
+                    Create new academic projects, explore existing ones, and seamlessly manage all associated activities—from defining objectives and adding tasks to organising workflows and updating progress. This space functions as your central hub for structuring, tracking, and refining every component of your studio's project cycle.
+                </p>
+                <div className="flex flex-col sm:flex-row items-center gap-2">
+                    <div className="relative w-full sm:max-w-sm">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input
+                            placeholder="Search projects..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="pl-10 bg-background"
+                            disabled={!filtersSet}
+                        />
+                    </div>
+                    {(role === 'Admin' || role === 'Faculty') && (
+                        <div className="flex gap-2 w-full sm:w-auto">
+                            <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
+                                <PlusCircle /> Add
+                            </Button>
+                            <Button onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
+                                <Trash2 /> Remove
+                            </Button>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </CardContent>
+      </Card>
+      
+      <Card>
         <CardHeader>
-          <div className="flex flex-col sm:flex-row items-center gap-2">
-              <div className="relative w-full sm:max-w-sm">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  <Input
-                      placeholder="Search projects..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10"
-                      disabled={!filtersSet}
-                  />
-              </div>
-               {(role === 'Admin' || role === 'Faculty') && (
-                  <div className="flex gap-2 w-full sm:w-auto sm:ml-auto">
-                      <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
-                          <PlusCircle /> Add
-                      </Button>
-                      <Button onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
-                          <Trash2 /> Remove
-                      </Button>
-                  </div>
-              )}
-          </div>
+            <CardTitle>Scheduled Projects</CardTitle>
         </CardHeader>
         <CardContent>
           {!filtersSet ? (
               <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
                 <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
                 <p className="mt-4 text-lg text-muted-foreground">
-                  Please select all filters to view or add projects.
+                  Please select an academic year, session, and semester to view or add projects.
                 </p>
               </div>
           ) : displayedProjects.length > 0 ? (
@@ -257,3 +277,5 @@ export default function ProjectsPage() {
     </div>
   );
 }
+
+    
