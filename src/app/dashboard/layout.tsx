@@ -135,7 +135,7 @@ export default function DashboardLayout({
   
   const navItems = role === 'Student' ? studentNavItems.map(item => {
       if (item.href.includes('[studentId]')) {
-          const studentRecord = user ? getStudentById(mockStudents.find(s => s.userId === user.id)?.id || '') : null;
+          const studentRecord = user ? mockStudents.find(s => s.userId === user.id) : null;
           return { ...item, href: studentRecord ? `/dashboard/students/${studentRecord.id}` : '#' };
       }
       return item;
