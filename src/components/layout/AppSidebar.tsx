@@ -23,7 +23,7 @@ interface AppSidebarProps {
 
 export default function AppSidebar({ navItems }: AppSidebarProps) {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { logout } = useAuth(); // This is now the "keep data" logout
 
   return (
     <aside className="sticky top-0 h-screen w-64 flex-col border-r bg-sidebar text-sidebar-foreground shadow-sm hidden md:flex">

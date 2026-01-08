@@ -8,7 +8,7 @@ import { addMockUser, getUserByEmail, addMockStudent, mockStudents } from '@/dat
 import { useToast } from '@/hooks/use-toast';
 
 // Extend the signup data type to include optional registerNumber
-type SignupData = Omit<User, 'id' | 'academicYear' | 'session' | 'semester'> & { 
+type SignupData = Omit<User, 'id'> & { 
   password: string;
   registerNumber?: string;
 };
@@ -18,7 +18,8 @@ interface AuthContextType {
   role: UserRole | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => void; // This will now be the "keep data" logout
+  logoutAndClearData: () => void; // This is the "clear all" function
   signup: (userData: SignupData) => Promise<void>;
 }
 
@@ -79,10 +80,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             id: `s${Date.now()}`,
             ...studentRecord,
             institution: newUser.institution || '',
-            // Academic details are now set post-login
-            academicYear: '',
-            session: '',
-            semester: ''
+            academicYear: newUser.academicYear || '',
+            session: newUser.session || '',
+            semester: newUser.semester || ''
         };
         mockStudents.push(studentToAdd);
     }
@@ -110,6 +110,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [router]);
 
   const logout = useCallback(() => {
+    // This function just logs the user out but keeps data.
+    localStorage.removeItem('mock-user-profile');
+    setUser(null);
+    router.push('/login');
+  }, [router]);
+
+
+  const logoutAndClearData = useCallback(() => {
     // Clear all application data from localStorage
     localStorage.removeItem('mock-user-profile');
     localStorage.removeItem('mock-users-storage');
@@ -118,9 +126,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('mock-activity-statuses-storage');
     localStorage.removeItem('mock-student-evaluations-storage');
 
-    // Clear history for all users if needed (this part is more complex without user ID)
-    // A simple approach is to clear any known history keys if they follow a pattern
-    // For now, let's stick to the main data stores.
+    // Clear history for all users
+    Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('recent-activity-history')) {
+            localStorage.removeItem(key);
+        }
+    });
 
     setUser(null);
     // Force a reload to ensure all states are cleared
@@ -133,8 +144,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     isLoading,
     login,
     logout,
+    logoutAndClearData,
     signup
-  }), [user, isLoading, login, logout, signup]);
+  }), [user, isLoading, login, logout, logoutAndClearData, signup]);
 
 
   return (
@@ -151,5 +163,3 @@ export const useAuth = () => {
   }
   return context;
 };
-
-    

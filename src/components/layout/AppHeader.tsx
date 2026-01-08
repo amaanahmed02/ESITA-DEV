@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { UserCircle, Menu, LogOut, Moon, Sun, User } from 'lucide-react';
+import { UserCircle, Menu, LogOut, Moon, Sun, User, Trash2, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
@@ -35,8 +35,8 @@ interface AppHeaderProps {
 }
 
 export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProps) {
-  const { user, logout, role } = useAuth();
-  const [showLogoutAlert, setShowLogoutAlert] = useState(false);
+  const { user, logout, logoutAndClearData } = useAuth();
+  const [showClearDataAlert, setShowClearDataAlert] = useState(false);
   const isMobile = useIsMobile();
 
 
@@ -81,9 +81,13 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setShowLogoutAlert(true)}>
+                <DropdownMenuItem onClick={logout}>
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setShowClearDataAlert(true)} className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  <span>Clear All Data</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -91,20 +95,20 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
         </div>
       </header>
       
-      <AlertDialog open={showLogoutAlert} onOpenChange={setShowLogoutAlert}>
+      <AlertDialog open={showClearDataAlert} onOpenChange={setShowClearDataAlert}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+            <AlertDialogTitle className="flex items-center"><AlertTriangle className="mr-2 h-6 w-6 text-destructive"/>Confirm Data Deletion</AlertDialogTitle>
             <AlertDialogDescription>
-                This will clear all mock data for all users (projects, students, evaluations, etc.) and reset the application to its initial state.
+                Are you sure you want to clear all data? This will permanently delete all mock users, projects, students, and evaluations for everyone and reset the application to its initial state. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={logout} className={cn(
+            <AlertDialogAction onClick={logoutAndClearData} className={cn(
                 "bg-destructive text-destructive-foreground hover:bg-destructive/90"
             )}>
-              Log Out & Clear Data
+              Clear All Data & Log Out
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

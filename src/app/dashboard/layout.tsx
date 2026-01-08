@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
 import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
-import { Loader2, ArrowLeft, LogOut, CircleUser } from 'lucide-react';
+import { Loader2, ArrowLeft, LogOut, CircleUser, Trash2 } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import {
   Sheet,
@@ -280,5 +280,3 @@ export default function DashboardLayout({
     </FilterProvider>
   );
 }
-
-    
