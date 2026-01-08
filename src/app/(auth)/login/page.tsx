@@ -59,7 +59,7 @@ export default function LoginPage() {
                 <Image src="/images/Main_Logo.svg" alt="ESITA Logo" width={40} height={40} />
                 <CardTitle className="text-3xl font-headline text-primary">ESITA</CardTitle>
             </div>
-          <CardDescription>Faculty Access</CardDescription>
+          
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -68,7 +68,7 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="faculty@example.com"
+                placeholder="abc@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
