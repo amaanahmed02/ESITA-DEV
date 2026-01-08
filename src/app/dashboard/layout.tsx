@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
 import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
-import { Loader2, ArrowLeft, LogOut, CircleUser } from 'lucide-react';
+import { Loader2, ArrowLeft, LogOut, CircleUser, BarChart } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import {
   Sheet,
@@ -62,6 +62,7 @@ const facultyNavItems = [
 const studentNavItems = [
   { title: 'Dashboard', href: '/dashboard', icon: CircleUser, keywords: ['dashboard'] },
   { title: 'Projects', href: '/dashboard/projects', icon: Folder, keywords: ['project'] },
+  { title: 'My Progress', href: '/dashboard/my-progress', icon: BarChart, keywords: ['progress', 'report'] },
 ];
 
 const getPageTitle = (pathname: string, role: string | null, userId?: string): string | null => {
@@ -175,7 +176,10 @@ export default function DashboardLayout({
   }
 
   const mainNavLinks = navItems.map((item) => item.href);
-  const isStudentOnOwnReport = role === 'Student' && pathname.includes('/dashboard/students/');
+  
+  // This logic correctly identifies the student's own report page without complex lookups
+  const isStudentOnOwnReport = role === 'Student' && (pathname.startsWith('/dashboard/students/') || pathname === '/dashboard/my-progress');
+  
   const showBackButton = !mainNavLinks.includes(pathname) && !isStudentOnOwnReport;
   const isDashboard = pathname === '/dashboard';
   const pageTitle = getPageTitle(pathname, role, user.id);

@@ -4,7 +4,7 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStudentById, getStudentEvaluation, mockProjects } from '@/data/mock';
+import { getStudentById, getStudentEvaluation, mockProjects, mockStudents } from '@/data/mock';
 import type { Student } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -48,15 +48,16 @@ export default function StudentProfilePage() {
   useEffect(() => {
     // An admin or faculty can view any student profile.
     // A student can only view their own profile.
-    if (role === 'Student' && user?.id !== student?.userId) {
+    const studentUser = mockStudents.find(s => s.id === studentId);
+    if (role === 'Student' && user?.id !== studentUser?.userId) {
       toast({
         title: "Access Denied",
         description: "You can only view your own performance report.",
         variant: "destructive"
       });
-      router.replace('/dashboard');
+      router.replace('/dashboard/my-progress');
     }
-  }, [role, user, student, router, toast]);
+  }, [role, user, studentId, router, toast]);
 
   const evaluatedActivitiesData = useMemo(() => {
     if (!studentId) return [];
@@ -292,4 +293,3 @@ export default function StudentProfilePage() {
     </div>
   );
 }
-
