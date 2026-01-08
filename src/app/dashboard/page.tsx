@@ -86,7 +86,7 @@ export default function DashboardPage() {
                     <div className="flex-1 space-y-2">
                         <h2 className="text-2xl font-bold text-accent-foreground">Welcome to Your Student Dashboard</h2>
                         <p className="text-accent-foreground/80 text-base">
-                            Here you can view your assigned projects, track your progress, and access detailed feedback on your evaluations. Use the links below to get started.
+                            Here you can view your assigned projects, track your progress, and access detailed feedback on your evaluations. Use the "Projects" link to get started.
                         </p>
                     </div>
                     <div className="flex-shrink-0">
@@ -101,29 +101,16 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center"><Folder className="mr-3" /> Assigned Projects</CardTitle>
-                        <CardDescription>View all the projects and activities assigned to you for the current semester.</CardDescription>
+                        <CardDescription>View all the projects and activities assigned to you for the current semester and access your evaluation feedback.</CardDescription>
                     </CardHeader>
                     <CardFooter>
                          <Button asChild>
                             <Link href="/dashboard/projects">
                                <ExternalLink className="mr-2 h-4 w-4" /> Go to Projects
-                            </Link>
-                        </Button>
-                    </CardFooter>
-                </Card>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center"><BadgeCheck className="mr-3" /> My Evaluations</CardTitle>
-                        <CardDescription>Access your detailed performance reports and feedback for all completed activities.</CardDescription>
-                    </CardHeader>
-                    <CardFooter>
-                        <Button asChild disabled={myReportsLink === '#'}>
-                            <Link href={myReportsLink}>
-                               <ExternalLink className="mr-2 h-4 w-4" /> View My Reports
                             </Link>
                         </Button>
                     </CardFooter>

@@ -62,8 +62,6 @@ const facultyNavItems = [
 const studentNavItems = [
   { title: 'Dashboard', href: '/dashboard', icon: CircleUser, keywords: ['dashboard'] },
   { title: 'Projects', href: '/dashboard/projects', icon: Folder, keywords: ['project'] },
-  // Use a placeholder that we can replace dynamically.
-  { title: 'My Reports', href: '/dashboard/students/[userId]', icon: BadgeCheck, keywords: ['report', 'evaluation', 'feedback'] },
 ];
 
 const getPageTitle = (pathname: string, role: string | null, userId?: string): string | null => {
@@ -143,16 +141,7 @@ export default function DashboardLayout({
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const isMobile = useIsMobile();
   
-  const navItems = role === 'Student' && user ? studentNavItems.map(item => {
-      // Find student record once
-      if (item.href.includes('[userId]')) {
-          const studentRecord = mockStudents.find(s => s.userId === user.id);
-          // If a student record exists, create the correct link.
-          return { ...item, href: studentRecord ? `/dashboard/students/${studentRecord.id}` : '#' };
-      }
-      return item;
-  }) : facultyNavItems;
-  
+  const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
 
   React.useEffect(() => {
     if (!isLoading && !user) {
