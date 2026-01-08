@@ -72,12 +72,9 @@ const getPageTitle = (pathname: string, role: string | null, userId?: string): s
   if (pathname === '/dashboard/my-progress') return 'My Progress';
   
   // Handle student's own reports page title
-  if (role === 'Student' && parts[1] === 'students' && parts.length === 3) {
-      const studentIdOrUserId = parts[2];
-      const student = mockStudents.find(s => s.id === studentIdOrUserId || s.userId === studentIdOrUserId);
-      if (student && student.userId === userId) {
-          return "My Reports";
-      }
+  const student = mockStudents.find(s => s.userId === userId);
+  if (role === 'Student' && parts[1] === 'students' && student && parts[2] === student.id) {
+    return "My Reports";
   }
 
   const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
@@ -170,14 +167,14 @@ export default function DashboardLayout({
         return;
     }
       
-    const title = getPageTitle(pathname, role);
+    const title = getPageTitle(pathname, role, user.id);
     const navItem = navItems.find((item) => pathname.startsWith(item.href) && item.href !== '/dashboard') || navItems.find(item => item.title === 'Projects');
     
     if (title && navItem) {
         addHistoryItem({
             href: pathname,
             title: title,
-            type: navItem.title as any, 
+            type: navItem.keywords.includes('report') ? 'My Reports' : navItem.title as any,
         }, user.id);
     }
   }, [pathname, user, role, navItems]);
@@ -190,14 +187,22 @@ export default function DashboardLayout({
     );
   }
 
-  const mainNavLinks = navItems.map((item) => item.href);
+  const mainNavLinks = navItems.map((item) => getStudentNavItemHref(item.href));
   
-  // This logic correctly identifies the student's own report page without complex lookups
-  const isStudentOnOwnReport = role === 'Student' && pathname.startsWith('/dashboard/students/');
+  const isStudentOnOwnReport = role === 'Student' && studentRecord && pathname === `/dashboard/students/${studentRecord.id}`;
   
   const showBackButton = !mainNavLinks.includes(pathname) && !isStudentOnOwnReport;
+
   const isDashboard = pathname === '/dashboard';
   const pageTitle = getPageTitle(pathname, role, user.id);
+  
+  const welcomeMessage = React.useMemo(() => {
+    if (!user) return '';
+    if (role === 'Student' && studentRecord) {
+      return `Welcome back, ${user.name} (${studentRecord.rollNo})!`;
+    }
+    return `Welcome back, ${user.name}!`;
+  }, [user, role, studentRecord]);
 
   return (
     <FilterProvider>
@@ -227,8 +232,8 @@ export default function DashboardLayout({
             <ScrollArea className="flex-1 px-4 py-2">
               <nav className="flex flex-col items-start space-y-2">
                 {navItems.map((item) => {
-                   const href = role === 'Student' ? getStudentNavItemHref(item.href) : item.href;
-                   if (href === '/dashboard/my-progress' && !studentRecord) return null; // Don't render if student id not found
+                   const href = getStudentNavItemHref(item.href);
+                   if (item.href === '/dashboard/my-progress' && !studentRecord) return null;
                    
                   const isActive =
                     (item.href !== '/dashboard' && pathname.startsWith(item.href.split('/[')[0])) ||
@@ -296,7 +301,7 @@ export default function DashboardLayout({
                           </Button>
                           )}
                           {isDashboard ? (
-                            <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>
+                            <h1 className="text-3xl font-bold">{welcomeMessage}</h1>
                           ) : (
                               pageTitle && <h1 className="text-xl md:text-2xl font-bold">{pageTitle}</h1>
                           )}
