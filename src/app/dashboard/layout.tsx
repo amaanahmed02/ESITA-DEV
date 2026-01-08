@@ -198,11 +198,14 @@ export default function DashboardLayout({
   
   const welcomeMessage = React.useMemo(() => {
     if (!user) return '';
-    if (role === 'Student' && studentRecord) {
-      return `Welcome back, ${user.name} (${studentRecord.rollNo})!`;
+    if (isDashboard) {
+      if (role === 'Student' && studentRecord) {
+        return `Welcome back, ${user.name} (${studentRecord.rollNo})!`;
+      }
+      return `Welcome back, ${user.name}!`;
     }
-    return `Welcome back, ${user.name}!`;
-  }, [user, role, studentRecord]);
+    return '';
+  }, [user, role, studentRecord, isDashboard]);
 
   return (
     <FilterProvider>
