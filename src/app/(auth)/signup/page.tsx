@@ -586,16 +586,16 @@ export default function SignupPage() {
                         </PopoverTrigger>
                         <PopoverContent className="w-full p-0" style={{ minWidth: 'var(--radix-popover-trigger-width)' }}>
                         <Command>
-                            <CommandInput placeholder="Search institution..." />
+                            <CommandInput placeholder="Search institution by name or code..." />
                             <CommandEmpty>No institution found.</CommandEmpty>
                             <CommandList>
                                 <CommandGroup>
                                 {institutions.map((inst) => (
                                     <CommandItem
                                     key={inst.code}
-                                    value={inst.name}
-                                    onSelect={(currentValue) => {
-                                        setInstitution(currentValue === institution.toLowerCase() ? "" : inst.name)
+                                    value={`${inst.code} ${inst.name}`}
+                                    onSelect={() => {
+                                        setInstitution(inst.name === institution ? "" : inst.name)
                                         setPopoverOpen(false)
                                     }}
                                     >
@@ -638,4 +638,5 @@ export default function SignupPage() {
 }
 
 
+    
     
