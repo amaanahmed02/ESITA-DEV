@@ -63,7 +63,6 @@ export default function MyProgressPage() {
 
     let activities = mockProjects.flatMap(project => project.allActivities);
     
-    // If an activity ID is specified in the query, only show that one
     if (activityIdFromQuery) {
         activities = activities.filter(act => act.id === activityIdFromQuery);
     }
@@ -128,18 +127,15 @@ export default function MyProgressPage() {
 
     const doc = new jsPDF();
     
-    // Title
     doc.setFontSize(20);
     doc.text("My Performance Report", 14, 22);
     
-    // Student Info
     doc.setFontSize(12);
     doc.text(`Student: ${student.name}`, 14, 32);
     doc.text(`Roll No: ${student.rollNo}`, 14, 38);
 
     let yPos = 50;
 
-    // Add chart if it exists
     if (chartRef.current) {
         try {
             const canvas = await html2canvas(chartRef.current, {
@@ -199,7 +195,7 @@ export default function MyProgressPage() {
             body: tableRows,
             startY: yPos,
             theme: 'grid',
-            headStyles: { fillColor: [22, 163, 74] }
+            headStyles: { fillColor: [41, 128, 185] }
         });
         
         yPos = (doc as any).lastAutoTable.finalY + 15;

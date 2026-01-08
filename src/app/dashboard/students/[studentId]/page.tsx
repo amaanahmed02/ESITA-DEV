@@ -44,10 +44,7 @@ export default function StudentProfilePage() {
   const student: Student | undefined = useMemo(() => getStudentById(studentId), [studentId]);
   const activityIdFromQuery = searchParams.get('activityId');
 
-
   useEffect(() => {
-    // An admin or faculty can view any student profile.
-    // A student can only view their own profile.
     const studentUser = mockStudents.find(s => s.id === studentId);
     if (role === 'Student' && user?.id !== studentUser?.userId) {
       toast({
@@ -64,7 +61,6 @@ export default function StudentProfilePage() {
 
     let activities = mockProjects.flatMap(project => project.allActivities);
     
-    // If an activity ID is specified in the query, only show that one
     if (activityIdFromQuery) {
         activities = activities.filter(act => act.id === activityIdFromQuery);
     }
@@ -129,18 +125,15 @@ export default function StudentProfilePage() {
 
     const doc = new jsPDF();
     
-    // Title
     doc.setFontSize(20);
     doc.text("Student Performance Report", 14, 22);
     
-    // Student Info
     doc.setFontSize(12);
     doc.text(`Student: ${student.name}`, 14, 32);
     doc.text(`Roll No: ${student.rollNo}`, 14, 38);
 
     let yPos = 50;
 
-    // Add chart if it exists
     if (chartRef.current) {
         try {
             const canvas = await html2canvas(chartRef.current, {
@@ -200,7 +193,7 @@ export default function StudentProfilePage() {
             body: tableRows,
             startY: yPos,
             theme: 'grid',
-            headStyles: { fillColor: [22, 163, 74] }
+            headStyles: { fillColor: [41, 128, 185] }
         });
         
         yPos = (doc as any).lastAutoTable.finalY + 15;
