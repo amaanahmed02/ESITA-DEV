@@ -20,6 +20,8 @@ import Link from 'next/link';
 import Image from "next/image";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import type { UserRole } from '@/types';
 
 
 const institutions = [
@@ -260,7 +262,10 @@ const institutions = [
     { code: "OR05", name: "SGI School of Architecture" },
     { code: "OR06", name: "Dept. of Architecture, NIT Rourkela" },
     { code: "OR07", name: "Faculty of Architecture, Sri Sri University" },
-    { code: "OR09", name: "Dept. of Architecture, VSSUT Sambalpur" },
+    { code_listing:
+      "OR09",
+      name: "Dept. of Architecture, VSSUT Sambalpur"
+    },
     { code: "PJ01", name: "Faculty of Physical Planning & Architecture, GNDU" },
     { code: "PJ02", name: "Giani Zail Singh School of Architecture & Planning" },
     { code: "PJ03", name: "Indo Global College of Architecture" },
@@ -404,6 +409,7 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [institution, setInstitution] = useState('');
   const [department, setDepartment] = useState('');
+  const [role, setRole] = useState<UserRole>('Faculty');
   
   const [isLoading, setIsLoading] = useState(false);
   const { signup } = useAuth();
@@ -413,6 +419,15 @@ export default function SignupPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    if (role === 'Student' && !/\d/.test(email)) {
+        toast({
+            title: 'Invalid Student Email',
+            description: "Student email IDs must contain numbers (e.g., your roll number).",
+            variant: 'destructive',
+        });
+        return;
+    }
 
     if (!name || !email || !password || !confirmPassword || !institution || !department) {
       toast({
@@ -440,6 +455,7 @@ export default function SignupPage() {
           institution, 
           department,
           password,
+          role,
       });
     } catch (error) {
       toast({
@@ -473,7 +489,21 @@ export default function SignupPage() {
             </div>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="md:col-span-2">
+                <Label className="mb-3 block">I am a...</Label>
+                <RadioGroup defaultValue="Faculty" onValueChange={(value) => setRole(value as UserRole)} className="flex gap-4">
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Faculty" id="role-faculty" />
+                        <Label htmlFor="role-faculty">Instructor / Faculty</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="Student" id="role-student" />
+                        <Label htmlFor="role-student">Learner / Student</Label>
+                    </div>
+                </RadioGroup>
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input
@@ -559,7 +589,7 @@ export default function SignupPage() {
                 </PopoverTrigger>
                 <PopoverContent className="w-full p-0" style={{ minWidth: 'var(--radix-popover-trigger-width)' }}>
                   <Command>
-                    <CommandInput placeholder="Search institution..." />
+                    <CommandInput placeholder="Search institution by name or code..." />
                     <CommandEmpty>No institution found.</CommandEmpty>
                     <CommandList>
                         <CommandGroup>
@@ -623,9 +653,3 @@ export default function SignupPage() {
       </Card>
   );
 }
-
-
-    
-
-
-    

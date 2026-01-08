@@ -4,7 +4,7 @@
 import type { User, UserRole } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { addMockUser, getUserByEmail } from '@/data/mock';
+import { addMockUser, getUserByEmail, addMockStudent, mockStudents } from '@/data/mock';
 import { useToast } from '@/hooks/use-toast';
 
 interface AuthContextType {
@@ -13,7 +13,7 @@ interface AuthContextType {
   isLoading: boolean; // This is for the initial load check, not for login/signup actions
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
-  signup: (userData: Omit<User, 'id' | 'role'> & {password: string}) => Promise<void>;
+  signup: (userData: Omit<User, 'id'> & {password: string}) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -40,9 +40,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
   
-  const signup = useCallback(async (userData: Omit<User, 'id' | 'role'> & {password: string}) => {
-    const { password, ...newUserProfile } = userData;
+  const signup = useCallback(async (userData: Omit<User, 'id'> & {password: string}) => {
+    const { password, role, ...newUserProfile } = userData;
 
+    if (!role) {
+      throw new Error("Role is not specified.");
+    }
+    
     // This is a mock API call, so we'll just check our mock data
     if (getUserByEmail(newUserProfile.email || '')) {
       throw new Error("A user with this email already exists.");
@@ -50,11 +54,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const newUser: User = {
         id: `user-${Date.now()}`,
-        role: 'Faculty',
+        role: role,
         ...newUserProfile
     };
     
     addMockUser(newUser, password);
+
+    // If the user is a student, also create a student record
+    if (role === 'Student') {
+        const studentRecord = {
+            name: newUser.name || '',
+            email: newUser.email || '',
+            rollNo: newUser.email || '', // Using email as a proxy for rollNo for now
+            userId: newUser.id,
+        };
+        // This assumes a function `addMockStudent` exists and can handle this.
+        // It won't have academic year/session info yet, this might need adjustment.
+        const studentToAdd = {
+            id: `s${Date.now()}`,
+            ...studentRecord,
+            institution: newUser.institution || '',
+            academicYear: '', // Or get from a form
+            session: '',
+            semester: ''
+        };
+        mockStudents.push(studentToAdd);
+    }
+
 
     toast({
         title: "Account Created",
