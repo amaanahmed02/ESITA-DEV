@@ -41,7 +41,7 @@ export default function StudentProfilePage() {
   const chartRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = React.useState(false);
 
-  const student: Student | undefined = getStudentById(studentId);
+  const student: Student | undefined = useMemo(() => getStudentById(studentId), [studentId]);
   const activityIdFromQuery = searchParams.get('activityId');
 
 
@@ -292,3 +292,4 @@ export default function StudentProfilePage() {
     </div>
   );
 }
+
