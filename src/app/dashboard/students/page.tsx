@@ -37,7 +37,7 @@ const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStude
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !rollNo) {
-      toast({ title: "Error", description: "Name and Roll No. are required.", variant: "destructive" });
+      toast({ title: "Error", description: "Name and Register No. are required.", variant: "destructive" });
       return;
     }
     onAddStudent({ name, rollNo });
@@ -56,7 +56,7 @@ const AddStudentForm = React.memo(({ onAddStudent, open, setOpen }: { onAddStude
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div>
-            <Label htmlFor="rollNo">Roll Number</Label>
+            <Label htmlFor="rollNo">Register Number</Label>
             <Input id="rollNo" value={rollNo} onChange={(e) => setRollNo(e.target.value)} placeholder="e.g., CS101" />
           </div>
           <div>
@@ -90,7 +90,7 @@ const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !rollNo) {
-      toast({ title: "Error", description: "Name and Roll No. are required.", variant: "destructive" });
+      toast({ title: "Error", description: "Name and Register No. are required.", variant: "destructive" });
       return;
     }
     onEditStudent(student.id, { name, rollNo });
@@ -107,7 +107,7 @@ const EditStudentForm = React.memo(({ student, onEditStudent, open, setOpen }: {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div>
-            <Label htmlFor="editRollNo">Roll Number</Label>
+            <Label htmlFor="editRollNo">Register Number</Label>
             <Input id="editRollNo" value={rollNo} onChange={(e) => setRollNo(e.target.value)} />
           </div>
           <div>
@@ -222,12 +222,12 @@ export default function StudentListPage() {
         const headers = Object.keys(data[0]);
 
         const nameHeader = headers.find(h => h.toLowerCase().trim() === 'name');
-        const rollNoHeader = headers.find(h => h.toLowerCase().trim().replace(/\s+/g, '') === 'rollno');
+        const rollNoHeader = headers.find(h => h.toLowerCase().trim().replace(/\s+/g, '') === 'registerno' || h.toLowerCase().trim().replace(/\s+/g, '') === 'rollno');
 
         if (!nameHeader || !rollNoHeader) {
           const missing = [];
           if (!nameHeader) missing.push("'name'");
-          if (!rollNoHeader) missing.push("'rollNo' or 'Roll No'");
+          if (!rollNoHeader) missing.push("'registerNo' or 'rollNo'");
           toast({
             title: "Invalid File Format",
             description: `Missing required columns: ${missing.join(' and ')}. Please check your file headers.`,
@@ -323,7 +323,7 @@ export default function StudentListPage() {
                 <div className="relative w-full sm:max-w-lg">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input
-                        placeholder="Search by Roll No. or Name..."
+                        placeholder="Search by Register No. or Name..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="pl-10 bg-card"
@@ -364,7 +364,7 @@ export default function StudentListPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[80px] text-center">Sl. No.</TableHead>
-                    <TableHead>Roll No.</TableHead>
+                    <TableHead>Register No.</TableHead>
                     <TableHead>Student Name</TableHead>
                     {role === 'Admin' && <TableHead>Institution</TableHead>}
                     <TableHead className="text-right">Actions</TableHead>
@@ -424,7 +424,7 @@ export default function StudentListPage() {
             <DialogHeader>
               <DialogTitle>Confirm Removal</DialogTitle>
               <DialogDescription>
-                Are you sure you want to remove {studentToRemove.name} (Roll No: {studentToRemove.rollNo})? This action cannot be undone.
+                Are you sure you want to remove {studentToRemove.name} (Register No: {studentToRemove.rollNo})? This action cannot be undone.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

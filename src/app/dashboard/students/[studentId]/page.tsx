@@ -130,7 +130,7 @@ export default function StudentProfilePage() {
     
     doc.setFontSize(12);
     doc.text(`Student: ${student.name}`, 14, 32);
-    doc.text(`Roll No: ${student.rollNo}`, 14, 38);
+    doc.text(`Register No: ${student.rollNo}`, 14, 38);
 
     let yPos = 50;
 
@@ -238,7 +238,7 @@ export default function StudentProfilePage() {
           </Avatar>
           <div>
             <CardTitle className="text-3xl font-headline text-center sm:text-left">{student.name}</CardTitle>
-            <CardDescription className="text-lg text-center sm:text-left">Roll No: {student.rollNo}</CardDescription>
+            <CardDescription className="text-lg text-center sm:text-left">Register No: {student.rollNo}</CardDescription>
           </div>
         </CardHeader>
       </Card>

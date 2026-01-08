@@ -164,7 +164,7 @@ export default function StudentEvaluationPage() {
     doc.setTextColor(100);
 
     doc.text(`Student: ${student.name}`, 14, 32);
-    doc.text(`Roll No: ${student.rollNo}`, 14, 38);
+    doc.text(`Register No: ${student.rollNo}`, 14, 38);
     doc.text(`Activity: ${activity.name}`, 14, 44);
     doc.setFontSize(14);
     doc.setFont('helvetica', 'bold');
@@ -231,7 +231,7 @@ export default function StudentEvaluationPage() {
                     <UserCircle className="h-6 w-6 text-muted-foreground mt-1"/>
                     <div>
                         <p className="font-semibold">{student.name}</p>
-                        <p className="text-sm text-muted-foreground">Roll No: {student.rollNo}</p>
+                        <p className="text-sm text-muted-foreground">Register No: {student.rollNo}</p>
                     </div>
                 </div>
                 <div className="flex items-start gap-2 text-primary font-bold">
