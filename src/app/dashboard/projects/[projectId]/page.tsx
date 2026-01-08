@@ -431,29 +431,36 @@ export default function ProjectDetailPage() {
               {studentActivityStatuses.map((activity, index) => (
                 <Card key={activity.id} className="hover:shadow-md transition-shadow">
                   <CardHeader>
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="text-xl">
-                          {`${index + 1}. `}
-                          {activity.name}
-                        </CardTitle>
-                        <CardDescription className="mt-1 text-sm whitespace-pre-wrap line-clamp-3">{activity.description}</CardDescription>
+                    <div className="flex justify-between items-start gap-4">
+                        <div className="flex-1">
+                          <CardTitle className="text-xl">
+                            {`${index + 1}. `}
+                            {activity.name}
+                          </CardTitle>
+                          <CardDescription className="mt-1 text-sm whitespace-pre-wrap line-clamp-3">{activity.description}</CardDescription>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          {(role === 'Admin' || role === 'Faculty') && (
+                            <div className="text-right">
+                                <p className="text-xs text-muted-foreground">Weightage</p>
+                                <p className="text-lg font-bold text-primary">{activity.weightage}%</p>
+                            </div>
+                          )}
+                           {role === 'Student' && (activity as Activity & {studentStatus: string}).studentStatus && (
+                            <Badge variant={(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? 'default' : 'secondary'} className="capitalize whitespace-nowrap">
+                            {(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
+                              {(activity as Activity & {studentStatus: string}).studentStatus}
+                            </Badge>
+                          )}
+                          {role === 'Student' && student && (
+                            <Button variant="outline" size="sm" asChild>
+                              <Link href={`/dashboard/students/${student.id}?activityId=${activity.id}`}>
+                                <BarChart className="mr-2 h-4 w-4" /> My Report
+                              </Link>
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-4">
-                        {(role === 'Admin' || role === 'Faculty') && (
-                          <div className="text-right">
-                              <p className="text-xs text-muted-foreground">Weightage</p>
-                              <p className="text-lg font-bold text-primary">{activity.weightage}%</p>
-                          </div>
-                        )}
-                        {role === 'Student' && (activity as Activity & {studentStatus: string}).studentStatus && (
-                          <Badge variant={(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? 'default' : 'secondary'} className="capitalize whitespace-nowrap">
-                          {(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
-                            {(activity as Activity & {studentStatus: string}).studentStatus}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
                   </CardHeader>
                   {(role === 'Admin' || role === 'Faculty') && (
                     <CardFooter className="flex flex-wrap justify-end gap-2 bg-muted/50 py-3 px-4 border-t">
@@ -475,15 +482,6 @@ export default function ProjectDetailPage() {
                       </Button>
                     </CardFooter>
                   )}
-                   {role === 'Student' && student && (
-                     <CardFooter className="flex justify-end">
-                        <Button variant="outline" size="sm" asChild>
-                          <Link href={`/dashboard/students/${student.id}?activityId=${activity.id}`}>
-                            <Eye /> View My Feedback
-                          </Link>
-                        </Button>
-                     </CardFooter>
-                   )}
                 </Card>
               ))}
             </div>
@@ -541,3 +539,5 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
+
+    
