@@ -109,10 +109,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [router]);
 
   const logout = useCallback(() => {
+    // Clear all application data from localStorage
     localStorage.removeItem('mock-user-profile');
+    localStorage.removeItem('mock-users-storage');
+    localStorage.removeItem('mock-students-storage');
+    localStorage.removeItem('mock-projects-storage');
+    localStorage.removeItem('mock-activity-statuses-storage');
+    localStorage.removeItem('mock-student-evaluations-storage');
+
+    // Clear history for all users if needed (this part is more complex without user ID)
+    // A simple approach is to clear any known history keys if they follow a pattern
+    // For now, let's stick to the main data stores.
+
     setUser(null);
-    router.push('/login');
-  }, [router]);
+    // Force a reload to ensure all states are cleared
+    window.location.href = '/login';
+  }, []);
 
   const authContextValue = useMemo(() => ({
     user,
