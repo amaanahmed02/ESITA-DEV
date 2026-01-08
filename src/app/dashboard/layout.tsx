@@ -1,13 +1,13 @@
 
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
 import AppSidebar from '@/components/layout/AppSidebar'; // For desktop
-import { Loader2, ArrowLeft, LogOut, CircleUser, Trash2 } from 'lucide-react';
+import { Loader2, ArrowLeft, LogOut, CircleUser } from 'lucide-react';
 import { Toaster } from '@/components/ui/toaster';
 import {
   Sheet,
@@ -62,13 +62,23 @@ const facultyNavItems = [
 const studentNavItems = [
   { title: 'Dashboard', href: '/dashboard', icon: CircleUser, keywords: ['dashboard'] },
   { title: 'Projects', href: '/dashboard/projects', icon: Folder, keywords: ['project'] },
-  { title: 'My Reports', href: '/dashboard/students/[studentId]', icon: BadgeCheck, keywords: ['report', 'evaluation', 'feedback'] },
+  // Use a placeholder that we can replace dynamically.
+  { title: 'My Reports', href: '/dashboard/students/[userId]', icon: BadgeCheck, keywords: ['report', 'evaluation', 'feedback'] },
 ];
 
 const getPageTitle = (pathname: string, role: string | null, userId?: string): string | null => {
   const parts = pathname.split('/').filter(Boolean); // e.g., ['dashboard', 'projects', 'p16...', 'activities', 'a16...', 'rubric']
 
   if (pathname === '/dashboard') return null;
+  
+  // Handle student's own reports page title
+  if (role === 'Student' && parts[1] === 'students' && parts.length === 3) {
+      const studentIdOrUserId = parts[2];
+      const student = mockStudents.find(s => s.id === studentIdOrUserId || s.userId === studentIdOrUserId);
+      if (student && student.userId === userId) {
+          return "My Reports";
+      }
+  }
 
   const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
 
@@ -133,22 +143,24 @@ export default function DashboardLayout({
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const isMobile = useIsMobile();
   
-  const navItems = role === 'Student' ? studentNavItems.map(item => {
-      if (item.href.includes('[studentId]')) {
-          const studentRecord = user ? mockStudents.find(s => s.userId === user.id) : null;
+  const navItems = role === 'Student' && user ? studentNavItems.map(item => {
+      // Find student record once
+      const studentRecord = mockStudents.find(s => s.userId === user.id);
+      if (item.href.includes('[userId]')) {
+          // If a student record exists, create the correct link.
           return { ...item, href: studentRecord ? `/dashboard/students/${studentRecord.id}` : '#' };
       }
       return item;
   }) : facultyNavItems;
   
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!isLoading && !user) {
       router.replace('/login');
     }
   }, [user, isLoading, router]);
   
-  useEffect(() => {
+  React.useEffect(() => {
     if (pathname === '/dashboard' || !user || role === 'Student') {
         return;
     }
@@ -174,7 +186,8 @@ export default function DashboardLayout({
   }
 
   const mainNavLinks = navItems.map((item) => item.href);
-  const showBackButton = !mainNavLinks.includes(pathname) && !pathname.startsWith('/dashboard/students/'); // Avoid back button on student's own report
+  const isStudentOnOwnReport = role === 'Student' && pathname.includes('/dashboard/students/');
+  const showBackButton = !mainNavLinks.includes(pathname) && !isStudentOnOwnReport;
   const isDashboard = pathname === '/dashboard';
   const pageTitle = getPageTitle(pathname, role, user.id);
 
@@ -209,7 +222,7 @@ export default function DashboardLayout({
                    if (item.href === '#') return null; // Don't render if student id not found
                   const isActive =
                     pathname === item.href ||
-                    (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                    (item.href !== '/dashboard' && pathname.startsWith(item.href.split('/[')[0]));
                   return (
                     <Button
                       key={item.title}
