@@ -25,6 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
 import { useFilters } from '@/contexts/FilterContext';
+import GlobalFilters from '@/components/layout/GlobalFilters';
 
 const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [title, setTitle] = useState('');
@@ -180,44 +181,42 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-8">
-      <Card className="shadow-lg bg-accent/50">
-        <CardContent className="p-4 md:p-6 flex flex-col md:flex-row items-center gap-4">
-            <div className="flex-shrink-0">
-                 <Image 
-                    src="/images/Projects.png"
-                    alt="Projects page visual"
-                    width={160}
-                    height={128}
-                    className="hidden md:block rounded-md"
-                 />
-            </div>
-            <div className="flex-1 space-y-2 w-full">
+       <Card className="shadow-lg bg-accent/50">
+        <CardHeader>
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className='flex-1'>
                 <h2 className="text-2xl font-bold text-accent-foreground">{pageTitle}</h2>
-                <p className="text-accent-foreground/80 text-sm">
+                <p className="text-accent-foreground/80 text-sm mt-1">
                    {pageDescription}
                 </p>
-                <div className="pt-2 flex flex-col sm:flex-row items-center gap-2">
-                    <div className="relative w-full sm:max-w-sm">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input
-                            placeholder="Search projects..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-10"
-                            disabled={!filtersSet}
-                        />
-                    </div>
-                     {(role === 'Admin' || role === 'Faculty') && (
-                        <div className="flex gap-2 w-full sm:w-auto">
-                            <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
-                                <PlusCircle /> Add
-                            </Button>
-                            <Button onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
-                                <Trash2 /> Remove
-                            </Button>
-                        </div>
-                    )}
+            </div>
+             <div className="flex-shrink-0">
+                <GlobalFilters />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-4 md:p-6 !pt-0">
+            <div className="flex flex-col sm:flex-row items-center gap-2 border-t border-accent-foreground/10 pt-4">
+                <div className="relative w-full sm:max-w-sm">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                        placeholder="Search projects..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10"
+                        disabled={!filtersSet}
+                    />
                 </div>
+                 {(role === 'Admin' || role === 'Faculty') && (
+                    <div className="flex gap-2 w-full sm:w-auto sm:ml-auto">
+                        <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
+                            <PlusCircle /> Add
+                        </Button>
+                        <Button onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
+                            <Trash2 /> Remove
+                        </Button>
+                    </div>
+                )}
             </div>
         </CardContent>
       </Card>

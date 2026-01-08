@@ -62,7 +62,7 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
 
           {/* Center: Filters */}
           <div className="hidden md:flex flex-1 justify-center">
-             <GlobalFilters />
+             
           </div>
 
 
@@ -102,7 +102,7 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
         </div>
          {/* Mobile filters below header */}
         <div className="md:hidden container px-4 pb-2 border-b">
-          <GlobalFilters />
+          
         </div>
       </header>
       
