@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -145,8 +145,8 @@ export default function DashboardLayout({
   
   const navItems = role === 'Student' && user ? studentNavItems.map(item => {
       // Find student record once
-      const studentRecord = mockStudents.find(s => s.userId === user.id);
       if (item.href.includes('[userId]')) {
+          const studentRecord = mockStudents.find(s => s.userId === user.id);
           // If a student record exists, create the correct link.
           return { ...item, href: studentRecord ? `/dashboard/students/${studentRecord.id}` : '#' };
       }
