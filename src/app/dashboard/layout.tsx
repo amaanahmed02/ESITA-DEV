@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { addHistoryItem } from '@/lib/history';
-import { getProjectById, getActivityById, getStudentById } from '@/data/mock';
+import { getProjectById, getActivityById, getStudentById, mockStudents } from '@/data/mock';
 import GlobalFilters from '@/components/layout/GlobalFilters';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { FilterProvider } from '@/contexts/FilterContext';
