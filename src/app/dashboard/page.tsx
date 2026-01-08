@@ -151,7 +151,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      <div>
+      <div className="mt-6">
           <h2 className="text-2xl font-bold mb-4">Your recent activities</h2>
           {recentActivities.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">

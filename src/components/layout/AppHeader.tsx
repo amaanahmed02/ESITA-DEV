@@ -27,7 +27,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import GlobalFilters from './GlobalFilters';
 
 
 interface AppHeaderProps {
@@ -39,7 +38,6 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
   const { user, logout, role } = useAuth();
   const [showLogoutAlert, setShowLogoutAlert] = useState(false);
   const isMobile = useIsMobile();
-  const isDashboard = typeof window !== 'undefined' && window.location.pathname === '/dashboard';
 
 
   return (
@@ -65,7 +63,6 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
 
           {/* Right side: Theme and User icon */}
           <div className="flex items-center gap-2 md:gap-4 ml-auto">
-            {!isDashboard && <GlobalFilters />}
             <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

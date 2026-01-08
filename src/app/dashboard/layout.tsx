@@ -242,10 +242,17 @@ export default function DashboardLayout({
             userName={user.name || ''}
             onMenuButtonClick={() => setIsMobileSheetOpen(true)}
           />
+          <header className="sticky top-16 z-20 w-full bg-background/95 backdrop-blur-sm">
+             {!isDashboard && (
+              <div className="container mx-auto max-w-7xl px-4 md:px-6 py-3 border-b">
+                  <GlobalFilters />
+              </div>
+            )}
+          </header>
           <main className="flex-1">
               <div className="container mx-auto max-w-7xl px-4 md:p-6 space-y-6">
                  
-                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mt-6">
                       <div className="flex items-center gap-2">
                           {showBackButton && (
                           <Button variant="outline" size="sm" onClick={() => router.back()}>
@@ -262,7 +269,7 @@ export default function DashboardLayout({
                       
                   </div>
 
-                  <div className="bg-background rounded-lg shadow-sm p-4 md:p-6">
+                  <div className={cn(!isDashboard && "bg-background rounded-lg shadow-sm p-4 md:p-6")}>
                       {children}
                   </div>
               </div>
