@@ -61,11 +61,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     addMockUser(newUser, password);
 
     // If the user is a student, also create a student record
-    if (role === 'Student') {
+    if (role === 'Student' && newUser.email) {
+        const rollNo = newUser.email.split('@')[0];
         const studentRecord = {
             name: newUser.name || '',
-            email: newUser.email || '',
-            rollNo: newUser.email || '', // Using email as a proxy for rollNo for now
+            email: newUser.email,
+            rollNo: rollNo,
             userId: newUser.id,
         };
         // This assumes a function `addMockStudent` exists and can handle this.

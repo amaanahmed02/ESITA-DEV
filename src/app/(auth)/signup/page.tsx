@@ -262,8 +262,7 @@ const institutions = [
     { code: "OR05", name: "SGI School of Architecture" },
     { code: "OR06", name: "Dept. of Architecture, NIT Rourkela" },
     { code: "OR07", name: "Faculty of Architecture, Sri Sri University" },
-    { code_listing:
-      "OR09",
+    { code: "OR09",
       name: "Dept. of Architecture, VSSUT Sambalpur"
     },
     { code: "PJ01", name: "Faculty of Physical Planning & Architecture, GNDU" },
@@ -420,10 +419,10 @@ export default function SignupPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (role === 'Student' && !/\d/.test(email)) {
+    if (role === 'Student' && !/^[a-zA-Z0-9_.-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/.test(email)) {
         toast({
             title: 'Invalid Student Email',
-            description: "Student email IDs must contain numbers (e.g., your roll number).",
+            description: "Student email IDs must be valid and often contain roll numbers.",
             variant: 'destructive',
         });
         return;
