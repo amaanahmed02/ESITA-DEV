@@ -20,7 +20,6 @@ import Link from 'next/link';
 import Image from "next/image";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { UserRole, SessionType } from '@/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -500,21 +499,21 @@ export default function SignupPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="md:col-span-2 pb-4">
-                <Label className="mb-3 block font-semibold">First, who are you?</Label>
-                <RadioGroup defaultValue="Faculty" onValueChange={(value) => setRole(value as UserRole)} className="flex gap-4">
-                    <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="Faculty" id="role-faculty" />
-                        <Label htmlFor="role-faculty">Instructor / Faculty</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="Student" id="role-student" />
-                        <Label htmlFor="role-student">Learner / Student</Label>
-                    </div>
-                </RadioGroup>
-            </div>
-
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="role-select">Select your role</Label>
+                    <Select value={role} onValueChange={(value) => setRole(value as UserRole)}>
+                        <SelectTrigger id="role-select">
+                            <SelectValue placeholder="Select a role..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="Faculty">Instructor</SelectItem>
+                            <SelectItem value="Student">Learner</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="name">Full Name</Label>
                   <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -525,7 +524,7 @@ export default function SignupPage() {
                 </div>
                 
                 {role === 'Student' && (
-                     <div className="space-y-2 md:col-span-2">
+                     <div className="space-y-2">
                         <Label htmlFor="registerNumber">Register Number / Roll Number</Label>
                         <Input
                             id="registerNumber"
@@ -692,3 +691,4 @@ export default function SignupPage() {
   );
 }
 
+    
