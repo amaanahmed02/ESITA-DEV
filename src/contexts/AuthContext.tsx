@@ -1,7 +1,7 @@
 
 "use client";
 
-import type { User, UserRole } from '@/types';
+import type { User, UserRole, SessionType } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { addMockUser, getUserByEmail, addMockStudent, mockStudents } from '@/data/mock';
@@ -11,6 +11,9 @@ import { useToast } from '@/hooks/use-toast';
 type SignupData = Omit<User, 'id'> & { 
   password: string;
   registerNumber?: string;
+  academicYear: string;
+  session: SessionType;
+  semester: string;
 };
 
 interface AuthContextType {
@@ -47,7 +50,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
   
   const signup = useCallback(async (userData: SignupData) => {
-    const { password, role, registerNumber, ...newUserProfile } = userData;
+    const { password, role, registerNumber, academicYear, session, semester, ...newUserProfile } = userData;
 
     if (!role) {
       throw new Error("Role is not specified.");
@@ -60,7 +63,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const newUser: User = {
         id: `user-${Date.now()}`,
         role: role,
-        ...newUserProfile
+        ...newUserProfile,
+        academicYear,
+        session,
+        semester,
     };
     
     addMockUser(newUser, password);
@@ -79,9 +85,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             id: `s${Date.now()}`,
             ...studentRecord,
             institution: newUser.institution || '',
-            academicYear: '',
-            session: '',
-            semester: ''
+            academicYear,
+            session,
+            semester
         };
         mockStudents.push(studentToAdd);
     }

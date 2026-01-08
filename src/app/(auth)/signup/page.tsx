@@ -21,7 +21,8 @@ import Image from "next/image";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import type { UserRole } from '@/types';
+import type { UserRole, SessionType } from '@/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 const institutions = [
@@ -411,22 +412,33 @@ export default function SignupPage() {
   const [department, setDepartment] = useState('');
   const [role, setRole] = useState<UserRole>('Faculty');
   
+  // New state for academic filters
+  const [academicYear, setAcademicYear] = useState('');
+  const [session, setSession] = useState<SessionType>('');
+  const [semester, setSemester] = useState('');
+
   const [isLoading, setIsLoading] = useState(false);
   const { signup } = useAuth();
   const { toast } = useToast();
   
   const [popoverOpen, setPopoverOpen] = useState(false);
 
+  const semesterOptions = React.useMemo(() => {
+    if (session === 'Odd') return ['1', '3', '5', '7', '9'];
+    if (session === 'Even') return ['2', '4', '6', '8', '10'];
+    return [];
+  }, [session]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    const allFieldsFilled = name && email && password && confirmPassword && institution && department;
+    const allFieldsFilled = name && email && password && confirmPassword && institution && department && academicYear && session && semester;
     const studentFieldsFilled = role === 'Student' ? !!registerNumber : true;
 
     if (!allFieldsFilled || !studentFieldsFilled) {
       toast({
         title: 'Signup Error',
-        description: 'Please fill out all required fields.',
+        description: 'Please fill out all required fields, including academic details.',
         variant: 'destructive',
       });
       return;
@@ -451,6 +463,9 @@ export default function SignupPage() {
           password,
           role,
           registerNumber,
+          academicYear,
+          session,
+          semester,
       });
     } catch (error) {
       toast({
@@ -471,7 +486,7 @@ export default function SignupPage() {
   return (
       <Card
         className={cn(
-          'w-full max-w-2xl shadow-xl transition-all duration-300 ease-in-out',
+          'w-full max-w-4xl shadow-xl transition-all duration-300 ease-in-out',
           isLoading ? 'scale-[1.02] opacity-80' : 'scale-100 opacity-100'
         )}
       >
@@ -479,14 +494,14 @@ export default function SignupPage() {
             <div className="flex justify-center items-center gap-2">
                  <Image src="/images/Main_Logo.svg" alt="ESITA Logo" width={40} height={40} />
                 <CardTitle className="text-3xl font-headline text-primary">
-                    Create Account
+                    Create Your ESITA Account
                 </CardTitle>
             </div>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-            <div className="md:col-span-2">
-                <Label className="mb-3 block">I am a...</Label>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="md:col-span-2 pb-4">
+                <Label className="mb-3 block font-semibold">First, who are you?</Label>
                 <RadioGroup defaultValue="Faculty" onValueChange={(value) => setRole(value as UserRole)} className="flex gap-4">
                     <div className="flex items-center space-x-2">
                         <RadioGroupItem value="Faculty" id="role-faculty" />
@@ -499,160 +514,175 @@ export default function SignupPage() {
                 </RadioGroup>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                </div>
+                 <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                </div>
+                
+                {role === 'Student' && (
+                     <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="registerNumber">Register Number / Roll Number</Label>
+                        <Input
+                            id="registerNumber"
+                            value={registerNumber}
+                            onChange={(e) => setRegisterNumber(e.target.value)}
+                            required={role === 'Student'}
+                        />
+                     </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      className="pr-10"
+                    />
+                     <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent"
+                        onClick={togglePasswordVisibility}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                        {showPassword ? <EyeOff /> : <Eye />}
+                    </Button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirm Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="confirmPassword"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
+                      className="pr-10"
+                    />
+                     <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent"
+                        onClick={toggleConfirmPasswordVisibility}
+                        aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    >
+                        {showConfirmPassword ? <EyeOff /> : <Eye />}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                    <Label htmlFor="institution">Institution</Label>
+                    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                        <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={popoverOpen}
+                            className="w-full justify-between"
+                        >
+                            <span className="truncate">
+                                {institution
+                                ? institutions.find((inst) => inst.name === institution)?.name
+                                : "Select an institution..."}
+                            </span>
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full p-0" style={{ minWidth: 'var(--radix-popover-trigger-width)' }}>
+                        <Command>
+                            <CommandInput placeholder="Search institution..." />
+                            <CommandEmpty>No institution found.</CommandEmpty>
+                            <CommandList>
+                                <CommandGroup>
+                                {institutions.map((inst) => (
+                                    <CommandItem
+                                    key={inst.code}
+                                    value={inst.name}
+                                    onSelect={(currentValue) => {
+                                        setInstitution(currentValue === institution.toLowerCase() ? "" : inst.name)
+                                        setPopoverOpen(false)
+                                    }}
+                                    >
+                                    <Check className={cn("mr-2 h-4 w-4", institution === inst.name ? "opacity-100" : "opacity-0")} />
+                                    <span>{inst.name}</span>
+                                    </CommandItem>
+                                ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="department">Department</Label>
+                  <Input id="department" value={department} onChange={(e) => setDepartment(e.target.value)} required />
+                </div>
             </div>
-             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+
+            <div className="pt-4">
+                <Label className="mb-3 block font-semibold">Finally, set your current studio session</Label>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="academic-year">Academic Year</Label>
+                        <Select value={academicYear} onValueChange={setAcademicYear}>
+                            <SelectTrigger id="academic-year"><SelectValue placeholder="Select..."/></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="2024-2025">2024-2025</SelectItem>
+                                <SelectItem value="2025-2026">2025-2026</SelectItem>
+                                <SelectItem value="2026-2027">2026-2027</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="session">Session</Label>
+                         <Select value={session} onValueChange={(value: SessionType) => { setSession(value); setSemester(''); }}>
+                            <SelectTrigger id="session"><SelectValue placeholder="Select..."/></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Odd">Odd</SelectItem>
+                                <SelectItem value="Even">Even</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="semester">Semester</Label>
+                         <Select value={semester} onValueChange={setSemester} disabled={!session}>
+                            <SelectTrigger id="semester"><SelectValue placeholder="Select..."/></SelectTrigger>
+                            <SelectContent>
+                                {semesterOptions.map(option => (
+                                    <SelectItem key={option} value={option}>{option}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
             </div>
             
-            {role === 'Student' && (
-                 <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="registerNumber">Register Number / Roll Number</Label>
-                    <Input
-                        id="registerNumber"
-                        value={registerNumber}
-                        onChange={(e) => setRegisterNumber(e.target.value)}
-                        required={role === 'Student'}
-                    />
-                 </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="pr-10"
-                />
-                 <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent"
-                    onClick={togglePasswordVisibility}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+            <div className="pt-4">
+                <Button
+                  type="submit"
+                  className="w-full !mt-6"
+                  disabled={isLoading}
                 >
-                    {showPassword ? <EyeOff /> : <Eye />}
+                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UserPlus className="mr-2 h-4 w-4" />}
+                  Sign Up
                 </Button>
-              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <div className="relative">
-                <Input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  className="pr-10"
-                />
-                 <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent"
-                    onClick={toggleConfirmPasswordVisibility}
-                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                >
-                    {showConfirmPassword ? <EyeOff /> : <Eye />}
-                </Button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="institution">Institution</Label>
-               <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    role="combobox"
-                    aria-expanded={popoverOpen}
-                    className="w-full justify-between"
-                  >
-                    <span className="truncate">
-                        {institution
-                          ? institutions.find((inst) => inst.name === institution)?.name
-                          : "Select an institution..."}
-                    </span>
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-full p-0" style={{ minWidth: 'var(--radix-popover-trigger-width)' }}>
-                  <Command>
-                    <CommandInput placeholder="Search institution by name or code..." />
-                    <CommandEmpty>No institution found.</CommandEmpty>
-                    <CommandList>
-                        <CommandGroup>
-                        {institutions.map((inst) => (
-                            <CommandItem
-                            key={inst.code}
-                            value={inst.name + " " + inst.code}
-                            onSelect={(currentValue) => {
-                                const selectedName = institutions.find(i => (i.name + " " + i.code).toLowerCase() === currentValue.toLowerCase())?.name || ""
-                                setInstitution(selectedName === institution ? "" : selectedName)
-                                setPopoverOpen(false)
-                            }}
-                            >
-                            <Check
-                                className={cn(
-                                "mr-2 h-4 w-4",
-                                institution === inst.name ? "opacity-100" : "opacity-0"
-                                )}
-                            />
-                            <div className="flex flex-col">
-                                <span>{inst.name}</span>
-                                <span className="text-xs text-muted-foreground">{inst.code}</span>
-                            </div>
-                            </CommandItem>
-                        ))}
-                        </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="department">Department</Label>
-              <Input
-                id="department"
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                required
-              />
-            </div>
-            <Button
-              type="submit"
-              className="w-full !mt-6 md:col-span-2"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <UserPlus className="mr-2 h-4 w-4" />
-              )}
-              Sign Up
-            </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col items-center justify-center text-sm">
+        <CardFooter className="flex flex-col items-center justify-center text-sm pt-6">
           <p>Already have an account?</p>
           <Button variant="link" asChild>
             <Link href="/login">Log in</Link>
@@ -661,3 +691,4 @@ export default function SignupPage() {
       </Card>
   );
 }
+

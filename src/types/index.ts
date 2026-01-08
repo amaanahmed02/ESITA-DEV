@@ -1,5 +1,4 @@
 
-
 export type UserRole = 'Admin' | 'Student' | 'Faculty';
 export type SessionType = 'Odd' | 'Even' | '';
 
@@ -10,6 +9,9 @@ export interface User {
   role: UserRole;
   institution?: string;
   department?: string;
+  academicYear?: string;
+  session?: SessionType;
+  semester?: string;
 }
 
 export interface Student {
@@ -615,12 +617,3 @@ export const predefinedActivityTemplates = [
         criteria: designRubric
     },
 ];
-    
-
-    
-
-
-
-    
-
-
