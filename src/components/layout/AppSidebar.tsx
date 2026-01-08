@@ -7,18 +7,21 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Folder, ClipboardList, BadgeCheck, LogOut, CircleUser } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import Image from 'next/image';
 
-const navItems = [
-  { title: 'Dashboard', href: '/dashboard', icon: CircleUser },
-  { title: 'Student List', href: '/dashboard/students', icon: ClipboardList },
-  { title: 'Projects', href: '/dashboard/projects', icon: Folder },
-  { title: 'Evaluation', href: '/dashboard/evaluation', icon: BadgeCheck },
-];
+interface NavItem {
+    title: string;
+    href: string;
+    icon: React.ElementType;
+}
 
-export default function AppSidebar() {
+interface AppSidebarProps {
+    navItems: NavItem[];
+}
+
+export default function AppSidebar({ navItems }: AppSidebarProps) {
   const pathname = usePathname();
   const { logout } = useAuth();
 

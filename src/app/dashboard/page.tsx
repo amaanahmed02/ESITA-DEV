@@ -2,12 +2,13 @@
 "use client";
 
 import React from 'react';
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
-import { Activity as ActivityIcon, Folder, Users, BadgeCheck, CircleUser } from 'lucide-react';
+import { Activity as ActivityIcon, Folder, Users, BadgeCheck, CircleUser, ExternalLink } from 'lucide-react';
 import { getHistoryItems, type HistoryItem } from '@/lib/history';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Button } from '@/components/ui/button';
 
 interface ActivityCardProps {
   title: string;
@@ -59,19 +60,75 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
 
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const [recentActivities, setRecentActivities] = React.useState<HistoryItem[]>([]);
 
   React.useEffect(() => {
-    if (user) {
+    if (user && role !== 'Student') {
         setRecentActivities(getHistoryItems(user.id));
     }
-  }, [user]);
+  }, [user, role]);
 
   if (!user) {
     return null; // Or a loading state, though layout handles redirect
   }
+  
+  if (role === 'Student') {
+    return (
+        <div className="space-y-6">
+            <Card className="shadow-lg bg-accent/50 border-0">
+                <CardContent className="p-6 flex flex-col md:flex-row items-center gap-8">
+                    <div className="flex-1 space-y-2">
+                        <h2 className="text-2xl font-bold text-accent-foreground">Welcome to Your Student Dashboard</h2>
+                        <p className="text-accent-foreground/80 text-base">
+                            Here you can view your assigned projects, track your progress, and access detailed feedback on your evaluations. Use the links below to get started.
+                        </p>
+                    </div>
+                    <div className="flex-shrink-0">
+                        <Image
+                            src="/images/Dashboard.png"
+                            alt="Student dashboard illustration"
+                            width={180}
+                            height={180}
+                            className="hidden md:block rounded-md"
+                        />
+                    </div>
+                </CardContent>
+            </Card>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center"><Folder className="mr-3" /> Assigned Projects</CardTitle>
+                        <CardDescription>View all the projects and activities assigned to you for the current semester.</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                         <Button asChild>
+                            <Link href="/dashboard/projects">
+                               <ExternalLink className="mr-2 h-4 w-4" /> Go to Projects
+                            </Link>
+                        </Button>
+                    </CardFooter>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center"><BadgeCheck className="mr-3" /> My Evaluations</CardTitle>
+                        <CardDescription>Access your detailed performance reports and feedback for all completed activities.</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                        <Button asChild>
+                            <Link href={`/dashboard/students/${user.id}`}>
+                               <ExternalLink className="mr-2 h-4 w-4" /> View My Reports
+                            </Link>
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </div>
+        </div>
+    );
+  }
+
+  // --- Faculty & Admin Dashboard ---
   return (
     <div className="space-y-6">
       <Card className="shadow-lg bg-accent/50 border-0">

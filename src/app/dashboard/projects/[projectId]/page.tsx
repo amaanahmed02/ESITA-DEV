@@ -17,6 +17,7 @@ import { PlusCircle, Trash2, Edit3, Eye, BookOpen, Loader2, CheckCircle, Clock, 
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { getStudentById } from '@/data/mock';
 
 interface AddActivityFormProps {
   projectId: string;
@@ -333,15 +334,17 @@ export default function ProjectDetailPage() {
   const studentActivityStatuses = useMemo(() => {
     if (!project) return [];
     if (role === 'Student' && user) {
+        // Find the student record associated with the logged-in user
         const studentRecord = mockStudents.find(s => s.userId === user.id);
         if (!studentRecord) return project.activities;
-      return project.activities.map(activity => {
-        const status = getStudentActivityStatus(studentRecord.id, activity.id);
-        return {
-          ...activity,
-          studentStatus: status?.status || 'Pending',
-        };
-      });
+      
+        return project.activities.map(activity => {
+            const status = getStudentActivityStatus(studentRecord.id, activity.id);
+            return {
+            ...activity,
+            studentStatus: status?.status || 'Pending',
+            };
+        });
     }
     return project.activities;
   }, [project, role, user]);
@@ -360,6 +363,10 @@ export default function ProjectDetailPage() {
       </div>
     );
   }
+
+  // Find the student record for the logged-in user if they are a student
+  const student = role === 'Student' && user ? getStudentById(mockStudents.find(s => s.userId === user.id)?.id || '') : null;
+
 
   return (
     <div className="space-y-6">
@@ -469,11 +476,11 @@ export default function ProjectDetailPage() {
                       </Button>
                     </CardFooter>
                   )}
-                   {role === 'Student' && user && (
+                   {role === 'Student' && student && (
                      <CardFooter className="flex justify-end">
                         <Button variant="outline" size="sm" asChild>
-                          <Link href={`/dashboard/students/${user.id}?activityId=${activity.id}`}>
-                            <Eye /> View Details & Feedback
+                          <Link href={`/dashboard/students/${student.id}?activityId=${activity.id}`}>
+                            <Eye /> View My Feedback
                           </Link>
                         </Button>
                      </CardFooter>
@@ -535,5 +542,3 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
-
-    

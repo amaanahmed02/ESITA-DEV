@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useMemo, useEffect, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { getStudentById, getStudentEvaluation, mockProjects } from '@/data/mock';
 import type { Student } from '@/types';
@@ -33,6 +33,7 @@ const MAX_SCORE_PER_CRITERIA = Math.max(...evaluationLevels.map(l => l.score));
 
 export default function StudentProfilePage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const studentId = params.studentId as string;
   const { user, role } = useAuth();
   const router = useRouter();
@@ -41,18 +42,33 @@ export default function StudentProfilePage() {
   const [isExporting, setIsExporting] = React.useState(false);
 
   const student: Student | undefined = getStudentById(studentId);
+  const activityIdFromQuery = searchParams.get('activityId');
+
 
   useEffect(() => {
+    // An admin or faculty can view any student profile.
+    // A student can only view their own profile.
     if (role === 'Student' && user?.id !== student?.userId) {
+      toast({
+        title: "Access Denied",
+        description: "You can only view your own performance report.",
+        variant: "destructive"
+      });
       router.replace('/dashboard');
     }
-  }, [role, user, student, router]);
+  }, [role, user, student, router, toast]);
 
   const evaluatedActivitiesData = useMemo(() => {
     if (!studentId) return [];
 
-    return mockProjects.flatMap(project =>
-      project.allActivities.map(activity => {
+    let activities = mockProjects.flatMap(project => project.allActivities);
+    
+    // If an activity ID is specified in the query, only show that one
+    if (activityIdFromQuery) {
+        activities = activities.filter(act => act.id === activityIdFromQuery);
+    }
+
+    return activities.map(activity => {
         const evaluation = getStudentEvaluation(studentId, activity.id);
         if (!evaluation || evaluation.totalScore === undefined || activity.criteria.length === 0) {
           return null;
@@ -62,10 +78,8 @@ export default function StudentProfilePage() {
           const critEval = evaluation.criteriaEvaluations.find(ce => ce.criteriaId === criterion.id);
           let achieved = 0;
           if (critEval && MAX_SCORE_PER_CRITERIA > 0) {
-            // 'achieved' is the actual percentage contribution to the final score
             achieved = parseFloat(((critEval.score / MAX_SCORE_PER_CRITERIA) * criterion.weightage).toFixed(2));
           }
-          // 'performance' is how well they did on that criterion (0-100 scale)
           const performance = criterion.weightage > 0 ? (achieved / criterion.weightage) * 100 : 0;
           
           return {
@@ -73,11 +87,10 @@ export default function StudentProfilePage() {
             weightage: criterion.weightage,
             achieved: achieved,
             performance: performance,
-            yOffset: 0, // Placeholder, will be calculated later
+            yOffset: 0,
           };
         });
 
-        // Determine highest and lowest performing criteria
         let highestPerf = -1;
         let lowestPerf = 101;
         criteriaScores.forEach(c => {
@@ -85,13 +98,12 @@ export default function StudentProfilePage() {
             if(c.performance < lowestPerf) lowestPerf = c.performance;
         });
 
-        // Avoid highlighting if all performances are the same or if there's only one criterion
         const allSame = criteriaScores.length <= 1 || criteriaScores.every(c => c.performance === (criteriaScores[0]?.performance || 0));
 
         return {
           name: activity.name,
           totalAchieved: evaluation.totalScore,
-          maxPossible: 100, // Always 100%
+          maxPossible: 100,
           overallComment: evaluation.overallComment,
           criteria: criteriaScores.map(c => ({
               ...c,
@@ -99,9 +111,8 @@ export default function StudentProfilePage() {
               isLowest: !allSame && c.performance === lowestPerf,
           })),
         };
-      }).filter(item => item !== null)
-    ) as { name: string, totalAchieved: number, maxPossible: number, overallComment?: string, criteria: any[] }[];
-  }, [studentId]);
+      }).filter(item => item !== null) as { name: string, totalAchieved: number, maxPossible: number, overallComment?: string, criteria: any[] }[];
+  }, [studentId, activityIdFromQuery]);
 
   const handleExportPdf = async () => {
     if (!student || evaluatedActivitiesData.length === 0) {
@@ -132,14 +143,14 @@ export default function StudentProfilePage() {
     if (chartRef.current) {
         try {
             const canvas = await html2canvas(chartRef.current, {
-                scale: 2, // Higher scale for better quality
-                backgroundColor: null, // Use transparent background
+                scale: 2,
+                backgroundColor: null,
             });
             const imgData = canvas.toDataURL('image/png');
             const imgProps = doc.getImageProperties(imgData);
             const pdfWidth = doc.internal.pageSize.getWidth();
             const pdfHeight = doc.internal.pageSize.getHeight();
-            const imgWidth = pdfWidth - 28; // with margins
+            const imgWidth = pdfWidth - 28;
             const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
 
             if (yPos + imgHeight > pdfHeight - 20) {
@@ -162,13 +173,11 @@ export default function StudentProfilePage() {
 
 
     evaluatedActivitiesData.forEach((activity) => {
-        // Check for page overflow before adding new content
         if (yPos > 250) {
             doc.addPage();
             yPos = 20;
         }
 
-        // Activity Title and Score
         doc.setFontSize(14);
         doc.setFont('helvetica', 'bold');
         doc.text(activity.name, 14, yPos);
@@ -178,7 +187,6 @@ export default function StudentProfilePage() {
         doc.text(`Total Score: ${activity.totalAchieved.toFixed(2)}%`, 14, yPos);
         yPos += 5;
 
-        // Activity Criteria Table
         const tableColumn = ["Criterion", "Weightage (%)", "Achieved Score (%)"];
         const tableRows: (string | number)[][] = activity.criteria.map(crit => [
             crit.name,
@@ -196,7 +204,6 @@ export default function StudentProfilePage() {
         
         yPos = (doc as any).lastAutoTable.finalY + 15;
 
-        // Overall Comment
         if (activity.overallComment) {
              if (yPos > 260) {
                 doc.addPage();
@@ -221,11 +228,6 @@ export default function StudentProfilePage() {
     });
     setIsExporting(false);
   };
-
-  if (role && role !== 'Admin' && role !== 'Faculty' && user?.id !== student?.userId) {
-      if (typeof window !== 'undefined') router.replace('/dashboard');
-      return <div className="p-4">Access Denied. You can only view your own profile.</div>;
-  }
   
   if (!student) {
     return <div className="p-4 text-center">Student not found.</div>;
@@ -253,7 +255,7 @@ export default function StudentProfilePage() {
             <ListChecks className="mr-3 h-6 w-6 text-primary" />
             Detailed Performance Breakdown
           </CardTitle>
-          <CardDescription>A detailed breakdown of performance across all evaluated activities. Each bar is divided by criteria, showing achieved score within the maximum possible weightage.</CardDescription>
+          <CardDescription>{activityIdFromQuery ? `Showing performance for the selected activity.` : `A detailed breakdown of performance across all evaluated activities. Each bar is divided by criteria, showing achieved score within the maximum possible weightage.`}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
           {activitiesForChart.length > 0 ? (

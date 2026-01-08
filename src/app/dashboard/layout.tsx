@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -32,7 +32,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { FilterProvider } from '@/contexts/FilterContext';
 import Image from 'next/image';
 
-const navItems = [
+const facultyNavItems = [
   {
     title: 'Dashboard',
     href: '/dashboard',
@@ -59,19 +59,23 @@ const navItems = [
   },
 ];
 
-const getPageTitle = (pathname: string): string | null => {
+const studentNavItems = [
+  { title: 'Dashboard', href: '/dashboard', icon: CircleUser, keywords: ['dashboard'] },
+  { title: 'Projects', href: '/dashboard/projects', icon: Folder, keywords: ['project'] },
+];
+
+const getPageTitle = (pathname: string, role: string | null): string | null => {
   const parts = pathname.split('/').filter(Boolean); // e.g., ['dashboard', 'projects', 'p16...', 'activities', 'a16...', 'rubric']
 
   if (pathname === '/dashboard') return null;
 
-  // Handle base-level pages first
+  const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
+
   const mainNavItem = navItems.find(item => item.href === pathname);
   if (mainNavItem) {
     return mainNavItem.title;
   }
 
-  // Dynamic route for evaluating a specific student for a specific activity
-  // /dashboard/evaluation/[activityId]/[studentId]
   if (parts[1] === 'evaluation' && parts.length === 4) {
     const activityId = parts[2];
     const studentId = parts[3];
@@ -83,39 +87,33 @@ const getPageTitle = (pathname: string): string | null => {
     return 'Student Evaluation';
   }
 
-  // Dynamic route for managing an activity's rubric
-  // /dashboard/projects/[projectId]/activities/[activityId]/rubric
   if (parts[1] === 'projects' && parts[3] === 'activities' && parts.length === 6 && parts[5] === 'rubric') {
     const activityId = parts[4];
     const activity = getActivityById(activityId);
     return activity ? `Manage Rubric: ${activity.name}` : 'Manage Rubric';
   }
 
-  // Dynamic route for viewing an activity's rubric/evaluation page
-  // /dashboard/projects/[projectId]/activities/[activityId]/evaluation
   if (parts[1] === 'projects' && parts[3] === 'activities' && parts.length === 6 && parts[5] === 'evaluation') {
     const activityId = parts[4];
     const activity = getActivityById(activityId);
     return activity ? `View Rubric: ${activity.name}` : 'View Rubric';
   }
   
-  // Dynamic route for a specific project
-  // /dashboard/projects/[projectId]
   if (parts[1] === 'projects' && parts.length === 3) {
     const projectId = parts[2];
     const project = getProjectById(projectId);
     return project ? `Project: ${project.title}` : 'Project Details';
   }
 
-  // Dynamic route for a specific student's profile
-  // /dashboard/students/[studentId]
   if (parts[1] === 'students' && parts.length === 3) {
     const studentId = parts[2];
     const student = getStudentById(studentId);
+    if (role === 'Student' && student) {
+        return "My Performance Report";
+    }
     return student ? `Profile: ${student.name}` : 'Student Profile';
   }
 
-  // Fallback for other pages under a main nav item
   const parentNavItem = navItems.find(item => item.href !== '/dashboard' && pathname.startsWith(item.href));
   return parentNavItem ? parentNavItem.title : null;
 };
@@ -126,11 +124,13 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isLoading, logout } = useAuth();
+  const { user, role, isLoading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const isMobile = useIsMobile();
+  
+  const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -139,11 +139,11 @@ export default function DashboardLayout({
   }, [user, isLoading, router]);
   
   useEffect(() => {
-    if (pathname === '/dashboard' || !user) {
+    if (pathname === '/dashboard' || !user || role === 'Student') {
         return;
     }
       
-    const title = getPageTitle(pathname);
+    const title = getPageTitle(pathname, role);
     const navItem = navItems.find((item) => pathname.startsWith(item.href) && item.href !== '/dashboard') || navItems.find(item => item.title === 'Projects');
     
     if (title && navItem) {
@@ -153,7 +153,7 @@ export default function DashboardLayout({
             type: navItem.title as any, 
         }, user.id);
     }
-  }, [pathname, user]);
+  }, [pathname, user, role, navItems]);
 
   if (isLoading || !user) {
     return (
@@ -166,14 +166,14 @@ export default function DashboardLayout({
   const mainNavLinks = navItems.map((item) => item.href);
   const showBackButton = !mainNavLinks.includes(pathname);
   const isDashboard = pathname === '/dashboard';
+  const pageTitle = getPageTitle(pathname, role);
 
   return (
     <FilterProvider>
       <div className="flex h-screen bg-background">
-        {/* Desktop Sidebar */}
-        <AppSidebar />
+        
+        <AppSidebar navItems={navItems} />
 
-        {/* Mobile Sidebar */}
         <Sheet open={isMobileSheetOpen} onOpenChange={setIsMobileSheetOpen}>
           <SheetContent
             side="left"
@@ -252,10 +252,14 @@ export default function DashboardLayout({
                               Back
                           </Button>
                           )}
-                          {isDashboard && <h1 className="text-3xl font-bold">Welcome back, {user.name}!</h1>}
+                          {isDashboard ? (
+                            <h1 className="text-3xl font-bold">Welcome, {user.name}!</h1>
+                          ) : (
+                             pageTitle && <h1 className="text-xl md:text-2xl font-bold">{pageTitle}</h1>
+                          )}
                       </div>
                       <div className="w-full md:w-auto">
-                          <GlobalFilters />
+                          {role !== 'Student' && <GlobalFilters />}
                       </div>
                   </div>
                   <div className="bg-background rounded-lg shadow-sm p-4 md:p-6">
