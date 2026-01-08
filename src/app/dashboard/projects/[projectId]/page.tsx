@@ -334,7 +334,6 @@ export default function ProjectDetailPage() {
   const studentActivityStatuses = useMemo(() => {
     if (!project) return [];
     if (role === 'Student' && user) {
-        // Find the student record associated with the logged-in user
         const studentRecord = mockStudents.find(s => s.userId === user.id);
         if (!studentRecord) return project.activities;
       
@@ -374,7 +373,7 @@ export default function ProjectDetailPage() {
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-accent-foreground">{project.title}</CardTitle>
           <CardDescription className="text-sm text-accent-foreground/90">{project.description}</CardDescription>
-           {totalActivitiesWeightage !== 100 && (role === 'Admin' || role === 'Faculty') && (
+           {(role === 'Admin' || role === 'Faculty') && totalActivitiesWeightage !== 100 && (
             <div className="!mt-4 p-3 rounded-md bg-red-100 dark:bg-red-900/30 border border-red-400/50">
               <div className="flex items-center gap-3">
                 <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400 flex-shrink-0" />
