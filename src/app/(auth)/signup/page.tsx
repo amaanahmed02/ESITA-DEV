@@ -402,6 +402,7 @@ const institutions = [
 export default function SignupPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [registerNumber, setRegisterNumber] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -419,19 +420,13 @@ export default function SignupPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (role === 'Student' && !/^[a-zA-Z0-9_.-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/.test(email)) {
-        toast({
-            title: 'Invalid Student Email',
-            description: "Student email IDs must be valid and often contain roll numbers.",
-            variant: 'destructive',
-        });
-        return;
-    }
+    const allFieldsFilled = name && email && password && confirmPassword && institution && department;
+    const studentFieldsFilled = role === 'Student' ? !!registerNumber : true;
 
-    if (!name || !email || !password || !confirmPassword || !institution || !department) {
+    if (!allFieldsFilled || !studentFieldsFilled) {
       toast({
         title: 'Signup Error',
-        description: 'Please fill out all fields.',
+        description: 'Please fill out all required fields.',
         variant: 'destructive',
       });
       return;
@@ -455,6 +450,7 @@ export default function SignupPage() {
           department,
           password,
           role,
+          registerNumber,
       });
     } catch (error) {
       toast({
@@ -488,7 +484,7 @@ export default function SignupPage() {
             </div>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="md:col-span-2">
                 <Label className="mb-3 block">I am a...</Label>
                 <RadioGroup defaultValue="Faculty" onValueChange={(value) => setRole(value as UserRole)} className="flex gap-4">
@@ -522,6 +518,19 @@ export default function SignupPage() {
                 required
               />
             </div>
+            
+            {role === 'Student' && (
+                 <div className="space-y-2 md:col-span-2">
+                    <Label htmlFor="registerNumber">Register Number / Roll Number</Label>
+                    <Input
+                        id="registerNumber"
+                        value={registerNumber}
+                        onChange={(e) => setRegisterNumber(e.target.value)}
+                        required={role === 'Student'}
+                    />
+                 </div>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
