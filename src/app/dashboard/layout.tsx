@@ -259,7 +259,7 @@ export default function DashboardLayout({
                               pageTitle && <h1 className="text-xl md:text-2xl font-bold">{pageTitle}</h1>
                           )}
                       </div>
-                      {!isDashboard && <GlobalFilters />}
+                      
                   </div>
 
                   <div className="bg-background rounded-lg shadow-sm p-4 md:p-6">

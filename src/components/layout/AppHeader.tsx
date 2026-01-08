@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import GlobalFilters from './GlobalFilters';
 
 
 interface AppHeaderProps {
@@ -38,13 +39,15 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
   const { user, logout, role } = useAuth();
   const [showLogoutAlert, setShowLogoutAlert] = useState(false);
   const isMobile = useIsMobile();
+  const isDashboard = typeof window !== 'undefined' && window.location.pathname === '/dashboard';
+
 
   return (
     <>
       <header className="sticky top-0 z-30 w-full bg-background border-b">
         <div className="container flex h-16 items-center px-4 md:px-6">
           {/* Left side: Menu button for mobile */}
-          <div className="flex items-center gap-2 md:hidden">
+           <div className="flex items-center gap-2 md:hidden">
             {onMenuButtonClick && (
               <Button
                 variant="ghost"
@@ -56,12 +59,13 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
                 <Menu className="h-6 w-6" />
               </Button>
             )}
-            <span className="text-2xl font-bold font-headline text-primary">ESITA</span>
+             <Link href="/dashboard" className="text-2xl font-bold font-headline text-primary">ESITA</Link>
           </div>
 
 
           {/* Right side: Theme and User icon */}
           <div className="flex items-center gap-2 md:gap-4 ml-auto">
+            {!isDashboard && <GlobalFilters />}
             <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -80,13 +84,7 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => {
-                  if (isMobile) {
-                    setShowLogoutAlert(true)
-                  } else {
-                    logout();
-                  }
-                }}>
+                <DropdownMenuItem onClick={() => setShowLogoutAlert(true)}>
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
                 </DropdownMenuItem>
@@ -101,7 +99,7 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
             <AlertDialogDescription>
-              You will be returned to the login page.
+                This will clear all mock data for all users (projects, students, evaluations, etc.) and reset the application to its initial state.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -109,7 +107,7 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
             <AlertDialogAction onClick={logout} className={cn(
                 "bg-destructive text-destructive-foreground hover:bg-destructive/90"
             )}>
-              Log Out
+              Log Out & Clear Data
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

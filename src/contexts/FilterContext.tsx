@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useMemo, useCallback, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 
 type SessionType = 'Odd' | 'Even' | '';
@@ -26,14 +26,30 @@ export const FilterProvider = ({ children }: { children: ReactNode }) => {
   const [academicYear, setAcademicYearState] = useState('');
   const [session, setSessionState] = useState<SessionType>('');
   const [semester, setSemesterState] = useState('');
-  const [institution, setInstitution] = useState('');
+  const [institution, setInstitutionState] = useState('');
+
+  useEffect(() => {
+    // When user logs in, initialize filters from their profile
+    if (user) {
+      setAcademicYearState(user.academicYear || '');
+      setSessionState(user.session || '');
+      setSemesterState(user.semester || '');
+      if (user.role === 'Faculty' || user.role === 'Student') {
+        setInstitutionState(user.institution || '');
+      } else {
+        // Admin might not have an institution, or we can clear it
+        setInstitutionState('');
+      }
+    }
+  }, [user]);
+
 
   const setAcademicYear = useCallback((year: string) => {
     setAcademicYearState(year);
     // Reset dependent filters
     setSessionState('');
     setSemesterState('');
-    if (role === 'Admin') setInstitution('');
+    if (role === 'Admin') setInstitutionState('');
   }, [role]);
 
   const setSession = useCallback((sessionValue: SessionType) => {
@@ -45,14 +61,21 @@ export const FilterProvider = ({ children }: { children: ReactNode }) => {
   const setSemester = useCallback((semesterValue: string) => {
     setSemesterState(semesterValue);
   }, []);
+  
+  const setInstitution = useCallback((inst: string) => {
+    if (role === 'Admin') {
+      setInstitutionState(inst);
+    }
+  }, [role]);
+
 
   const filtersSet = useMemo(() => {
     if (role === 'Admin') {
       return !!academicYear && !!session && !!semester && !!institution;
     }
-    // For Faculty, institution comes from their user profile
-    return !!academicYear && !!session && !!semester && !!user?.institution;
-  }, [academicYear, session, semester, institution, role, user?.institution]);
+    // For Faculty/Student, institution comes from their user profile and is set in context state
+    return !!academicYear && !!session && !!semester && !!institution;
+  }, [academicYear, session, semester, institution, role]);
 
   const filterContextValue = useMemo(() => ({
     academicYear,
@@ -64,7 +87,7 @@ export const FilterProvider = ({ children }: { children: ReactNode }) => {
     institution,
     setInstitution,
     filtersSet,
-  }), [academicYear, session, semester, institution, setAcademicYear, setSession, setSemester, filtersSet]);
+  }), [academicYear, session, semester, institution, setAcademicYear, setSession, setSemester, setInstitution, filtersSet]);
 
   return (
     <FilterContext.Provider value={filterContextValue}>
