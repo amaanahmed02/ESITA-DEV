@@ -578,7 +578,7 @@ export default function SignupPage() {
                         >
                             <span className="truncate">
                                 {institution
-                                ? institutions.find((inst) => inst.name === institution)?.name
+                                ? `[${institutions.find((inst) => inst.name === institution)?.code}] ${institution}`
                                 : "Select an institution..."}
                             </span>
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -600,7 +600,7 @@ export default function SignupPage() {
                                     }}
                                     >
                                     <Check className={cn("mr-2 h-4 w-4", institution === inst.name ? "opacity-100" : "opacity-0")} />
-                                    <span>{inst.name}</span>
+                                    <span>{`[${inst.code}] ${inst.name}`}</span>
                                     </CommandItem>
                                 ))}
                                 </CommandGroup>
@@ -636,3 +636,6 @@ export default function SignupPage() {
       </Card>
   );
 }
+
+
+    
