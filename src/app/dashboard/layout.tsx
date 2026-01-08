@@ -62,20 +62,23 @@ const facultyNavItems = [
 const studentNavItems = [
   { title: 'Dashboard', href: '/dashboard', icon: CircleUser, keywords: ['dashboard'] },
   { title: 'Projects', href: '/dashboard/projects', icon: Folder, keywords: ['project'] },
+  { title: 'My Reports', href: '/dashboard/students/[studentId]', icon: BadgeCheck, keywords: ['report', 'evaluation', 'feedback'] },
 ];
 
-const getPageTitle = (pathname: string, role: string | null): string | null => {
+const getPageTitle = (pathname: string, role: string | null, userId?: string): string | null => {
   const parts = pathname.split('/').filter(Boolean); // e.g., ['dashboard', 'projects', 'p16...', 'activities', 'a16...', 'rubric']
 
   if (pathname === '/dashboard') return null;
 
   const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
 
+  // Exact match first
   const mainNavItem = navItems.find(item => item.href === pathname);
   if (mainNavItem) {
     return mainNavItem.title;
   }
 
+  // Handle dynamic routes
   if (parts[1] === 'evaluation' && parts.length === 4) {
     const activityId = parts[2];
     const studentId = parts[3];
@@ -106,15 +109,15 @@ const getPageTitle = (pathname: string, role: string | null): string | null => {
   }
 
   if (parts[1] === 'students' && parts.length === 3) {
-    const studentId = parts[2];
-    const student = getStudentById(studentId);
-    if (role === 'Student' && student) {
-        return "My Performance Report";
+    const studentIdParam = parts[2];
+    const student = getStudentById(studentIdParam);
+    if (role === 'Student' && student?.userId === userId) {
+        return "My Reports";
     }
     return student ? `Profile: ${student.name}` : 'Student Profile';
   }
 
-  const parentNavItem = navItems.find(item => item.href !== '/dashboard' && pathname.startsWith(item.href));
+  const parentNavItem = navItems.find(item => item.href !== '/dashboard' && pathname.startsWith(item.href.split('/[')[0]));
   return parentNavItem ? parentNavItem.title : null;
 };
 
@@ -124,13 +127,20 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, role, isLoading, logout } = useAuth();
+  const { user, role, isLoading, logout, logoutAndClearData } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const isMobile = useIsMobile();
   
-  const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
+  const navItems = role === 'Student' ? studentNavItems.map(item => {
+      if (item.href.includes('[studentId]')) {
+          const studentRecord = user ? getStudentById(mockStudents.find(s => s.userId === user.id)?.id || '') : null;
+          return { ...item, href: studentRecord ? `/dashboard/students/${studentRecord.id}` : '#' };
+      }
+      return item;
+  }) : facultyNavItems;
+  
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -164,9 +174,9 @@ export default function DashboardLayout({
   }
 
   const mainNavLinks = navItems.map((item) => item.href);
-  const showBackButton = !mainNavLinks.includes(pathname);
+  const showBackButton = !mainNavLinks.includes(pathname) && !pathname.startsWith('/dashboard/students/'); // Avoid back button on student's own report
   const isDashboard = pathname === '/dashboard';
-  const pageTitle = getPageTitle(pathname, role);
+  const pageTitle = getPageTitle(pathname, role, user.id);
 
   return (
     <FilterProvider>
@@ -196,6 +206,7 @@ export default function DashboardLayout({
             <ScrollArea className="flex-1 px-4 py-2">
               <nav className="flex flex-col items-start space-y-2">
                 {navItems.map((item) => {
+                   if (item.href === '#') return null; // Don't render if student id not found
                   const isActive =
                     pathname === item.href ||
                     (item.href !== '/dashboard' && pathname.startsWith(item.href));

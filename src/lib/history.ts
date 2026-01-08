@@ -4,7 +4,7 @@
 export type HistoryItem = {
     href: string;
     title: string;
-    type: 'Dashboard' | 'Student List' | 'Projects' | 'Evaluation';
+    type: 'Dashboard' | 'Student List' | 'Projects' | 'Evaluation' | 'My Reports';
     timestamp: number;
 }
 

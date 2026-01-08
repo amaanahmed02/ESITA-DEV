@@ -9,6 +9,7 @@ import { getHistoryItems, type HistoryItem } from '@/lib/history';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
+import { mockStudents } from '@/data/mock';
 
 interface ActivityCardProps {
   title: string;
@@ -21,6 +22,7 @@ const typeMap: Record<HistoryItem['type'], { icon: React.ElementType, color: str
     "Student List": { icon: Users, color: "text-green-500", bg: "bg-green-500/10" },
     "Projects": { icon: Folder, color: "text-purple-500", bg: "bg-purple-500/10" },
     "Evaluation": { icon: BadgeCheck, color: "text-yellow-500", bg: "bg-yellow-500/10" },
+    "My Reports": { icon: BadgeCheck, color: "text-yellow-500", bg: "bg-yellow-500/10" },
 };
 
 const ActivityCard: React.FC<ActivityCardProps> = ({ title, type, href }) => {
@@ -74,6 +76,9 @@ export default function DashboardPage() {
   }
   
   if (role === 'Student') {
+    const studentRecord = mockStudents.find(s => s.userId === user.id);
+    const myReportsLink = studentRecord ? `/dashboard/students/${studentRecord.id}` : '#';
+
     return (
         <div className="space-y-6">
             <Card className="shadow-lg bg-accent/50 border-0">
@@ -116,8 +121,8 @@ export default function DashboardPage() {
                         <CardDescription>Access your detailed performance reports and feedback for all completed activities.</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                        <Button asChild>
-                            <Link href={`/dashboard/students/${user.id}`}>
+                        <Button asChild disabled={myReportsLink === '#'}>
+                            <Link href={myReportsLink}>
                                <ExternalLink className="mr-2 h-4 w-4" /> View My Reports
                             </Link>
                         </Button>
