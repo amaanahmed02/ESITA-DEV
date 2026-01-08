@@ -27,7 +27,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import GlobalFilters from './GlobalFilters';
 
 
 interface AppHeaderProps {
@@ -58,11 +57,6 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
               </Button>
             )}
             <span className="text-2xl font-bold font-headline text-primary">ESITA</span>
-          </div>
-
-          {/* Center: Filters */}
-          <div className="hidden md:flex flex-1 justify-center">
-             
           </div>
 
 
@@ -99,10 +93,6 @@ export default function AppHeader({ userName, onMenuButtonClick }: AppHeaderProp
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-        </div>
-         {/* Mobile filters below header */}
-        <div className="md:hidden container px-4 pb-2 border-b">
-          
         </div>
       </header>
       

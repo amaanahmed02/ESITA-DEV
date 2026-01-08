@@ -25,7 +25,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
 import { useFilters } from '@/contexts/FilterContext';
-import GlobalFilters from '@/components/layout/GlobalFilters';
 
 const AddProjectForm = ({ onAddProject, open, setOpen }: { onAddProject: (project: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>) => void, open: boolean, setOpen: (open: boolean) => void }) => {
   const [title, setTitle] = useState('');
@@ -174,100 +173,80 @@ export default function ProjectsPage() {
     );
   }, [projects, searchTerm, filtersSet]);
 
-  const pageTitle = (role === 'Admin' || role === 'Faculty') ? 'Project Management' : 'My Projects';
-  const pageDescription = (role === 'Admin' || role === 'Faculty') 
-    ? "Create and manage projects. All projects are shared within your institution for the selected academic session, ensuring seamless collaboration."
-    : 'View your assigned projects and their activities.';
-
   return (
-    <div className="space-y-8">
-       <Card className="shadow-lg bg-accent/50">
+    <div className="space-y-6">
+       <Card className="shadow-sm">
         <CardHeader>
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div className='flex-1'>
-                <h2 className="text-2xl font-bold text-accent-foreground">{pageTitle}</h2>
-                <p className="text-accent-foreground/80 text-sm mt-1">
-                   {pageDescription}
-                </p>
-            </div>
-             <div className="flex-shrink-0">
-                <GlobalFilters />
-            </div>
+          <div className="flex flex-col sm:flex-row items-center gap-2">
+              <div className="relative w-full sm:max-w-sm">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input
+                      placeholder="Search projects..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10"
+                      disabled={!filtersSet}
+                  />
+              </div>
+               {(role === 'Admin' || role === 'Faculty') && (
+                  <div className="flex gap-2 w-full sm:w-auto sm:ml-auto">
+                      <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
+                          <PlusCircle /> Add
+                      </Button>
+                      <Button onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
+                          <Trash2 /> Remove
+                      </Button>
+                  </div>
+              )}
           </div>
         </CardHeader>
-        <CardContent className="p-4 md:p-6 !pt-0">
-            <div className="flex flex-col sm:flex-row items-center gap-2 border-t border-accent-foreground/10 pt-4">
-                <div className="relative w-full sm:max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input
-                        placeholder="Search projects..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10"
-                        disabled={!filtersSet}
-                    />
-                </div>
-                 {(role === 'Admin' || role === 'Faculty') && (
-                    <div className="flex gap-2 w-full sm:w-auto sm:ml-auto">
-                        <Button onClick={() => setIsAddProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff751f', color: 'white' }} disabled={!filtersSet}>
-                            <PlusCircle /> Add
-                        </Button>
-                        <Button onClick={() => setIsRemoveProjectDialogOpen(true)} className="w-full" style={{ backgroundColor: '#ff3131', color: 'white' }} disabled={!filtersSet || projects.length === 0}>
-                            <Trash2 /> Remove
-                        </Button>
-                    </div>
+        <CardContent>
+          {!filtersSet ? (
+              <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
+                <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
+                <p className="mt-4 text-lg text-muted-foreground">
+                  Please select all filters to view or add projects.
+                </p>
+              </div>
+          ) : displayedProjects.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {displayedProjects.map((project) => (
+                  <Card key={project.id} className="flex flex-col hover:shadow-xl transition-shadow duration-200">
+                    <CardHeader className="flex-grow">
+                      <CardTitle className="text-xl font-semibold line-clamp-2">{project.title}</CardTitle>
+                      <CardDescription className="text-sm line-clamp-3 h-[3.75rem]">{project.description}</CardDescription>
+                    </CardHeader>
+                    <CardFooter className="flex justify-between items-center border-t pt-4 mt-auto">
+                       <div>
+                          <p className="text-xs text-muted-foreground">
+                            {project.activities.length} {project.activities.length === 1 ? 'activity' : 'activities'}
+                          </p>
+                          {role === 'Admin' && <p className="text-xs text-muted-foreground font-bold">{project.institution}</p>}
+                      </div>
+                      <Button asChild size="sm">
+                        <Link href={`/dashboard/projects/${project.id}`}>
+                          <Eye /> View
+                        </Link>
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
+                <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
+                <p className="mt-4 text-lg text-muted-foreground">
+                  {searchTerm ? 'No projects match your search for this academic session.' : ((role === 'Admin' || role === 'Faculty') ? 'No projects created for this academic session yet.' : 'No projects assigned to you for this academic session yet.')}
+                </p>
+                {(role === 'Admin' || role === 'Faculty') && !searchTerm && (
+                  <Button onClick={() => setIsAddProjectDialogOpen(true)} className="mt-4">
+                    <PlusCircle /> Add Your First Project
+                  </Button>
                 )}
-            </div>
+              </div>
+            )}
         </CardContent>
       </Card>
-      
-      <div>
-        <h3 className="text-xl font-bold text-foreground mb-4">Scheduled Projects</h3>
-        {!filtersSet ? (
-            <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
-              <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg text-muted-foreground">
-                Please select all filters to view or add projects.
-              </p>
-            </div>
-        ) : displayedProjects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {displayedProjects.map((project) => (
-                <Card key={project.id} className="flex flex-col hover:shadow-xl transition-shadow duration-200">
-                  <CardHeader className="flex-grow">
-                    <CardTitle className="text-xl font-semibold line-clamp-2">{project.title}</CardTitle>
-                    <CardDescription className="text-sm line-clamp-3 h-[3.75rem]">{project.description}</CardDescription>
-                  </CardHeader>
-                  <CardFooter className="flex justify-between items-center border-t pt-4 mt-auto">
-                     <div>
-                        <p className="text-xs text-muted-foreground">
-                          {project.activities.length} {project.activities.length === 1 ? 'activity' : 'activities'}
-                        </p>
-                        {role === 'Admin' && <p className="text-xs text-muted-foreground font-bold">{project.institution}</p>}
-                    </div>
-                    <Button asChild size="sm">
-                      <Link href={`/dashboard/projects/${project.id}`}>
-                        <Eye /> View
-                      </Link>
-                    </Button>
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-10 rounded-lg border-2 border-dashed border-muted">
-              <FolderKanban className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-4 text-lg text-muted-foreground">
-                {searchTerm ? 'No projects match your search for this academic session.' : ((role === 'Admin' || role === 'Faculty') ? 'No projects created for this academic session yet.' : 'No projects assigned to you for this academic session yet.')}
-              </p>
-              {(role === 'Admin' || role === 'Faculty') && !searchTerm && (
-                <Button onClick={() => setIsAddProjectDialogOpen(true)} className="mt-4">
-                  <PlusCircle /> Add Your First Project
-                </Button>
-              )}
-            </div>
-          )}
-      </div>
       
       {(role === 'Admin' || role === 'Faculty') && (
         <>

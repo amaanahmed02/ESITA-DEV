@@ -243,21 +243,25 @@ export default function DashboardLayout({
             onMenuButtonClick={() => setIsMobileSheetOpen(true)}
           />
           <main className="flex-1">
-              <div className="container mx-auto max-w-7xl px-4 py-2 md:p-6">
+              <div className="container mx-auto max-w-7xl px-4 md:p-6 space-y-6">
                  
-                  <div className="flex items-center gap-2 mb-6">
-                      {showBackButton && (
-                      <Button variant="outline" size="sm" onClick={() => router.back()}>
-                          <ArrowLeft className="mr-2 h-4 w-4" />
-                          Back
-                      </Button>
-                      )}
-                      {isDashboard ? (
-                        <h1 className="text-3xl font-bold">Welcome, {user.name}!</h1>
-                      ) : (
-                          pageTitle && <h1 className="text-xl md:text-2xl font-bold">{pageTitle}</h1>
-                      )}
+                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                      <div className="flex items-center gap-2">
+                          {showBackButton && (
+                          <Button variant="outline" size="sm" onClick={() => router.back()}>
+                              <ArrowLeft className="mr-2 h-4 w-4" />
+                              Back
+                          </Button>
+                          )}
+                          {isDashboard ? (
+                            <h1 className="text-3xl font-bold">Welcome, {user.name}!</h1>
+                          ) : (
+                              pageTitle && <h1 className="text-xl md:text-2xl font-bold">{pageTitle}</h1>
+                          )}
+                      </div>
+                      {!isDashboard && <GlobalFilters />}
                   </div>
+
                   <div className="bg-background rounded-lg shadow-sm p-4 md:p-6">
                       {children}
                   </div>
