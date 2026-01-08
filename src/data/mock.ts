@@ -36,7 +36,8 @@ let mockUsers: (User & { password?: string })[] = loadFromStorage('mock-users-st
         role: 'Admin',
         password: 'password' // In a real app, this would be securely handled
     }]
-]);
+]).filter(user => user.email !== 'sabna_p220260ar@nitc.ac.in');
+
 
 export let mockStudents: Student[] = loadFromStorage('mock-students-storage', []);
 export let mockProjects: Project[] = loadFromStorage('mock-projects-storage', []);
@@ -377,5 +378,3 @@ export const getActivityClassAverages = (activityId: string, studioFilters: Stud
         criteriaAverages: criteriaAverages,
     };
 };
-
-    
