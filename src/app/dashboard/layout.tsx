@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -143,6 +143,20 @@ export default function DashboardLayout({
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const isMobile = useIsMobile();
   
+  const studentRecord = React.useMemo(() => {
+    if (role === 'Student' && user) {
+        return mockStudents.find(s => s.userId === user.id);
+    }
+    return undefined;
+  }, [role, user]);
+
+  const getStudentNavItemHref = (baseHref: string) => {
+    if (baseHref === '/dashboard/my-progress' && studentRecord) {
+        return `/dashboard/students/${studentRecord.id}`;
+    }
+    return baseHref;
+  };
+
   const navItems = role === 'Student' ? studentNavItems : facultyNavItems;
 
   React.useEffect(() => {
@@ -179,7 +193,7 @@ export default function DashboardLayout({
   const mainNavLinks = navItems.map((item) => item.href);
   
   // This logic correctly identifies the student's own report page without complex lookups
-  const isStudentOnOwnReport = role === 'Student' && (pathname.startsWith('/dashboard/students/') || pathname === '/dashboard/my-progress');
+  const isStudentOnOwnReport = role === 'Student' && pathname.startsWith('/dashboard/students/');
   
   const showBackButton = !mainNavLinks.includes(pathname) && !isStudentOnOwnReport;
   const isDashboard = pathname === '/dashboard';
@@ -213,10 +227,13 @@ export default function DashboardLayout({
             <ScrollArea className="flex-1 px-4 py-2">
               <nav className="flex flex-col items-start space-y-2">
                 {navItems.map((item) => {
-                   if (item.href === '#') return null; // Don't render if student id not found
+                   const href = role === 'Student' ? getStudentNavItemHref(item.href) : item.href;
+                   if (href === '/dashboard/my-progress' && !studentRecord) return null; // Don't render if student id not found
+                   
                   const isActive =
-                    pathname === item.href ||
-                    (item.href !== '/dashboard' && pathname.startsWith(item.href.split('/[')[0]));
+                    (item.href !== '/dashboard' && pathname.startsWith(item.href.split('/[')[0])) ||
+                    (item.href === '/dashboard/my-progress' && pathname.startsWith('/dashboard/students/'));
+
                   return (
                     <Button
                       key={item.title}
@@ -230,7 +247,7 @@ export default function DashboardLayout({
                       asChild
                       onClick={() => setIsMobileSheetOpen(false)}
                     >
-                      <Link href={item.href}>
+                      <Link href={href}>
                         <item.icon className="mr-3 h-5 w-5" />
                         {item.title}
                       </Link>
