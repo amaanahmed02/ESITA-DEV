@@ -262,9 +262,7 @@ const institutions = [
     { code: "OR05", name: "SGI School of Architecture" },
     { code: "OR06", name: "Dept. of Architecture, NIT Rourkela" },
     { code: "OR07", name: "Faculty of Architecture, Sri Sri University" },
-    { code: "OR09",
-      name: "Dept. of Architecture, VSSUT Sambalpur"
-    },
+    { code: "OR09", name: "Dept. of Architecture, VSSUT Sambalpur" },
     { code: "PJ01", name: "Faculty of Physical Planning & Architecture, GNDU" },
     { code: "PJ02", name: "Giani Zail Singh School of Architecture & Planning" },
     { code: "PJ03", name: "Indo Global College of Architecture" },
@@ -638,5 +636,3 @@ export default function SignupPage() {
       </Card>
   );
 }
-
-    
