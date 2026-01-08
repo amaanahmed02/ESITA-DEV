@@ -71,7 +71,7 @@ export const getMockProjects = (filters: Partial<StudioFilter>, userRole: UserRo
         );
     }
     
-    // Faculty sees only their institution's projects
+    // Faculty and student see only their institution's projects
     if (!filters.institution || !filters.academicYear || !filters.session || !filters.semester) return [];
     return mockProjects.filter(p =>
         p.institution === filters.institution &&
@@ -888,5 +888,3 @@ export const predefinedActivityTemplates = [
         criteria: designRubric
     },
 ];
-
-    
