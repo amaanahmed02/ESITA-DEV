@@ -32,16 +32,15 @@ const getInitials = (name: string) => {
 const MAX_SCORE_PER_CRITERIA = Math.max(...evaluationLevels.map(l => l.score));
 
 export default function MyProgressPage() {
-  const { user, role, isLoading } = useAuth();
+  const { user, role, isLoading: isAuthLoading } = useAuth();
   const router = useRouter();
   const [studentId, setStudentId] = useState<string | null>(null);
-  const [student, setStudent] = useState<Student | undefined>(undefined);
   const { toast } = useToast();
   const chartRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = React.useState(false);
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isAuthLoading) return;
 
     if (role !== 'Student') {
       router.replace('/dashboard');
@@ -52,14 +51,19 @@ export default function MyProgressPage() {
       const studentRecord = mockStudents.find(s => s.userId === user.id);
       if (studentRecord) {
         setStudentId(studentRecord.id);
-        setStudent(getStudentById(studentRecord.id));
       } else {
         console.error("Student record not found for this user.");
         toast({ title: "Error", description: "Could not find your student record.", variant: "destructive" });
         router.replace('/dashboard');
       }
     }
-  }, [user, role, isLoading, router, toast]);
+  }, [user, role, isAuthLoading, router, toast]);
+
+  const student: Student | undefined = useMemo(() => {
+      if (!studentId) return undefined;
+      return getStudentById(studentId);
+  }, [studentId]);
+
 
   const evaluatedActivitiesData = useMemo(() => {
     if (!studentId) return [];
@@ -224,7 +228,7 @@ export default function MyProgressPage() {
     setIsExporting(false);
   };
   
-  if (isLoading || !studentId || !student) {
+  if (isAuthLoading || !studentId || !student) {
     return (
       <div className="flex h-64 items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -292,5 +296,3 @@ export default function MyProgressPage() {
     </div>
   );
 }
-
-    
