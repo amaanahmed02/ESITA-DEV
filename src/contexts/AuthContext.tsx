@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import type { User, UserRole } from '@/types';
@@ -121,11 +122,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logoutAndClearData = useCallback(() => {
     // Clear all application data from localStorage
     localStorage.removeItem('mock-user-profile');
-    localStorage.removeItem('mock-users-storage');
-    localStorage.removeItem('mock-students-storage');
-    localStorage.removeItem('mock-projects-storage');
-    localStorage.removeItem('mock-activity-statuses-storage');
-    localStorage.removeItem('mock-student-evaluations-storage');
+    localStorage.removeItem('mock-data-store-v1');
 
     // Clear history for all users
     Object.keys(localStorage).forEach(key => {
