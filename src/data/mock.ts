@@ -268,12 +268,12 @@ export const getStudentEvaluation = (studentId: string, activityId: string): Stu
 // --- Evaluation and Status Management ---
 export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>, status: ActivityStatus['status']) => {
     let updatedEvaluations = [...mockStudentEvaluations];
-    const existingIndex = updatedEvaluations.findIndex(
+    const existingEvalIndex = updatedEvaluations.findIndex(
         e => e.studentId === evaluationData.studentId && e.activityId === evaluationData.activityId
     );
 
-    if (existingIndex > -1) {
-        updatedEvaluations[existingIndex] = { ...updatedEvaluations[existingIndex], ...evaluationData };
+    if (existingEvalIndex > -1) {
+        updatedEvaluations[existingEvalIndex] = { ...updatedEvaluations[existingEvalIndex], ...evaluationData };
     } else {
         const newEvaluation: StudentEvaluation = {
             id: `se${Date.now()}`,
@@ -281,25 +281,27 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         };
         updatedEvaluations.push(newEvaluation);
     }
-    
     mockStudentEvaluations = updatedEvaluations;
     saveToStorage('mock-student-evaluations-storage', mockStudentEvaluations);
-    
-    const statusIndex = mockActivityStatuses.findIndex(
+
+    // Now, correctly update the activity status
+    let updatedStatuses = [...mockActivityStatuses];
+    const statusIndex = updatedStatuses.findIndex(
         s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
     );
 
-    if(statusIndex > -1) {
-        mockActivityStatuses[statusIndex].status = status;
-        mockActivityStatuses[statusIndex].totalScore = evaluationData.totalScore;
+    if (statusIndex > -1) {
+        updatedStatuses[statusIndex].status = status;
+        updatedStatuses[statusIndex].totalScore = evaluationData.totalScore;
     } else {
-         mockActivityStatuses.push({
+        updatedStatuses.push({
             studentId: evaluationData.studentId,
             activityId: evaluationData.activityId,
             status: status,
             totalScore: evaluationData.totalScore
         });
     }
+    mockActivityStatuses = updatedStatuses;
     saveToStorage('mock-activity-statuses-storage', mockActivityStatuses);
 };
 
@@ -914,5 +916,6 @@ export const predefinedActivityTemplates = [
         criteria: designRubric
     },
 ];
+
 
 
