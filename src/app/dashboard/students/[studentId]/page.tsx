@@ -66,7 +66,7 @@ export default function StudentProfilePage() {
         institution: student.institution
     }, 'Student'); // Role doesn't matter much here, filters are key
 
-    let activities = relevantProjects.flatMap(project => project.allActivities);
+    let activities = relevantProjects.flatMap(project => project.activities);
     
     if (activityIdFromQuery) {
         activities = activities.filter(act => act.id === activityIdFromQuery);
@@ -299,5 +299,6 @@ export default function StudentProfilePage() {
     </div>
   );
 }
+
 
 
