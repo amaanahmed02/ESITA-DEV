@@ -4,7 +4,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { mockStudents } from '@/data/mock';
+import { getStudentByUserId } from '@/data/mock';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -25,7 +25,7 @@ export default function MyProgressRedirectPage() {
     }
 
     // Find the student record associated with the logged-in user
-    const studentRecord = mockStudents.find(s => s.userId === user.id);
+    const studentRecord = getStudentByUserId(user.id);
 
     if (studentRecord) {
       // Redirect to the canonical student profile page

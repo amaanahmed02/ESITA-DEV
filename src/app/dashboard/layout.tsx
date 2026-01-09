@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { addHistoryItem } from '@/lib/history';
-import { getProjectById, getActivityById, getStudentById, mockStudents } from '@/data/mock';
+import { getProjectById, getActivityById, getStudentById, getStudentByUserId } from '@/data/mock';
 import GlobalFilters from '@/components/layout/GlobalFilters';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { FilterProvider } from '@/contexts/FilterContext';
@@ -72,7 +72,7 @@ const getPageTitle = (pathname: string, role: string | null, userId?: string): s
   if (pathname === '/dashboard/my-progress') return 'My Progress';
   
   // Handle student's own reports page title
-  const student = mockStudents.find(s => s.userId === userId);
+  const student = getStudentByUserId(userId);
   if (role === 'Student' && parts[1] === 'students' && student && parts[2] === student.id) {
     return "My Reports";
   }
@@ -148,7 +148,7 @@ export default function DashboardLayout({
 
   const studentRecord = React.useMemo(() => {
     if (role === 'Student' && user) {
-        return mockStudents.find(s => s.userId === user.id);
+        return getStudentByUserId(user.id);
     }
     return undefined;
   }, [role, user]);

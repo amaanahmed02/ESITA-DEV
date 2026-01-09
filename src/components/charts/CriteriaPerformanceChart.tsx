@@ -3,7 +3,7 @@
 "use client"
 
 import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ChartData {
@@ -13,7 +13,6 @@ interface ChartData {
 
 interface CriteriaPerformanceChartProps {
     data: ChartData[];
-    forPdf?: boolean;
 }
 
 const getHeatmapColor = (performance: number): string => {
@@ -72,3 +71,4 @@ const CriteriaPerformanceChart: React.FC<CriteriaPerformanceChartProps> = ({ dat
 };
 
 export default CriteriaPerformanceChart;
+

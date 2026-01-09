@@ -26,29 +26,38 @@ const saveToStorage = <T>(key: string, value: T) => {
     }
 };
 
-let mockUsers: (User & { password?: string })[] = loadFromStorage('mock-users-storage', [
-    // Add a default Admin user if one doesn't exist
-    ...(loadFromStorage('mock-users-storage', []) as (User & { password?: string })[]).some(u => u.role === 'Admin') ? [] : [{
+let mockUsers: (User & { password?: string })[] = loadFromStorage('mock-users-storage', []);
+if (mockUsers.length === 0 || !mockUsers.some(u => u.role === 'Admin')) {
+    mockUsers.unshift({
         id: 'admin-user',
         name: 'Host Admin',
         email: 'admin@esita.com',
         role: 'Admin',
-        password: 'password' // In a real app, this would be securely handled
-    }]
-]);
+        password: 'password'
+    });
+}
 
 
-export let mockStudents: Student[] = loadFromStorage('mock-students-storage', []);
-export let mockProjects: Project[] = loadFromStorage('mock-projects-storage', []);
-export let mockActivityStatuses: ActivityStatus[] = loadFromStorage('mock-activity-statuses-storage', []);
-export let mockStudentEvaluations: StudentEvaluation[] = loadFromStorage('mock-student-evaluations-storage', []);
+let mockStudents: Student[] = loadFromStorage('mock-students-storage', []);
+let mockProjects: Project[] = loadFromStorage('mock-projects-storage', []);
+let mockActivityStatuses: ActivityStatus[] = loadFromStorage('mock-activity-statuses-storage', []);
+let mockStudentEvaluations: StudentEvaluation[] = loadFromStorage('mock-student-evaluations-storage', []);
+
+
+const persistAllData = () => {
+    saveToStorage('mock-users-storage', mockUsers);
+    saveToStorage('mock-students-storage', mockStudents);
+    saveToStorage('mock-projects-storage', mockProjects);
+    saveToStorage('mock-activity-statuses-storage', mockActivityStatuses);
+    saveToStorage('mock-student-evaluations-storage', mockStudentEvaluations);
+}
 
 
 // --- User Management ---
 export const addMockUser = (user: User, password?: string) => {
     if (!mockUsers.some(u => u.email === user.email)) {
         mockUsers.push({ ...user, password });
-        saveToStorage('mock-users-storage', mockUsers);
+        persistAllData();
     }
 };
 
@@ -132,7 +141,7 @@ export const addMockStudent = (studentData: Omit<Student, 'id'>, filters: Studio
         ...filters
     };
     mockStudents.push(newStudent);
-    saveToStorage('mock-students-storage', mockStudents);
+    persistAllData();
 };
 
 export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>[], filters: StudioFilter): number => {
@@ -154,7 +163,7 @@ export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' 
   });
 
   if (addedCount > 0) {
-    saveToStorage('mock-students-storage', mockStudents);
+    persistAllData();
   }
   return addedCount;
 };
@@ -163,7 +172,7 @@ export const removeMockStudent = (studentId: string) => {
   const index = mockStudents.findIndex(s => s.id === studentId);
   if (index > -1) {
     mockStudents.splice(index, 1);
-    saveToStorage('mock-students-storage', mockStudents);
+    persistAllData();
   }
 };
 
@@ -179,14 +188,14 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'activities'
       allActivities: [],
     };
     mockProjects.unshift(newProject);
-    saveToStorage('mock-projects-storage', mockProjects);
+    persistAllData();
 };
 
 export const removeMockProject = (projectId: string) => {
     const projectIndex = mockProjects.findIndex(p => p.id === projectId);
     if(projectIndex !== -1) {
         mockProjects.splice(projectIndex, 1);
-        saveToStorage('mock-projects-storage', mockProjects);
+        persistAllData();
     }
 };
 
@@ -230,7 +239,7 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
         project.activities.sort((a,b) => allActivitiesIds.indexOf(a.id) - allActivitiesIds.indexOf(b.id));
     }
   }
-  saveToStorage('mock-projects-storage', mockProjects);
+  persistAllData();
 };
 
 // --- Data Retrieval Functions ---
@@ -249,6 +258,10 @@ export const getActivityById = (activityId: string): Activity | undefined => {
     return undefined;
 };
 export const getStudentById = (studentId: string): Student | undefined => mockStudents.find(s => s.id === studentId);
+export const getStudentByUserId = (userId?: string): Student | undefined => {
+    if (!userId) return undefined;
+    return mockStudents.find(s => s.userId === userId);
+}
 
 export const getStudentActivityStatus = (studentId: string, activityId: string): ActivityStatus | undefined => {
     const status = mockActivityStatuses.find(as => as.studentId === studentId && as.activityId === activityId);
@@ -264,45 +277,44 @@ export const getStudentActivityStatus = (studentId: string, activityId: string):
 export const getStudentEvaluation = (studentId: string, activityId: string): StudentEvaluation | undefined =>
   mockStudentEvaluations.find(se => se.studentId === studentId && se.activityId === activityId);
 
+export const getProjectByActivityId = (activityId: string): Project | undefined => {
+    return mockProjects.find(p => p.allActivities.some(a => a.id === activityId));
+};
+
 
 // --- Evaluation and Status Management ---
 export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>, status: ActivityStatus['status']) => {
-    let updatedEvaluations = [...mockStudentEvaluations];
-    const existingEvalIndex = updatedEvaluations.findIndex(
+    const existingEvalIndex = mockStudentEvaluations.findIndex(
         e => e.studentId === evaluationData.studentId && e.activityId === evaluationData.activityId
     );
 
     if (existingEvalIndex > -1) {
-        updatedEvaluations[existingEvalIndex] = { ...updatedEvaluations[existingEvalIndex], ...evaluationData };
+        mockStudentEvaluations[existingEvalIndex] = { ...mockStudentEvaluations[existingEvalIndex], ...evaluationData };
     } else {
         const newEvaluation: StudentEvaluation = {
             id: `se${Date.now()}`,
             ...evaluationData,
         };
-        updatedEvaluations.push(newEvaluation);
+        mockStudentEvaluations.push(newEvaluation);
     }
-    mockStudentEvaluations = updatedEvaluations;
-    saveToStorage('mock-student-evaluations-storage', mockStudentEvaluations);
-
-    // Now, correctly update the activity status
-    let updatedStatuses = [...mockActivityStatuses];
-    const statusIndex = updatedStatuses.findIndex(
+    
+    const statusIndex = mockActivityStatuses.findIndex(
         s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
     );
 
     if (statusIndex > -1) {
-        updatedStatuses[statusIndex].status = status;
-        updatedStatuses[statusIndex].totalScore = evaluationData.totalScore;
+        mockActivityStatuses[statusIndex].status = status;
+        mockActivityStatuses[statusIndex].totalScore = evaluationData.totalScore;
     } else {
-        updatedStatuses.push({
+        mockActivityStatuses.push({
             studentId: evaluationData.studentId,
             activityId: evaluationData.activityId,
             status: status,
             totalScore: evaluationData.totalScore
         });
     }
-    mockActivityStatuses = updatedStatuses;
-    saveToStorage('mock-activity-statuses-storage', mockActivityStatuses);
+
+    persistAllData();
 };
 
 
@@ -367,10 +379,12 @@ export const getActivityClassAverages = (activityId: string, studioFilters: Stud
         criteriaTotals[c.id] = { totalAchieved: 0, count: 0 };
     });
 
+    let evaluatedStudentsCount = 0;
     students.forEach(student => {
         const evaluation = getStudentEvaluation(student.id, activityId);
         if (evaluation) {
             totalActivityScore += evaluation.totalScore || 0;
+            evaluatedStudentsCount++;
 
             evaluation.criteriaEvaluations.forEach(critEval => {
                 const criterion = activity.criteria.find(c => c.id === critEval.criteriaId);
@@ -387,7 +401,6 @@ export const getActivityClassAverages = (activityId: string, studioFilters: Stud
         }
     });
 
-    const evaluatedStudentsCount = mockStudentEvaluations.filter(e => e.activityId === activityId).length;
     const classAverageScore = evaluatedStudentsCount > 0 ? totalActivityScore / evaluatedStudentsCount : 0;
     
     const criteriaAverages = activity.criteria.map(criterion => {
@@ -918,4 +931,4 @@ export const predefinedActivityTemplates = [
 ];
 
 
-
+    

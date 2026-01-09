@@ -5,7 +5,7 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStudentById, getStudentEvaluation, mockProjects } from '@/data/mock';
+import { getStudentById, getStudentEvaluation, mockProjects, getMockStudents } from '@/data/mock';
 import type { Student } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -59,18 +59,10 @@ export default function StudentProfilePage() {
   const evaluatedActivitiesData = useMemo(() => {
     if (!studentId) return [];
 
-    let relevantProjects = mockProjects;
+    const studentData = getStudentById(studentId);
+    if (!studentData) return [];
 
-    // For students, filter projects based on their email domain
-    if (role === 'Student' && student?.email) {
-      const studentEmailDomain = student.email.split('@')[1];
-      relevantProjects = mockProjects.filter(project => {
-        // This is a simplification. In a real app, you'd have a better way to associate data.
-        // For this mock setup, we assume project institution string might contain a domain-like identifier.
-        // Or we could check against users associated with that institution. Let's stick to the project's own data.
-        return project.institution.toLowerCase().includes(studentEmailDomain.split('.')[0]);
-      });
-    }
+    let relevantProjects = mockProjects.filter(p => p.institution === studentData.institution && p.academicYear === studentData.academicYear && p.session === studentData.session && p.semester === studentData.semester);
 
     let activities = relevantProjects.flatMap(project => project.allActivities);
     
@@ -122,7 +114,7 @@ export default function StudentProfilePage() {
           })),
         };
       }).filter(item => item !== null) as { name: string, totalAchieved: number, maxPossible: number, overallComment?: string, criteria: any[] }[];
-  }, [studentId, activityIdFromQuery, student, role]);
+  }, [studentId, activityIdFromQuery]);
 
   const handleExportPdf = async () => {
     if (!student || evaluatedActivitiesData.length === 0) {
@@ -305,3 +297,4 @@ export default function StudentProfilePage() {
     </div>
   );
 }
+

@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getProjectById, updateProjectActivity, mockStudents, getStudentActivityStatus, getActivityById, mockProjects, predefinedActivityTemplates } from '@/data/mock';
+import { getProjectById, updateProjectActivity, getStudentActivityStatus, getActivityById, predefinedActivityTemplates, getStudentByUserId, getStudentById } from '@/data/mock';
 import type { Project, Activity, Criteria } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,6 @@ import { PlusCircle, Trash2, Edit3, Eye, BookOpen, Loader2, CheckCircle, Clock, 
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { getStudentById } from '@/data/mock';
 
 interface AddActivityFormProps {
   projectId: string;
@@ -309,9 +308,8 @@ export default function ProjectDetailPage() {
   const handleUseTemplate = (template: typeof predefinedActivityTemplates[number]) => {
      if (!project) return;
      
-     const originalProject = mockProjects.find(p => p.id === projectId);
      const activityId = `${projectId}-activity-${template.name.replace(/\s+/g, '-')}`;
-     const existingActivity = originalProject?.allActivities.find(a => a.id === activityId);
+     const existingActivity = project.allActivities.find(a => a.id === activityId);
 
      if(existingActivity) {
         updateProjectActivity(projectId, existingActivity, 'restore');
@@ -334,7 +332,7 @@ export default function ProjectDetailPage() {
   const studentActivityStatuses = useMemo(() => {
     if (!project) return [];
     if (role === 'Student' && user) {
-        const studentRecord = mockStudents.find(s => s.userId === user.id);
+        const studentRecord = getStudentByUserId(user.id);
         if (!studentRecord) return project.activities;
       
         return project.activities.map(activity => {
@@ -364,7 +362,7 @@ export default function ProjectDetailPage() {
   }
 
   // Find the student record for the logged-in user if they are a student
-  const student = role === 'Student' && user ? getStudentById(mockStudents.find(s => s.userId === user.id)?.id || '') : null;
+  const student = role === 'Student' && user ? getStudentByUserId(user.id) : null;
 
 
   return (

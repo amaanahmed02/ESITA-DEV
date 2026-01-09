@@ -1,9 +1,10 @@
 
+
 "use client";
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getActivityById, getStudentById, getStudentEvaluation, saveStudentEvaluation, getStudentActivityStatus, mockProjects } from '@/data/mock';
+import { getActivityById, getStudentById, getStudentEvaluation, saveStudentEvaluation, getStudentActivityStatus, getProjectByActivityId } from '@/data/mock';
 import type { Activity, Student, StudentEvaluation, CriteriaEvaluation, EvaluationLevelId, ActivityStatus } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -140,7 +141,7 @@ export default function StudentEvaluationPage() {
         description: `Evaluation for ${student.name} has been saved successfully.`
     });
     
-    const project = mockProjects.find(p => p.allActivities.some(a => a.id === activityId));
+    const project = getProjectByActivityId(activityId);
     const projectId = project ? project.id : null;
 
     if (projectId) {
@@ -340,5 +341,9 @@ export default function StudentEvaluationPage() {
     </div>
   );
 }
+
+    
+
+
 
     

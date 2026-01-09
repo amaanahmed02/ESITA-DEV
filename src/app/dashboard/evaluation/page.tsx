@@ -109,7 +109,7 @@ export default function EvaluationPage() {
   const projectStudentScores = useMemo(() => {
     if (!selectedProjectId) return null;
     return getProjectStudentScores(selectedProjectId);
-  }, [selectedProjectId]);
+  }, [selectedProjectId, studioStudents]); // Depend on studioStudents to re-calculate
 
   const projectActivities = useMemo(() => {
       if (!selectedProject) return [];
@@ -237,7 +237,7 @@ export default function EvaluationPage() {
           chartContainer.appendChild(chartElement);
           
           const tempRoot = createRoot(chartElement);
-          tempRoot.render(<CriteriaPerformanceChart data={chartData.criteriaAverages} forPdf={true} />);
+          tempRoot.render(<CriteriaPerformanceChart data={chartData.criteriaAverages} />);
           
           await new Promise(resolve => setTimeout(resolve, 500)); // Wait for render
           
@@ -528,11 +528,11 @@ function ActivityDetailDialog({ open, onOpenChange, activityId, activityName, st
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
-                    {chartData ? (
+                    {chartData && chartData.criteriaAverages.length > 0 ? (
                         <CriteriaPerformanceChart data={chartData.criteriaAverages} />
                     ) : (
                         <div className="h-80 flex items-center justify-center text-muted-foreground">
-                            Loading chart data...
+                           {chartData === null ? 'Loading chart data...' : 'No evaluation data available to display for this activity.'}
                         </div>
                     )}
                 </div>
