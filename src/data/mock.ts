@@ -73,6 +73,18 @@ export const getMockProjects = (filters: Partial<StudioFilter>, userRole: UserRo
     
     // Faculty and student see only their institution's projects
     if (!filters.institution || !filters.academicYear || !filters.session || !filters.semester) return [];
+    
+    if (userRole === 'Student') {
+        const userEmail = mockUsers.find(u => u.institution === filters.institution)?.email;
+        if (userEmail) {
+            const userDomain = userEmail.split('@')[1];
+            return mockProjects.filter(p => {
+                const projectUser = mockUsers.find(u => u.institution === p.institution);
+                return projectUser && projectUser.email?.endsWith(userDomain);
+            });
+        }
+    }
+
     return mockProjects.filter(p =>
         p.institution === filters.institution &&
         p.academicYear === filters.academicYear &&
@@ -94,6 +106,17 @@ export const getMockStudents = (filters: Partial<StudioFilter>, userRole: UserRo
     
     // Faculty sees only their institution's students
     if (!filters.institution || !filters.academicYear || !filters.session || !filters.semester) return [];
+
+    if (userRole === 'Student') {
+        const userEmail = mockUsers.find(u => u.institution === filters.institution)?.email;
+        if (userEmail) {
+            const userDomain = userEmail.split('@')[1];
+            return mockStudents.filter(s => {
+                return s.email?.endsWith(userDomain);
+            });
+        }
+    }
+    
     return mockStudents.filter(s => 
         s.institution === filters.institution &&
         s.academicYear === filters.academicYear &&
@@ -102,7 +125,7 @@ export const getMockStudents = (filters: Partial<StudioFilter>, userRole: UserRo
     );
 }
 
-export const addMockStudent = (studentData: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>, filters: StudioFilter) => {
+export const addMockStudent = (studentData: Omit<Student, 'id'>, filters: StudioFilter) => {
     const newStudent: Student = {
         id: `s${Date.now()}`,
         ...studentData,
@@ -244,19 +267,22 @@ export const getStudentEvaluation = (studentId: string, activityId: string): Stu
 
 // --- Evaluation and Status Management ---
 export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>, status: ActivityStatus['status']) => {
-    const existingIndex = mockStudentEvaluations.findIndex(
+    let updatedEvaluations = [...mockStudentEvaluations];
+    const existingIndex = updatedEvaluations.findIndex(
         e => e.studentId === evaluationData.studentId && e.activityId === evaluationData.activityId
     );
 
     if (existingIndex > -1) {
-        mockStudentEvaluations[existingIndex] = { ...mockStudentEvaluations[existingIndex], ...evaluationData };
+        updatedEvaluations[existingIndex] = { ...updatedEvaluations[existingIndex], ...evaluationData };
     } else {
         const newEvaluation: StudentEvaluation = {
             id: `se${Date.now()}`,
             ...evaluationData,
         };
-        mockStudentEvaluations.push(newEvaluation);
+        updatedEvaluations.push(newEvaluation);
     }
+    
+    mockStudentEvaluations = updatedEvaluations;
     saveToStorage('mock-student-evaluations-storage', mockStudentEvaluations);
     
     const statusIndex = mockActivityStatuses.findIndex(
@@ -888,4 +914,5 @@ export const predefinedActivityTemplates = [
         criteria: designRubric
     },
 ];
+
 
