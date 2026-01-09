@@ -4,7 +4,7 @@
 import type { User, UserRole } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { addMockUser, getUserByEmail, addMockStudents } from '@/data/mock';
+import { addMockUser, getUserByEmail, addMockStudent } from '@/data/mock'; // Changed import
 import { useToast } from '@/hooks/use-toast';
 
 // Extend the signup data type to include optional registerNumber
@@ -71,11 +71,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             throw new Error("Register Number is required for student signup.");
         }
         
-        const studentToAdd = {
+        const studentData = {
             name: newUser.name || '',
             email: newUser.email,
             rollNo: registerNumber,
-            userId: newUser.id,
+            userId: newUser.id, // Ensure userId is linked
         };
 
         const studentFilters = {
@@ -84,8 +84,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             session: newUser.session || '',
             semester: newUser.semester || ''
         };
-
-        addMockStudents([studentToAdd], studentFilters);
+        
+        // Use addMockStudent (singular) for direct, reliable saving
+        addMockStudent(studentData, studentFilters);
     }
 
     toast({

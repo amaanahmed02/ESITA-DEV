@@ -10,7 +10,7 @@ import type { Student } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { ListChecks, FileDown, Loader2 } from 'lucide-react';
+import { ListChecks, FileDown, Loader2, Key } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import dynamic from 'next/dynamic';
 import { Separator } from '@/components/ui/separator';
@@ -248,9 +248,15 @@ export default function StudentProfilePage() {
           <Avatar className="h-24 w-24">
             <AvatarFallback className="text-3xl bg-primary text-primary-foreground">{getInitials(student.name)}</AvatarFallback>
           </Avatar>
-          <div>
+          <div className="flex-1">
             <CardTitle className="text-3xl font-headline text-center sm:text-left">{student.name}</CardTitle>
             <CardDescription className="text-lg text-center sm:text-left">Register No: {student.rollNo}</CardDescription>
+             {role !== 'Student' && student.userId && (
+                <div className="text-center sm:text-left text-xs text-muted-foreground mt-2 flex items-center justify-center sm:justify-start gap-1.5">
+                    <Key className="h-3 w-3" />
+                    <span>User ID: {student.userId}</span>
+                </div>
+            )}
           </div>
         </CardHeader>
       </Card>
@@ -298,4 +304,3 @@ export default function StudentProfilePage() {
     </div>
   );
 }
-
