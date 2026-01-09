@@ -1,5 +1,4 @@
 
-
 import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType, UserRole } from '@/types';
 import { evaluationLevels } from '@/types';
 
