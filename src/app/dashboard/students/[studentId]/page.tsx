@@ -1,10 +1,11 @@
 
+
 "use client";
 
 import React, { useMemo, useEffect, useRef } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStudentById, getStudentEvaluation, mockProjects, mockStudents } from '@/data/mock';
+import { getStudentById, getStudentEvaluation, mockProjects, mockUsers } from '@/data/mock';
 import type { Student } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -45,8 +46,7 @@ export default function StudentProfilePage() {
   const activityIdFromQuery = searchParams.get('activityId');
 
   useEffect(() => {
-    const studentUser = mockStudents.find(s => s.id === studentId);
-    if (role === 'Student' && user?.id !== studentUser?.userId) {
+    if (role === 'Student' && user?.id !== student?.userId) {
       toast({
         title: "Access Denied",
         description: "You can only view your own performance report.",
@@ -54,27 +54,24 @@ export default function StudentProfilePage() {
       });
       router.replace('/dashboard/my-progress');
     }
-  }, [role, user, studentId, router, toast]);
+  }, [role, user, student, router, toast]);
 
   const evaluatedActivitiesData = useMemo(() => {
     if (!studentId) return [];
 
-    const userDomain = student?.email?.split('@')[1];
-    if (role === 'Student' && !userDomain) return [];
+    let relevantProjects = mockProjects;
 
-    let activities = mockProjects.flatMap(project => {
-        // If student, filter projects by matching email domain
-        if (role === 'Student') {
-            const projectUser = mockUsers.find(u => u.institution === project.institution);
-            const projectDomain = projectUser?.email?.split('@')[1];
-            if (projectDomain === userDomain) {
-                return project.allActivities;
-            }
-            return [];
-        }
-        // For faculty/admin, include all activities
-        return project.allActivities;
-    });
+    // For students, filter projects based on their email domain
+    if (role === 'Student' && student?.email) {
+      const studentEmailDomain = student.email.split('@')[1];
+      relevantProjects = mockProjects.filter(project => {
+        // Find if any user associated with the project's institution has the same email domain
+        const institutionUsers = mockUsers.filter(u => u.institution === project.institution);
+        return institutionUsers.some(u => u.email?.split('@')[1] === studentEmailDomain);
+      });
+    }
+
+    let activities = relevantProjects.flatMap(project => project.allActivities);
     
     if (activityIdFromQuery) {
         activities = activities.filter(act => act.id === activityIdFromQuery);
@@ -302,4 +299,3 @@ export default function StudentProfilePage() {
   );
 }
 
-    

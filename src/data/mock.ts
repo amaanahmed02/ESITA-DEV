@@ -888,3 +888,4 @@ export const predefinedActivityTemplates = [
         criteria: designRubric
     },
 ];
+
