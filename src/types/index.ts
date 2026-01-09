@@ -103,6 +103,6 @@ export interface ActivityStatus {
   studentId: string;
   activityId: string;
   status: 'Pending' | 'In Progress' | 'Completed';
-  averageEvaluationLevelId?: EvaluationLevelId;
-  totalScore?: number; // Added to store the score for display elsewhere
+  evaluatorId?: string;
+  totalScore?: number;
 }

@@ -75,7 +75,7 @@ const persistAllData = () => {
     }
 };
 
-// ** CRITICAL **: Always reload from storage before any read operation to ensure data consistency.
+// ** CRITICAL **: Always reload from storage before any read/write operation to ensure data consistency.
 const refreshData = () => {
     mockData = loadFromStorage();
 };
@@ -297,7 +297,6 @@ export const getStudentActivityStatus = (studentId: string, activityId: string):
         studentId,
         activityId,
         status: 'Pending',
-        totalScore: undefined,
     };
 };
 
@@ -338,18 +337,20 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
     );
 
+    const newStatusRecord: ActivityStatus = {
+        studentId: evaluationData.studentId,
+        activityId: evaluationData.activityId,
+        status: status,
+        totalScore: evaluationData.totalScore,
+        evaluatorId: evaluationData.evaluatorId,
+    };
+
     if (statusIndex > -1) {
         // Update existing status
-        mockData.activityStatuses[statusIndex].status = status;
-        mockData.activityStatuses[statusIndex].totalScore = evaluationData.totalScore;
+        mockData.activityStatuses[statusIndex] = newStatusRecord;
     } else {
         // Add new status
-        mockData.activityStatuses.push({
-            studentId: evaluationData.studentId,
-            activityId: evaluationData.activityId,
-            status: status,
-            totalScore: evaluationData.totalScore
-        });
+        mockData.activityStatuses.push(newStatusRecord);
     }
 
     // Part 3: Persist all changes to localStorage

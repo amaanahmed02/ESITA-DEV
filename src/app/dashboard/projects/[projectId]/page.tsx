@@ -330,20 +330,18 @@ export default function ProjectDetailPage() {
   };
 
   const studentActivityStatuses = useMemo(() => {
-    if (!project) return [];
-    if (role === 'Student' && user) {
-        const studentRecord = getStudentByUserId(user.id);
-        if (!studentRecord) return project.activities.map(act => ({...act, studentStatus: 'Pending'}));
-      
-        return project.activities.map(activity => {
-            const status = getStudentActivityStatus(studentRecord.id, activity.id);
-            return {
-              ...activity,
-              studentStatus: status?.status || 'Pending',
-            };
-        });
-    }
-    return project.activities;
+    if (!project || role !== 'Student' || !user) return project?.activities || [];
+    
+    const studentRecord = getStudentByUserId(user.id);
+    if (!studentRecord) return project.activities;
+
+    return project.activities.map(activity => {
+      const status = getStudentActivityStatus(studentRecord.id, activity.id);
+      return {
+        ...activity,
+        studentStatus: status?.status || 'Pending',
+      };
+    });
 }, [project, role, user]);
 
   const usedTemplateNames = useMemo(() => {
@@ -444,10 +442,10 @@ export default function ProjectDetailPage() {
                                 <p className="text-lg font-bold text-primary">{activity.weightage}%</p>
                             </div>
                           )}
-                           {role === 'Student' && (activity as Activity & {studentStatus: string}).studentStatus && (
-                            <Badge variant={(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? 'default' : 'secondary'} className="capitalize whitespace-nowrap">
-                            {(activity as Activity & {studentStatus: string}).studentStatus === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
-                              {(activity as Activity & {studentStatus: string}).studentStatus}
+                           {role === 'Student' && (activity as any).studentStatus && (
+                            <Badge variant={(activity as any).studentStatus === 'Completed' ? 'default' : 'secondary'} className="capitalize whitespace-nowrap">
+                            {(activity as any).studentStatus === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
+                              {(activity as any).studentStatus}
                             </Badge>
                           )}
                           {role === 'Student' && student && (
@@ -537,5 +535,6 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
+
 
 
