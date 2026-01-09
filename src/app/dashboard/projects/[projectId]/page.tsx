@@ -338,8 +338,8 @@ export default function ProjectDetailPage() {
         return project.activities.map(activity => {
             const status = getStudentActivityStatus(studentRecord.id, activity.id);
             return {
-            ...activity,
-            studentStatus: status?.status || 'Pending',
+              ...activity,
+              studentStatus: status?.status || 'Pending',
             };
         });
     }
@@ -537,3 +537,4 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
+

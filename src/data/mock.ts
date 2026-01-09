@@ -282,17 +282,28 @@ export const getStudentByUserId = (userId?: string): Student | undefined => {
     return mockData.students.find(s => s.userId === userId);
 }
 
-export const getStudentActivityStatus = (studentId: string, activityId: string): ActivityStatus | undefined => {
+export const getStudentActivityStatus = (studentId: string, activityId: string): ActivityStatus => {
     refreshData();
-    const status = mockData.activityStatuses.find(as => as.studentId === studentId && as.activityId === activityId);
-    if(status && status.totalScore === undefined) {
-        const evaluation = getStudentEvaluation(studentId, activityId);
-        if (evaluation?.totalScore !== undefined) {
-            status.totalScore = evaluation.totalScore;
-        }
+    const evaluation = getStudentEvaluation(studentId, activityId);
+    if (evaluation) {
+        // Find the status record if it exists
+        const existingStatus = mockData.activityStatuses.find(s => s.studentId === studentId && s.activityId === activityId);
+        return {
+            studentId,
+            activityId,
+            status: existingStatus?.status || 'Completed', // Default to completed if eval exists but status doesn't
+            totalScore: evaluation.totalScore,
+        };
     }
-    return status;
-}
+    // If no evaluation exists, it's always pending.
+    return {
+        studentId,
+        activityId,
+        status: 'Pending',
+        totalScore: undefined,
+    };
+};
+
 
 export const getStudentEvaluation = (studentId: string, activityId: string): StudentEvaluation | undefined => {
   refreshData();
@@ -308,30 +319,34 @@ export const getProjectByActivityId = (activityId: string): Project | undefined 
 export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>, status: ActivityStatus['status']) => {
     refreshData();
     
-    // Update or add the evaluation
+    // Part 1: Upsert the evaluation record
     const existingEvalIndex = mockData.studentEvaluations.findIndex(
         e => e.studentId === evaluationData.studentId && e.activityId === evaluationData.activityId
     );
 
     if (existingEvalIndex > -1) {
+        // Update existing evaluation
         mockData.studentEvaluations[existingEvalIndex] = { ...mockData.studentEvaluations[existingEvalIndex], ...evaluationData };
     } else {
+        // Add new evaluation
         const newEvaluation: StudentEvaluation = {
-            id: `se${Date.now()}`,
+            id: `se-${Date.now()}`,
             ...evaluationData,
         };
         mockData.studentEvaluations.push(newEvaluation);
     }
     
-    // Update or add the activity status
+    // Part 2: Upsert the activity status record
     const statusIndex = mockData.activityStatuses.findIndex(
         s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
     );
 
     if (statusIndex > -1) {
+        // Update existing status
         mockData.activityStatuses[statusIndex].status = status;
         mockData.activityStatuses[statusIndex].totalScore = evaluationData.totalScore;
     } else {
+        // Add new status
         mockData.activityStatuses.push({
             studentId: evaluationData.studentId,
             activityId: evaluationData.activityId,
@@ -340,6 +355,7 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         });
     }
 
+    // Part 3: Persist all changes to localStorage
     persistAllData();
 };
 
