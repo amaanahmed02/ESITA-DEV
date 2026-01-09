@@ -68,9 +68,6 @@ const loadFromStorage = (): MockData => {
     }
 };
 
-// Load data once on script initialization
-mockData = loadFromStorage();
-
 // Helper function to safely save data to localStorage
 const persistAllData = () => {
     if (typeof window !== 'undefined') {
@@ -78,9 +75,15 @@ const persistAllData = () => {
     }
 };
 
+// ** CRITICAL **: Always reload from storage before any read operation to ensure data consistency.
+const refreshData = () => {
+    mockData = loadFromStorage();
+};
+
 
 // --- User Management ---
 export const addMockUser = (user: User, password?: string) => {
+    refreshData();
     if (!mockData.users.some(u => u.email === user.email)) {
         mockData.users.push({ ...user, password });
         persistAllData();
@@ -88,6 +91,7 @@ export const addMockUser = (user: User, password?: string) => {
 };
 
 export const getUserByEmail = (email: string): (User & { password?: string }) | undefined => {
+    refreshData();
     return mockData.users.find(u => u.email?.toLowerCase() === email.toLowerCase());
 };
 
@@ -96,6 +100,7 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
 type StudioFilter = { academicYear: string; session: SessionType; semester: string; institution: string; };
 
 export const getMockProjects = (filters: Partial<StudioFilter>, userRole: UserRole): Project[] => {
+    refreshData();
     // Admin sees all projects that match the academic filters
     if (userRole === 'Admin') {
         return mockData.projects.filter(p =>
@@ -118,6 +123,7 @@ export const getMockProjects = (filters: Partial<StudioFilter>, userRole: UserRo
 };
 
 export const getMockStudents = (filters: Partial<StudioFilter>, userRole: UserRole): Student[] => {
+    refreshData();
     // Admin sees all students that match the academic filters
     if (userRole === 'Admin') {
          return mockData.students.filter(s => 
@@ -140,6 +146,7 @@ export const getMockStudents = (filters: Partial<StudioFilter>, userRole: UserRo
 }
 
 export const addMockStudent = (studentData: Omit<Student, 'id'>, filters: StudioFilter) => {
+    refreshData();
     const newStudent: Student = {
         id: `s${Date.now()}`,
         ...studentData,
@@ -150,6 +157,7 @@ export const addMockStudent = (studentData: Omit<Student, 'id'>, filters: Studio
 };
 
 export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' | 'academicYear' | 'session' | 'semester'>[], filters: StudioFilter): number => {
+  refreshData();
   const studioStudents = getMockStudents(filters, 'Faculty'); // Use faculty role to get institution-specific students
   const existingRollNos = new Set(studioStudents.map(s => s.rollNo.toLowerCase()));
   let addedCount = 0;
@@ -174,6 +182,7 @@ export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' 
 };
 
 export const removeMockStudent = (studentId: string) => {
+  refreshData();
   mockData.students = mockData.students.filter(s => s.id !== studentId);
   persistAllData();
 };
@@ -181,6 +190,7 @@ export const removeMockStudent = (studentId: string) => {
 
 // --- Project and Activity Management ---
 export const addMockProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>, filters: StudioFilter) => {
+    refreshData();
     const projectId = `p${Date.now()}`;
     const newProject: Project = {
       id: projectId,
@@ -194,11 +204,13 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'activities'
 };
 
 export const removeMockProject = (projectId: string) => {
+    refreshData();
     mockData.projects = mockData.projects.filter(p => p.id !== projectId);
     persistAllData();
 };
 
 export const updateProjectActivity = (projectId: string, activityToUpdate: Activity, action: 'add' | 'update' | 'remove' | 'restore') => {
+  refreshData();
   const projectIndex = mockData.projects.findIndex(p => p.id === projectId);
   if (projectIndex === -1) {
     console.error("Project not found for update:", projectId);
@@ -242,27 +254,36 @@ export const updateProjectActivity = (projectId: string, activityToUpdate: Activ
 };
 
 // --- Data Retrieval Functions ---
-export const getProjectById = (projectId: string): Project | undefined => mockData.projects.find(p => p.id === projectId);
-
+export const getProjectById = (projectId: string): Project | undefined => {
+    refreshData();
+    return mockData.projects.find(p => p.id === projectId);
+}
 export const getAllInstitutions = (): string[] => {
+    refreshData();
     const institutions = new Set(mockData.projects.map(p => p.institution));
     return Array.from(institutions);
 };
 
 export const getActivityById = (activityId: string): Activity | undefined => {
+    refreshData();
     for (const project of mockData.projects) {
         const activity = project.allActivities.find(a => a.id === activityId);
         if (activity) return activity;
     }
     return undefined;
 };
-export const getStudentById = (studentId: string): Student | undefined => mockData.students.find(s => s.id === studentId);
+export const getStudentById = (studentId: string): Student | undefined => {
+    refreshData();
+    return mockData.students.find(s => s.id === studentId);
+}
 export const getStudentByUserId = (userId?: string): Student | undefined => {
     if (!userId) return undefined;
+    refreshData();
     return mockData.students.find(s => s.userId === userId);
 }
 
 export const getStudentActivityStatus = (studentId: string, activityId: string): ActivityStatus | undefined => {
+    refreshData();
     const status = mockData.activityStatuses.find(as => as.studentId === studentId && as.activityId === activityId);
     if(status && status.totalScore === undefined) {
         const evaluation = getStudentEvaluation(studentId, activityId);
@@ -273,16 +294,21 @@ export const getStudentActivityStatus = (studentId: string, activityId: string):
     return status;
 }
 
-export const getStudentEvaluation = (studentId: string, activityId: string): StudentEvaluation | undefined =>
-  mockData.studentEvaluations.find(se => se.studentId === studentId && se.activityId === activityId);
-
+export const getStudentEvaluation = (studentId: string, activityId: string): StudentEvaluation | undefined => {
+  refreshData();
+  return mockData.studentEvaluations.find(se => se.studentId === studentId && se.activityId === activityId);
+}
 export const getProjectByActivityId = (activityId: string): Project | undefined => {
+    refreshData();
     return mockData.projects.find(p => p.allActivities.some(a => a.id === activityId));
 };
 
 
 // --- Evaluation and Status Management ---
 export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'id'>, status: ActivityStatus['status']) => {
+    refreshData();
+    
+    // Update or add the evaluation
     const existingEvalIndex = mockData.studentEvaluations.findIndex(
         e => e.studentId === evaluationData.studentId && e.activityId === evaluationData.activityId
     );
@@ -297,6 +323,7 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
         mockData.studentEvaluations.push(newEvaluation);
     }
     
+    // Update or add the activity status
     const statusIndex = mockData.activityStatuses.findIndex(
         s => s.studentId === evaluationData.studentId && s.activityId === evaluationData.activityId
     );
@@ -319,6 +346,7 @@ export const saveStudentEvaluation = (evaluationData: Omit<StudentEvaluation, 'i
 
 // --- Aggregation Functions ---
 export const getProjectStudentScores = (projectId: string) => {
+    refreshData();
     const project = getProjectById(projectId);
     if (!project) return null;
 
@@ -364,6 +392,7 @@ export const getProjectStudentScores = (projectId: string) => {
 };
     
 export const getActivityClassAverages = (activityId: string, studioFilters: StudioFilter) => {
+    refreshData();
     const activity = getActivityById(activityId);
     const students = getMockStudents(studioFilters, 'Faculty');
     
