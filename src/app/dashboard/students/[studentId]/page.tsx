@@ -5,8 +5,8 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStudentById, getStudentEvaluation, mockProjects, getMockStudents } from '@/data/mock';
-import type { Student } from '@/types';
+import { getStudentById, getStudentEvaluation, getMockProjects } from '@/data/mock';
+import type { Student, SessionType } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -57,12 +57,14 @@ export default function StudentProfilePage() {
   }, [role, user, student, router, toast]);
 
   const evaluatedActivitiesData = useMemo(() => {
-    if (!studentId) return [];
+    if (!student) return [];
 
-    const studentData = getStudentById(studentId);
-    if (!studentData) return [];
-
-    let relevantProjects = mockProjects.filter(p => p.institution === studentData.institution && p.academicYear === studentData.academicYear && p.session === studentData.session && p.semester === studentData.semester);
+    const relevantProjects = getMockProjects({
+        academicYear: student.academicYear,
+        session: student.session,
+        semester: student.semester,
+        institution: student.institution
+    }, 'Student'); // Role doesn't matter much here, filters are key
 
     let activities = relevantProjects.flatMap(project => project.allActivities);
     
@@ -71,7 +73,7 @@ export default function StudentProfilePage() {
     }
 
     return activities.map(activity => {
-        const evaluation = getStudentEvaluation(studentId, activity.id);
+        const evaluation = getStudentEvaluation(student.id, activity.id);
         if (!evaluation || evaluation.totalScore === undefined || activity.criteria.length === 0) {
           return null;
         }
@@ -114,7 +116,7 @@ export default function StudentProfilePage() {
           })),
         };
       }).filter(item => item !== null) as { name: string, totalAchieved: number, maxPossible: number, overallComment?: string, criteria: any[] }[];
-  }, [studentId, activityIdFromQuery]);
+  }, [student, activityIdFromQuery]);
 
   const handleExportPdf = async () => {
     if (!student || evaluatedActivitiesData.length === 0) {
