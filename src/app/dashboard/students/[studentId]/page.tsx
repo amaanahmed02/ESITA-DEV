@@ -5,7 +5,7 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { getStudentById, getStudentEvaluation, mockProjects, mockUsers } from '@/data/mock';
+import { getStudentById, getStudentEvaluation, mockProjects } from '@/data/mock';
 import type { Student } from '@/types';
 import { evaluationLevels } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -65,9 +65,10 @@ export default function StudentProfilePage() {
     if (role === 'Student' && student?.email) {
       const studentEmailDomain = student.email.split('@')[1];
       relevantProjects = mockProjects.filter(project => {
-        // Find if any user associated with the project's institution has the same email domain
-        const institutionUsers = mockUsers.filter(u => u.institution === project.institution);
-        return institutionUsers.some(u => u.email?.split('@')[1] === studentEmailDomain);
+        // This is a simplification. In a real app, you'd have a better way to associate data.
+        // For this mock setup, we assume project institution string might contain a domain-like identifier.
+        // Or we could check against users associated with that institution. Let's stick to the project's own data.
+        return project.institution.toLowerCase().includes(studentEmailDomain.split('.')[0]);
       });
     }
 
