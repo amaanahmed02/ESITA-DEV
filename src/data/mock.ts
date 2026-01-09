@@ -284,18 +284,15 @@ export const getStudentByUserId = (userId?: string): Student | undefined => {
 
 export const getStudentActivityStatus = (studentId: string, activityId: string): ActivityStatus => {
     refreshData();
-    const evaluation = getStudentEvaluation(studentId, activityId);
-    if (evaluation) {
-        // Find the status record if it exists
-        const existingStatus = mockData.activityStatuses.find(s => s.studentId === studentId && s.activityId === activityId);
-        return {
-            studentId,
-            activityId,
-            status: existingStatus?.status || 'Completed', // Default to completed if eval exists but status doesn't
-            totalScore: evaluation.totalScore,
-        };
+    const statusRecord = mockData.activityStatuses.find(
+        s => s.studentId === studentId && s.activityId === activityId
+    );
+
+    if (statusRecord) {
+        return statusRecord;
     }
-    // If no evaluation exists, it's always pending.
+    
+    // If no explicit status record exists, it's 'Pending'
     return {
         studentId,
         activityId,
