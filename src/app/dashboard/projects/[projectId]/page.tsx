@@ -333,7 +333,7 @@ export default function ProjectDetailPage() {
     if (!project) return [];
     if (role === 'Student' && user) {
         const studentRecord = getStudentByUserId(user.id);
-        if (!studentRecord) return project.activities;
+        if (!studentRecord) return project.activities.map(act => ({...act, studentStatus: 'Pending'}));
       
         return project.activities.map(activity => {
             const status = getStudentActivityStatus(studentRecord.id, activity.id);
@@ -344,7 +344,7 @@ export default function ProjectDetailPage() {
         });
     }
     return project.activities;
-  }, [project, role, user]);
+}, [project, role, user]);
 
   const usedTemplateNames = useMemo(() => {
     if (!project) return new Set<string>();
@@ -537,5 +537,3 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
-
-    
