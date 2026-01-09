@@ -338,11 +338,11 @@ export default function ProjectDetailPage() {
         return project.activities;
     }
     return project.activities.map(activity => {
-        // Always get the fresh status directly from the source
+        // Always get the fresh status directly from the source on every render
         const statusInfo = getStudentActivityStatus(studentRecord.id, activity.id);
         return {
             ...activity,
-            studentStatus: statusInfo.status, // Directly use the status from the source
+            studentStatus: statusInfo.status, 
         };
     });
   }, [project, role, user]);
@@ -447,7 +447,7 @@ export default function ProjectDetailPage() {
                             </div>
                           )}
                            {role === 'Student' && (activity as any).studentStatus && (
-                            <Badge variant={(activity as any).studentStatus === 'Completed' ? 'default' : 'secondary'} className="capitalize whitespace-nowrap">
+                            <Badge variant={(activity as any).studentStatus === 'Completed' ? 'default' : (activity as any).studentStatus === 'In Progress' ? 'secondary' : 'outline'} className="capitalize whitespace-nowrap">
                             {(activity as any).studentStatus === 'Completed' ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
                               {(activity as any).studentStatus}
                             </Badge>
@@ -539,6 +539,5 @@ export default function ProjectDetailPage() {
     </div>
   );
 }
-
 
     
