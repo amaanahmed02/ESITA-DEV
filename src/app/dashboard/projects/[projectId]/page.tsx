@@ -330,19 +330,23 @@ export default function ProjectDetailPage() {
   };
 
   const studentActivityStatuses = useMemo(() => {
-    if (!project || role !== 'Student' || !user) return project?.activities || [];
-    
+    if (!project || role !== 'Student' || !user) {
+        return project?.activities || [];
+    }
     const studentRecord = getStudentByUserId(user.id);
-    if (!studentRecord) return project.activities;
-
+    if (!studentRecord) {
+        return project.activities;
+    }
     return project.activities.map(activity => {
-      const status = getStudentActivityStatus(studentRecord.id, activity.id);
-      return {
-        ...activity,
-        studentStatus: status?.status || 'Pending',
-      };
+        // Always get the fresh status directly from the source
+        const statusInfo = getStudentActivityStatus(studentRecord.id, activity.id);
+        return {
+            ...activity,
+            studentStatus: statusInfo.status, // Directly use the status from the source
+        };
     });
-}, [project, role, user]);
+  }, [project, role, user]);
+
 
   const usedTemplateNames = useMemo(() => {
     if (!project) return new Set<string>();
@@ -537,4 +541,4 @@ export default function ProjectDetailPage() {
 }
 
 
-
+    
