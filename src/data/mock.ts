@@ -1,6 +1,6 @@
 
 
-import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType } from '@/types';
+import type { User, Student, Project, Activity, StudentEvaluation, EvaluationLevelId, ActivityStatus, Criteria, SessionType, UserRole } from '@/types';
 import { evaluationLevels } from '@/types';
 
 
@@ -70,7 +70,7 @@ export const getUserByEmail = (email: string): (User & { password?: string }) | 
 type StudioFilter = { academicYear: string; session: SessionType; semester: string; institution: string; };
 
 export const getMockProjects = (filters: Partial<StudioFilter>, userRole: UserRole): Project[] => {
-    // Admin sees all projects that match the academic filters, ignoring institution
+    // Admin sees all projects that match the academic filters
     if (userRole === 'Admin') {
         return mockProjects.filter(p =>
             (!filters.academicYear || p.academicYear === filters.academicYear) &&
@@ -80,20 +80,9 @@ export const getMockProjects = (filters: Partial<StudioFilter>, userRole: UserRo
         );
     }
     
-    // Faculty and student see only their institution's projects
+    // Faculty and student see only their institution's projects that match all filters
     if (!filters.institution || !filters.academicYear || !filters.session || !filters.semester) return [];
     
-    if (userRole === 'Student') {
-        const userEmail = mockUsers.find(u => u.institution === filters.institution)?.email;
-        if (userEmail) {
-            const userDomain = userEmail.split('@')[1];
-            return mockProjects.filter(p => {
-                const projectUser = mockUsers.find(u => u.institution === p.institution);
-                return projectUser && projectUser.email?.endsWith(userDomain);
-            });
-        }
-    }
-
     return mockProjects.filter(p =>
         p.institution === filters.institution &&
         p.academicYear === filters.academicYear &&
@@ -103,7 +92,7 @@ export const getMockProjects = (filters: Partial<StudioFilter>, userRole: UserRo
 };
 
 export const getMockStudents = (filters: Partial<StudioFilter>, userRole: UserRole): Student[] => {
-    // Admin sees all students that match the academic filters, ignoring institution
+    // Admin sees all students that match the academic filters
     if (userRole === 'Admin') {
          return mockStudents.filter(s => 
             (!filters.academicYear || s.academicYear === filters.academicYear) &&
@@ -113,18 +102,8 @@ export const getMockStudents = (filters: Partial<StudioFilter>, userRole: UserRo
         );
     }
     
-    // Faculty sees only their institution's students
+    // Faculty and Student see only their institution's students matching all filters
     if (!filters.institution || !filters.academicYear || !filters.session || !filters.semester) return [];
-
-    if (userRole === 'Student') {
-        const userEmail = mockUsers.find(u => u.institution === filters.institution)?.email;
-        if (userEmail) {
-            const userDomain = userEmail.split('@')[1];
-            return mockStudents.filter(s => {
-                return s.email?.endsWith(userDomain);
-            });
-        }
-    }
     
     return mockStudents.filter(s => 
         s.institution === filters.institution &&
@@ -169,16 +148,13 @@ export const addMockStudents = (newStudents: Omit<Student, 'id' | 'institution' 
 };
 
 export const removeMockStudent = (studentId: string) => {
-  const index = mockStudents.findIndex(s => s.id === studentId);
-  if (index > -1) {
-    mockStudents.splice(index, 1);
-    persistAllData();
-  }
+  mockStudents = mockStudents.filter(s => s.id !== studentId);
+  persistAllData();
 };
 
 
 // --- Project and Activity Management ---
-export const addMockProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>, filters: { academicYear: string; session: SessionType; semester: string; institution: string; }) => {
+export const addMockProject = (newProjectData: Omit<Project, 'id' | 'activities' | 'allActivities' | 'academicYear' | 'session' | 'semester' | 'institution'>, filters: StudioFilter) => {
     const projectId = `p${Date.now()}`;
     const newProject: Project = {
       id: projectId,
@@ -192,11 +168,8 @@ export const addMockProject = (newProjectData: Omit<Project, 'id' | 'activities'
 };
 
 export const removeMockProject = (projectId: string) => {
-    const projectIndex = mockProjects.findIndex(p => p.id === projectId);
-    if(projectIndex !== -1) {
-        mockProjects.splice(projectIndex, 1);
-        persistAllData();
-    }
+    mockProjects = mockProjects.filter(p => p.id !== projectId);
+    persistAllData();
 };
 
 export const updateProjectActivity = (projectId: string, activityToUpdate: Activity, action: 'add' | 'update' | 'remove' | 'restore') => {

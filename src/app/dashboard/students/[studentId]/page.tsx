@@ -61,7 +61,7 @@ export default function StudentProfilePage() {
 
     const relevantProjects = getMockProjects({
         academicYear: student.academicYear,
-        session: student.session,
+        session: student.session as SessionType,
         semester: student.semester,
         institution: student.institution
     }, 'Student'); // Role doesn't matter much here, filters are key
@@ -299,4 +299,5 @@ export default function StudentProfilePage() {
     </div>
   );
 }
+
 

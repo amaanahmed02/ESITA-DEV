@@ -4,7 +4,7 @@
 import type { User, UserRole } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { addMockUser, getUserByEmail, addMockStudent } from '@/data/mock'; // Changed import
+import { addMockUser, getUserByEmail, addMockStudent } from '@/data/mock';
 import { useToast } from '@/hooks/use-toast';
 
 // Extend the signup data type to include optional registerNumber
@@ -80,12 +80,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         const studentFilters = {
             institution: newUser.institution || '',
-            academicYear: newUser.academicYear || '',
-            session: newUser.session || '',
-            semester: newUser.semester || ''
+            academicYear: newUser.academicYear || '2024-2025', // Fallback
+            session: newUser.session || 'Odd', // Fallback
+            semester: newUser.semester || '1' // Fallback
         };
         
-        // Use addMockStudent (singular) for direct, reliable saving
         addMockStudent(studentData, studentFilters);
     }
 
