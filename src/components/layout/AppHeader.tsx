@@ -1,9 +1,8 @@
-
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
-import { UserCircle, Menu, LogOut, Moon, Sun, User, Trash2, AlertTriangle } from 'lucide-react';
+import { UserCircle, Menu, LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
@@ -15,18 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { cn } from '@/lib/utils';
-import { useIsMobile } from '@/hooks/use-mobile';
 import type { Student } from '@/types';
 import { Badge } from '../ui/badge';
 
@@ -38,13 +25,9 @@ interface AppHeaderProps {
 }
 
 export default function AppHeader({ userName, onMenuButtonClick, studentRecord }: AppHeaderProps) {
-  const { user, logout, logoutAndClearData } = useAuth();
-  const [showClearDataAlert, setShowClearDataAlert] = useState(false);
-  const isMobile = useIsMobile();
-
+  const { user, logout } = useAuth();
 
   return (
-    <>
       <header className="sticky top-0 z-30 w-full bg-background border-b">
         <div className="container flex h-16 items-center px-4 md:px-6">
           {/* Left side: Menu button for mobile */}
@@ -89,34 +72,10 @@ export default function AppHeader({ userName, onMenuButtonClick, studentRecord }
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setShowClearDataAlert(true)} className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  <span>Clear All Data</span>
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </div>
       </header>
-      
-      <AlertDialog open={showClearDataAlert} onOpenChange={setShowClearDataAlert}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center"><AlertTriangle className="mr-2 h-6 w-6 text-destructive"/>Confirm Data Deletion</AlertDialogTitle>
-            <AlertDialogDescription>
-                Are you sure you want to clear all data? This will permanently delete all mock users, projects, students, and evaluations for everyone and reset the application to its initial state. This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={logoutAndClearData} className={cn(
-                "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            )}>
-              Clear All Data & Log Out
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
   );
 }

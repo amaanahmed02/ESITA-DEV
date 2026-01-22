@@ -19,8 +19,7 @@ interface AuthContextType {
   role: UserRole | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void; // This will now be the "keep data" logout
-  logoutAndClearData: () => void; // This is the "clear all" function
+  logout: () => void;
   signup: (userData: SignupData) => Promise<void>;
 }
 
@@ -112,29 +111,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [router]);
 
   const logout = useCallback(() => {
-    // This function just logs the user out but keeps data.
     localStorage.removeItem('mock-user-profile');
     setUser(null);
     router.push('/login');
   }, [router]);
-
-
-  const logoutAndClearData = useCallback(() => {
-    // Clear all application data from localStorage
-    localStorage.removeItem('mock-user-profile');
-    localStorage.removeItem('mock-data-store-v1');
-
-    // Clear history for all users
-    Object.keys(localStorage).forEach(key => {
-        if (key.startsWith('recent-activity-history')) {
-            localStorage.removeItem(key);
-        }
-    });
-
-    setUser(null);
-    // Force a reload to ensure all states are cleared
-    window.location.href = '/login';
-  }, []);
 
   const authContextValue = useMemo(() => ({
     user,
@@ -142,9 +122,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     isLoading,
     login,
     logout,
-    logoutAndClearData,
     signup
-  }), [user, isLoading, login, logout, logoutAndClearData, signup]);
+  }), [user, isLoading, login, logout, signup]);
 
 
   return (
